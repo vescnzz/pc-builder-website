@@ -1,0 +1,8 @@
+# Sistem & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Konfigurasi & skill AI lokal (hapus baris ini jika ingin ikut di-push)
+.agents/

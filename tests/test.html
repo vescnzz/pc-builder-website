@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengujian Modul — PC Builder Indonesia (Cadangan Browser)</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --surface: #171e26;
+      --border: #283341;
+      --text: #e6edf3;
+      --muted: #9aa7b5;
+      --pass: #2ea043;
+      --fail: #f85149;
+      --accent: #38bdf8;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .summary {
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .summary.pass { border-color: var(--pass); }
+    .summary.fail { border-color: var(--fail); }
+    .group {
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .group h2 {
+      margin: 0;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    li:last-child { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      min-width: 56px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      margin-right: 8px;
+    }
+    .tag.pass { background: rgba(46, 160, 67, 0.2); color: #7ee787; }
+    .tag.fail { background: rgba(248, 81, 73, 0.2); color: #ffa198; }
+    .err {
+      margin: 6px 0 0 64px;
+      padding: 8px;
+      border-radius: 4px;
+      background: #1f1315;
+      color: #ffa198;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Suite Pengujian Browser — Website PC Builder Indonesia (v1)</h1>
+    <p style="color: var(--muted);">Cadangan pengujian otomatis jika <code>node --test tests/</code> tidak tersedia. Jalankan halaman ini lewat static server lokal (bukan <code>file://</code>).</p>
+    <div id="summary" class="summary" role="status">Menjalankan pengujian…</div>
+    <div id="results"></div>
+  </main>
+
+  <script type="module">
+    import {
+      CATEGORIES,
+      WIZARD_ORDER,
+      MAX_STORAGE_ITEMS,
+      BASE_SYSTEM_WATTS,
+      PSU_HEADROOM_MULTIPLIER,
+      STANDARD_PSU_WATTAGES,
+      CATEGORY_META,
+      createEmptyBuild
+    } from "../js/logic/constants.js";
+    import { estimatePower } from "../js/logic/power.js";
+    import { checkCompatibility, filterCompatibleOptions } from "../js/logic/compatibility.js";
+    import {
+      encodeBuild,
+      decodeBuild,
+      buildToHash,
+      extractBuildFromHash
+    } from "../js/share/buildCodec.js";
+    import {
+      STORAGE_KEY,
+      saveBuild,
+      loadBuilds,
+      deleteBuild
+    } from "../js/share/storage.js";
+
+    // Mini assertion helpers
+    const assert = {
+      ok(val, msg = "Expected truthy") {
+        if (!val) throw new Error(msg);
+      },
+      equal(actual, expected, msg = "") {
+        if (!Object.is(actual, expected)) {
+          throw new Error(`${msg ? msg + ": " : ""}Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+        }
+      },
+      deepEqual(actual, expected, msg = "") {
+        const a = JSON.stringify(actual);
+        const b = JSON.stringify(expected);
+        if (a !== b) {
+          throw new Error(`${msg ? msg + ": " : ""}Expected ${b}, got ${a}`);
+        }
+      }
+    };
+
+    // Mock localStorage for deterministic tests
+    function createMockStorage(initial = {}) {
+      const store = new Map(Object.entries(initial));
+      return {
+        getItem(k) { return store.has(k) ? store.get(k) : null; },
+        setItem(k, v) { store.set(k, String(v)); },
+        removeItem(k) { store.delete(k); }
+      };
+    }
+
+    const groups = [];
+    let currentGroup = null;
+    function suite(name, fn) {
+      currentGroup = { name, tests: [] };
+      groups.push(currentGroup);
+      fn();
+      currentGroup = null;
+    }
+    function test(name, fn) {
+      currentGroup.tests.push({ name, fn });
+    }
+
+    // Fixture DB (covers all 10 rules + edge cases)
+    const FIXTURE_DB = {
+      schema_version: 1,
+      currency: "IDR",
+      components: [
+        { id: "cpu-am4-noigpu", category: "cpu", brand: "AMD", name: "Ryzen 5 5600", price_idr: 1850000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM4", cores: 6, threads: 12, tdp_w: 65, has_igpu: false, memory_types: ["DDR4"] } },
+        { id: "cpu-am4-igpu", category: "cpu", brand: "AMD", name: "Ryzen 5 5600G", price_idr: 1950000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM4", cores: 6, threads: 12, tdp_w: 65, has_igpu: true, memory_types: ["DDR4"] } },
+        { id: "cpu-am5-hot", category: "cpu", brand: "AMD", name: "Ryzen 9 7950X", price_idr: 8500000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM5", cores: 16, threads: 32, tdp_w: 170, has_igpu: true, memory_types: ["DDR5"] } },
+        { id: "cpu-extreme", category: "cpu", brand: "Test", name: "Extreme CPU", price_idr: 1, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM5", cores: 32, threads: 64, tdp_w: 400, has_igpu: true, memory_types: ["DDR5"] } },
+
+        { id: "mb-am4-atx-ddr4", category: "motherboard", brand: "MSI", name: "B550-A PRO", price_idr: 2100000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM4", chipset: "B550", form_factor: "ATX", memory_type: "DDR4", memory_slots: 4, max_memory_gb: 128, m2_slots: 2 } },
+        { id: "mb-am4-matx-2slot", category: "motherboard", brand: "ASRock", name: "A520M-HDV", price_idr: 950000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM4", chipset: "A520", form_factor: "mATX", memory_type: "DDR4", memory_slots: 2, max_memory_gb: 64, m2_slots: 1 } },
+        { id: "mb-am5-itx-ddr5", category: "motherboard", brand: "ASRock", name: "A620I", price_idr: 2600000, buy_url: null, image: null, data_status: "sample", specs: { socket: "AM5", chipset: "A620", form_factor: "ITX", memory_type: "DDR5", memory_slots: 2, max_memory_gb: 96, m2_slots: 2 } },
+
+        { id: "ram-ddr4-2x8", category: "ram", brand: "Corsair", name: "LPX 16GB", price_idr: 650000, buy_url: null, image: null, data_status: "sample", specs: { type: "DDR4", capacity_gb: 16, modules: 2, speed_mhz: 3200 } },
+        { id: "ram-ddr4-4x32", category: "ram", brand: "Corsair", name: "LPX 128GB", price_idr: 4200000, buy_url: null, image: null, data_status: "sample", specs: { type: "DDR4", capacity_gb: 128, modules: 4, speed_mhz: 3200 } },
+        { id: "ram-ddr5-2x16", category: "ram", brand: "G.Skill", name: "Flare X5 32GB", price_idr: 1750000, buy_url: null, image: null, data_status: "sample", specs: { type: "DDR5", capacity_gb: 32, modules: 2, speed_mhz: 6000 } },
+
+        { id: "gpu-short", category: "gpu", brand: "ASUS", name: "RTX 4060 Dual", price_idr: 4800000, buy_url: null, image: null, data_status: "sample", specs: { chipset: "RTX 4060", vram_gb: 8, tgp_w: 115, length_mm: 227 } },
+        { id: "gpu-long", category: "gpu", brand: "ASUS", name: "TUF RTX 4080S", price_idr: 17500000, buy_url: null, image: null, data_status: "sample", specs: { chipset: "RTX 4080 Super", vram_gb: 16, tgp_w: 320, length_mm: 348 } },
+        { id: "gpu-extreme", category: "gpu", brand: "Test", name: "Extreme GPU", price_idr: 1, buy_url: null, image: null, data_status: "sample", specs: { chipset: "Test", vram_gb: 24, tgp_w: 500, length_mm: 300 } },
+
+        { id: "sto-nvme-1", category: "storage", brand: "WD", name: "SN580 1TB", price_idr: 1050000, buy_url: null, image: null, data_status: "sample", specs: { type: "NVMe", interface: "M.2", capacity_gb: 1000 } },
+        { id: "sto-nvme-2", category: "storage", brand: "Samsung", name: "980 Pro 1TB", price_idr: 1550000, buy_url: null, image: null, data_status: "sample", specs: { type: "NVMe", interface: "M.2", capacity_gb: 1000 } },
+        { id: "sto-sata-1", category: "storage", brand: "Crucial", name: "MX500 1TB", price_idr: 1100000, buy_url: null, image: null, data_status: "sample", specs: { type: "SATA SSD", interface: "SATA", capacity_gb: 1000 } },
+
+        { id: "psu-450", category: "psu", brand: "Cooler Master", name: "MWE 450", price_idr: 650000, buy_url: null, image: null, data_status: "sample", specs: { wattage: 450, efficiency: "80+ Bronze", form_factor: "ATX" } },
+        { id: "psu-650", category: "psu", brand: "Corsair", name: "CX650", price_idr: 950000, buy_url: null, image: null, data_status: "sample", specs: { wattage: 650, efficiency: "80+ Bronze", form_factor: "ATX" } },
+        { id: "psu-850", category: "psu", brand: "Seasonic", name: "Focus GX-850", price_idr: 2100000, buy_url: null, image: null, data_status: "sample", specs: { wattage: 850, efficiency: "80+ Gold", form_factor: "ATX" } },
+
+        { id: "case-atx-big", category: "case", brand: "NZXT", name: "H5 Flow", price_idr: 1350000, buy_url: null, image: null, data_status: "sample", specs: { form_factors_supported: ["ATX", "mATX", "ITX"], max_gpu_length_mm: 365, max_cooler_height_mm: 165 } },
+        { id: "case-matx-compact", category: "case", brand: "Montech", name: "Air 100", price_idr: 750000, buy_url: null, image: null, data_status: "sample", specs: { form_factors_supported: ["mATX", "ITX"], max_gpu_length_mm: 305, max_cooler_height_mm: 155 } },
+
+        { id: "cool-air-short-am4", category: "cooler", brand: "Noctua", name: "NH-L9a AM4", price_idr: 750000, buy_url: null, image: null, data_status: "sample", specs: { type: "air", sockets_supported: ["AM4"], height_mm: 37 } },
+        { id: "cool-air-tall", category: "cooler", brand: "DeepCool", name: "AK620", price_idr: 950000, buy_url: null, image: null, data_status: "sample", specs: { type: "air", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: 160 } },
+        { id: "cool-aio", category: "cooler", brand: "Arctic", name: "LF III 240", price_idr: 1650000, buy_url: null, image: null, data_status: "sample", specs: { type: "aio", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: null } }
+      ]
+    };
+
+    suite("1. Konstanta & Power Estimator (js/logic)", () => {
+      test("Konstanta dan createEmptyBuild sesuai kontrak", () => {
+        assert.equal(CATEGORIES.length, 8);
+        assert.deepEqual(WIZARD_ORDER, CATEGORIES);
+        assert.equal(MAX_STORAGE_ITEMS, 3);
+        assert.equal(BASE_SYSTEM_WATTS, 100);
+        assert.equal(PSU_HEADROOM_MULTIPLIER, 1.4);
+        assert.deepEqual(STANDARD_PSU_WATTAGES, [450, 550, 650, 750, 850, 1000, 1200]);
+        for (const cat of CATEGORIES) {
+          assert.ok(CATEGORY_META[cat]?.label && CATEGORY_META[cat]?.guideDescription, `Meta ${cat}`);
+        }
+        assert.deepEqual(createEmptyBuild(), { cpu: null, motherboard: null, ram: null, gpu: null, storage: [], psu: null, case: null, cooler: null });
+      });
+
+      test("estimatePower build kosong mengembalikan 0", () => {
+        const res = estimatePower(createEmptyBuild(), FIXTURE_DB);
+        assert.deepEqual(res, { estimated_w: 0, recommended_psu_w: 0, breakdown: { cpu_w: 0, gpu_w: 0, base_system_w: 0 } });
+      });
+
+      test("estimatePower menghitung TDP + TGP + 100 dan membulatkan PSU standar", () => {
+        const res = estimatePower({ ...createEmptyBuild(), cpu: "cpu-am4-noigpu", gpu: "gpu-short" }, FIXTURE_DB);
+        // 65 + 115 + 100 = 280; *1.4 = 392 -> 450
+        assert.equal(res.estimated_w, 280);
+        assert.equal(res.recommended_psu_w, 450);
+        assert.deepEqual(res.breakdown, { cpu_w: 65, gpu_w: 115, base_system_w: 100 });
+      });
+
+      test("estimatePower >1200W membulatkan ke atas kelipatan 100W", () => {
+        const res = estimatePower({ ...createEmptyBuild(), cpu: "cpu-extreme", gpu: "gpu-extreme" }, FIXTURE_DB);
+        // 400 + 500 + 100 = 1000; *1.4 = 1400
+        assert.equal(res.estimated_w, 1000);
+        assert.equal(res.recommended_psu_w, 1400);
+      });
+    });
+
+    suite("2. Aturan Kompatibilitas 1–10 & Filter (js/logic)", () => {
+      test("Build kosong dan parsial tidak menghasilkan error", () => {
+        assert.equal(checkCompatibility(createEmptyBuild(), FIXTURE_DB).issues.length, 0);
+        const partial = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4" }, FIXTURE_DB);
+        assert.equal(partial.issues.length, 0);
+      });
+
+      test("Aturan 1: Socket CPU vs Motherboard (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am4-igpu", motherboard: "mb-am4-atx-ddr4" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am5-hot", motherboard: "mb-am4-atx-ddr4" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "cpu-motherboard-socket" && i.severity === "error"));
+      });
+
+      test("Aturan 2: Tipe RAM vs Motherboard (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4", ram: "ram-ddr4-2x8" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4", ram: "ram-ddr5-2x16" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "ram-motherboard-type" && i.severity === "error"));
+      });
+
+      test("Aturan 3: Jumlah keping & kapasitas RAM vs Motherboard (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4", ram: "ram-ddr4-4x32" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-matx-2slot", ram: "ram-ddr4-4x32" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "ram-motherboard-slots" && i.severity === "error"));
+        assert.ok(fail.issues.some((i) => i.id === "ram-motherboard-capacity" && i.severity === "error"));
+      });
+
+      test("Aturan 4: Form factor Motherboard vs Casing (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4", case: "case-atx-big" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-atx-ddr4", case: "case-matx-compact" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "motherboard-case-form-factor" && i.severity === "error"));
+      });
+
+      test("Aturan 5: Panjang GPU vs Casing (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), gpu: "gpu-long", case: "case-atx-big" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), gpu: "gpu-long", case: "case-matx-compact" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "gpu-case-length" && i.severity === "error"));
+      });
+
+      test("Aturan 6: Dukungan soket Cooler vs CPU (lulus & gagal)", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am4-igpu", cooler: "cool-air-short-am4" }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am5-hot", cooler: "cool-air-short-am4" }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "cooler-cpu-socket" && i.severity === "error"));
+      });
+
+      test("Aturan 7: Tinggi Air Cooler vs Casing (AIO dikecualikan)", () => {
+        const okAio = checkCompatibility({ ...createEmptyBuild(), cooler: "cool-aio", case: "case-matx-compact" }, FIXTURE_DB);
+        assert.equal(okAio.issues.length, 0);
+        const failAir = checkCompatibility({ ...createEmptyBuild(), cooler: "cool-air-tall", case: "case-matx-compact" }, FIXTURE_DB);
+        assert.ok(failAir.issues.some((i) => i.id === "cooler-case-height" && i.severity === "error"));
+      });
+
+      test("Aturan 8: Jumlah storage M.2 vs slot M.2 Motherboard", () => {
+        const ok = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-matx-2slot", storage: ["sto-nvme-1", "sto-sata-1"] }, FIXTURE_DB);
+        assert.equal(ok.issues.length, 0);
+        const fail = checkCompatibility({ ...createEmptyBuild(), motherboard: "mb-am4-matx-2slot", storage: ["sto-nvme-1", "sto-nvme-1"] }, FIXTURE_DB);
+        assert.ok(fail.issues.some((i) => i.id === "storage-motherboard-m2" && i.severity === "error"));
+      });
+
+      test("Aturan 9: PSU wattage error (< estimated_w) & warning (< recommended_psu_w)", () => {
+        // cpu-am5-hot (170) + gpu-long (320) + 100 = 590W; recommended = ceil_std(826) = 850W
+        const errRes = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am5-hot", gpu: "gpu-long", psu: "psu-450" }, FIXTURE_DB);
+        assert.ok(errRes.issues.some((i) => i.id === "psu-wattage-insufficient" && i.severity === "error"));
+
+        const warnRes = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am5-hot", gpu: "gpu-long", psu: "psu-650" }, FIXTURE_DB);
+        assert.ok(warnRes.issues.some((i) => i.id === "psu-wattage-low-headroom" && i.severity === "warning"));
+
+        const okRes = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am5-hot", gpu: "gpu-long", psu: "psu-850" }, FIXTURE_DB);
+        assert.equal(okRes.issues.length, 0);
+      });
+
+      test("Aturan 10: CPU tanpa iGPU dan tanpa GPU menimbulkan warning", () => {
+        const warnRes = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am4-noigpu" }, FIXTURE_DB);
+        assert.ok(warnRes.issues.some((i) => i.id === "cpu-no-igpu-no-gpu" && i.severity === "warning"));
+        const okWithGpu = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-am4-noigpu", gpu: "gpu-short" }, FIXTURE_DB);
+        assert.equal(okWithGpu.issues.length, 0);
+      });
+
+      test("filterCompatibleOptions memblokir error namun tetap mengizinkan warning", () => {
+        const cpuOpts = filterCompatibleOptions("cpu", createEmptyBuild(), FIXTURE_DB);
+        const noIgpu = cpuOpts.find((o) => o.component.id === "cpu-am4-noigpu");
+        assert.equal(noIgpu.compatible, true);
+        assert.ok(noIgpu.warnings.length > 0);
+
+        const mbOpts = filterCompatibleOptions("motherboard", { ...createEmptyBuild(), cpu: "cpu-am5-hot" }, FIXTURE_DB);
+        const am4Mb = mbOpts.find((o) => o.component.id === "mb-am4-atx-ddr4");
+        assert.equal(am4Mb.compatible, false);
+        assert.ok(am4Mb.reasons.length > 0);
+
+        const stoFull = filterCompatibleOptions("storage", { ...createEmptyBuild(), storage: ["sto-sata-1", "sto-sata-1", "sto-sata-1"] }, FIXTURE_DB);
+        assert.ok(stoFull.every((o) => o.compatible === false));
+      });
+    });
+
+    suite("3. Share Codec & LocalStorage (js/share)", () => {
+      test("Round-trip encodeBuild / decodeBuild penuh termasuk multi-storage identik", () => {
+        const original = {
+          cpu: "cpu-am4-noigpu",
+          motherboard: "mb-am4-atx-ddr4",
+          ram: "ram-ddr4-2x8",
+          gpu: "gpu-short",
+          storage: ["sto-nvme-1", "sto-nvme-1", "sto-sata-1"],
+          psu: "psu-650",
+          case: "case-atx-big",
+          cooler: "cool-aio"
+        };
+        const encoded = encodeBuild(original);
+        assert.ok(encoded.length > 0 && !encoded.includes("?"));
+        const hash = buildToHash(original);
+        assert.ok(hash.startsWith("#build="));
+        assert.equal(extractBuildFromHash(hash), encoded);
+        assert.deepEqual(decodeBuild(hash, FIXTURE_DB), original);
+        assert.deepEqual(decodeBuild("http://localhost:8000/index.html" + hash, FIXTURE_DB), original);
+      });
+
+      test("decodeBuild mengabaikan ID tidak dikenal, kategori salah, >3 storage, dan hash rusak", () => {
+        const decoded = decodeBuild("#build=cpu:tidak-ada;mb:gpu-short;sto:sto-nvme-1,sto-sata-1,sto-nvme-2,sto-sata-1;__proto__:bad", FIXTURE_DB);
+        assert.equal(decoded.cpu, null);
+        assert.equal(decoded.motherboard, null);
+        assert.deepEqual(decoded.storage, ["sto-nvme-1", "sto-sata-1", "sto-nvme-2"]);
+
+        assert.deepEqual(decodeBuild("%%%corrupt;;;:::", FIXTURE_DB), createEmptyBuild());
+        assert.deepEqual(decodeBuild(null, FIXTURE_DB), createEmptyBuild());
+      });
+
+      test("storage saveBuild / loadBuilds / deleteBuild berjalan aman termasuk saat storage gagal", () => {
+        assert.equal(STORAGE_KEY, "pcbuilder_id_saved_builds_v1");
+        const mock = createMockStorage();
+        assert.deepEqual(loadBuilds(mock), []);
+
+        const b = { ...createEmptyBuild(), cpu: "cpu-am4-igpu" };
+        const saved = saveBuild("  Rakitan Hemat  ", b, mock);
+        assert.equal(saved.ok, true);
+        assert.equal(saved.builds.length, 1);
+        assert.equal(saved.builds[0].name, "Rakitan Hemat");
+
+        const emptyName = saveBuild("   ", b, mock);
+        assert.equal(emptyName.ok, false);
+
+        const del = deleteBuild("Rakitan Hemat", mock);
+        assert.equal(del.ok, true);
+        assert.equal(del.builds.length, 0);
+
+        // Corrupt JSON & throwing storage
+        const corrupt = createMockStorage({ [STORAGE_KEY]: "{not-valid-json" });
+        assert.deepEqual(loadBuilds(corrupt), []);
+
+        const throwing = {
+          getItem() { throw new Error("SecurityError"); },
+          setItem() { const e = new Error("Quota"); e.name = "QuotaExceededError"; throw e; }
+        };
+        assert.deepEqual(loadBuilds(throwing), []);
+        assert.equal(saveBuild("Test", b, throwing).ok, false);
+        assert.equal(deleteBuild("Test", throwing).ok, false);
+      });
+    });
+
+    suite("4. Validasi Integrasi data/components.json", () => {
+      test("data/components.json valid, schema lengkap, id unik, dan semua 8 kategori terisi", async () => {
+        const resp = await fetch("../data/components.json");
+        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
+        const db = await resp.json();
+        assert.equal(db.schema_version, 1);
+        assert.equal(db.currency, "IDR");
+        assert.ok(Array.isArray(db.components) && db.components.length >= 160, `Jumlah komponen terlalu sedikit: ${db.components?.length}`);
+
+        const seenIds = new Set();
+        const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+        for (const item of db.components) {
+          assert.ok(/^[a-z0-9-]+$/.test(item.id), `Format id ${item.id}`);
+          assert.ok(!seenIds.has(item.id), `Duplikat id ${item.id}`);
+          seenIds.add(item.id);
+          assert.ok(CATEGORIES.includes(item.category), `Kategori ${item.category}`);
+          counts[item.category]++;
+          assert.equal(item.buy_url, null, `buy_url harus null untuk ${item.id}`);
+          assert.equal(item.image, null, `image harus null untuk ${item.id}`);
+          assert.equal(item.data_status, "sample", `data_status harus sample untuk ${item.id}`);
+          assert.ok(item.price_idr === null || (typeof item.price_idr === "number" && item.price_idr >= 0), `price_idr ${item.id}`);
+          assert.ok(item.specs && typeof item.specs === "object", `specs ${item.id}`);
+        }
+        for (const cat of CATEGORIES) {
+          assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} (diharapkan minimal 20 komponen modern >2016)`);
+        }
+      });
+    });
+
+    // Runner
+    (async () => {
+      const resultsEl = document.getElementById("results");
+      const summaryEl = document.getElementById("summary");
+      let passed = 0;
+      let failed = 0;
+
+      for (const group of groups) {
+        const section = document.createElement("section");
+        section.className = "group";
+        const h2 = document.createElement("h2");
+        h2.textContent = group.name;
+        section.appendChild(h2);
+
+        const ul = document.createElement("ul");
+        for (const t of group.tests) {
+          const li = document.createElement("li");
+          const tag = document.createElement("span");
+          try {
+            await t.fn();
+            passed++;
+            tag.className = "tag pass";
+            tag.textContent = "LULUS";
+            li.appendChild(tag);
+            li.appendChild(document.createTextNode(t.name));
+          } catch (err) {
+            failed++;
+            tag.className = "tag fail";
+            tag.textContent = "GAGAL";
+            li.appendChild(tag);
+            li.appendChild(document.createTextNode(t.name));
+            const pre = document.createElement("pre");
+            pre.className = "err";
+            pre.textContent = err?.stack || String(err);
+            li.appendChild(pre);
+          }
+          ul.appendChild(li);
+        }
+        section.appendChild(ul);
+        resultsEl.appendChild(section);
+      }
+
+      const total = passed + failed;
+      summaryEl.className = `summary ${failed === 0 ? "pass" : "fail"}`;
+      summaryEl.textContent = failed === 0
+        ? `SEMUA LULUS: ${passed}/${total} pengujian berhasil tanpa error.`
+        : `ADA KEGAGALAN: ${passed}/${total} lulus, ${failed} gagal.`;
+      window.__TEST_SUMMARY__ = { total, passed, failed };
+    })();
+  </script>
+</body>
+</html>

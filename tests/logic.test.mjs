@@ -1,0 +1,1228 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  BASE_SYSTEM_WATTS,
+  CATEGORIES,
+  CATEGORY_META,
+  MAX_STORAGE_ITEMS,
+  PSU_HEADROOM_MULTIPLIER,
+  STANDARD_PSU_WATTAGES,
+  WIZARD_ORDER,
+  createEmptyBuild
+} from "../js/logic/constants.js";
+import { estimatePower } from "../js/logic/power.js";
+import {
+  checkCompatibility,
+  filterCompatibleOptions
+} from "../js/logic/compatibility.js";
+
+/**
+ * Fixture data mandiri (tidak bergantung pada data/components.json)
+ * mencakup seluruh skenario lulus dan gagal untuk 10 aturan kompatibilitas & estimasi daya.
+ */
+const FIXTURE_COMPONENTS = [
+  // CPU
+  {
+    id: "cpu-am4-no-igpu",
+    category: "cpu",
+    brand: "AMD",
+    name: "Ryzen 5 5600",
+    price_idr: 1850000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM4",
+      cores: 6,
+      threads: 12,
+      tdp_w: 65,
+      has_igpu: false,
+      memory_types: ["DDR4"]
+    }
+  },
+  {
+    id: "cpu-am4-igpu",
+    category: "cpu",
+    brand: "AMD",
+    name: "Ryzen 5 5600G",
+    price_idr: 1950000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM4",
+      cores: 6,
+      threads: 12,
+      tdp_w: 65,
+      has_igpu: true,
+      memory_types: ["DDR4"]
+    }
+  },
+  {
+    id: "cpu-am5-high",
+    category: "cpu",
+    brand: "AMD",
+    name: "Ryzen 7 7800X3D",
+    price_idr: 6200000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM5",
+      cores: 8,
+      threads: 16,
+      tdp_w: 120,
+      has_igpu: true,
+      memory_types: ["DDR5"]
+    }
+  },
+  {
+    id: "cpu-lga1700-extreme",
+    category: "cpu",
+    brand: "Intel",
+    name: "Core i9-14900K",
+    price_idr: 9200000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "LGA1700",
+      cores: 24,
+      threads: 32,
+      tdp_w: 350,
+      has_igpu: true,
+      memory_types: ["DDR4", "DDR5"]
+    }
+  },
+
+  // Motherboard
+  {
+    id: "mb-am4-matx-2slot-1m2",
+    category: "motherboard",
+    brand: "MSI",
+    name: "A520M-A PRO",
+    price_idr: 1050000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM4",
+      chipset: "A520",
+      form_factor: "mATX",
+      memory_type: "DDR4",
+      memory_slots: 2,
+      max_memory_gb: 64,
+      m2_slots: 1
+    }
+  },
+  {
+    id: "mb-am4-atx-4slot-2m2",
+    category: "motherboard",
+    brand: "ASUS",
+    name: "TUF Gaming B550-PLUS",
+    price_idr: 2350000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM4",
+      chipset: "B550",
+      form_factor: "ATX",
+      memory_type: "DDR4",
+      memory_slots: 4,
+      max_memory_gb: 128,
+      m2_slots: 2
+    }
+  },
+  {
+    id: "mb-am5-atx-ddr5",
+    category: "motherboard",
+    brand: "Gigabyte",
+    name: "B650 Gaming X AX",
+    price_idr: 3200000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM5",
+      chipset: "B650",
+      form_factor: "ATX",
+      memory_type: "DDR5",
+      memory_slots: 4,
+      max_memory_gb: 192,
+      m2_slots: 3
+    }
+  },
+
+  // RAM
+  {
+    id: "ram-ddr4-16-2stick",
+    category: "ram",
+    brand: "Corsair",
+    name: "Vengeance LPX 16GB (2x8GB) DDR4-3200",
+    price_idr: 650000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "DDR4",
+      capacity_gb: 16,
+      modules: 2,
+      speed_mhz: 3200
+    }
+  },
+  {
+    id: "ram-ddr4-32-4stick",
+    category: "ram",
+    brand: "G.Skill",
+    name: "Ripjaws V 32GB (4x8GB) DDR4-3200",
+    price_idr: 1350000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "DDR4",
+      capacity_gb: 32,
+      modules: 4,
+      speed_mhz: 3200
+    }
+  },
+  {
+    id: "ram-ddr4-128-2stick",
+    category: "ram",
+    brand: "Kingston",
+    name: "FURY Beast 128GB (2x64GB) DDR4-3200",
+    price_idr: 4800000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "DDR4",
+      capacity_gb: 128,
+      modules: 2,
+      speed_mhz: 3200
+    }
+  },
+  {
+    id: "ram-ddr4-128-4stick",
+    category: "ram",
+    brand: "TeamGroup",
+    name: "T-Force 128GB (4x32GB) DDR4-3600",
+    price_idr: 4950000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "DDR4",
+      capacity_gb: 128,
+      modules: 4,
+      speed_mhz: 3600
+    }
+  },
+  {
+    id: "ram-ddr5-32-2stick",
+    category: "ram",
+    brand: "Kingston",
+    name: "FURY Beast 32GB (2x16GB) DDR5-6000",
+    price_idr: 1850000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "DDR5",
+      capacity_gb: 32,
+      modules: 2,
+      speed_mhz: 6000
+    }
+  },
+
+  // GPU
+  {
+    id: "gpu-compact-115w",
+    category: "gpu",
+    brand: "ASUS",
+    name: "Dual GeForce RTX 4060 8GB",
+    price_idr: 4850000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      chipset: "RTX 4060",
+      vram_gb: 8,
+      tgp_w: 115,
+      length_mm: 227
+    }
+  },
+  {
+    id: "gpu-long-320w",
+    category: "gpu",
+    brand: "MSI",
+    name: "Gaming X Trio RTX 4080 Super",
+    price_idr: 17500000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      chipset: "RTX 4080 Super",
+      vram_gb: 16,
+      tgp_w: 320,
+      length_mm: 337
+    }
+  },
+  {
+    id: "gpu-extreme-550w",
+    category: "gpu",
+    brand: "NVIDIA",
+    name: "Workstation Ultra 550W",
+    price_idr: 32000000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      chipset: "Ultra",
+      vram_gb: 24,
+      tgp_w: 550,
+      length_mm: 310
+    }
+  },
+
+  // Storage
+  {
+    id: "sto-m2-1tb-a",
+    category: "storage",
+    brand: "WD",
+    name: "Blue SN580 1TB NVMe",
+    price_idr: 1050000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "NVMe",
+      interface: "M.2",
+      capacity_gb: 1000
+    }
+  },
+  {
+    id: "sto-m2-1tb-b",
+    category: "storage",
+    brand: "Samsung",
+    name: "980 Pro 1TB NVMe",
+    price_idr: 1550000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "NVMe",
+      interface: "M.2",
+      capacity_gb: 1000
+    }
+  },
+  {
+    id: "sto-sata-ssd-1tb",
+    category: "storage",
+    brand: "Crucial",
+    name: "MX500 1TB SATA SSD",
+    price_idr: 1150000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "SATA SSD",
+      interface: "SATA",
+      capacity_gb: 1000
+    }
+  },
+  {
+    id: "sto-hdd-2tb",
+    category: "storage",
+    brand: "Seagate",
+    name: "Barracuda 2TB HDD",
+    price_idr: 950000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "HDD",
+      interface: "SATA",
+      capacity_gb: 2000
+    }
+  },
+
+  // PSU
+  {
+    id: "psu-450w",
+    category: "psu",
+    brand: "FSP",
+    name: "HV Pro 450W",
+    price_idr: 650000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      wattage: 450,
+      efficiency: "80+ Bronze",
+      form_factor: "ATX"
+    }
+  },
+  {
+    id: "psu-550w",
+    category: "psu",
+    brand: "MSI",
+    name: "MAG A550BN 550W",
+    price_idr: 780000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      wattage: 550,
+      efficiency: "80+ Bronze",
+      form_factor: "ATX"
+    }
+  },
+  {
+    id: "psu-750w",
+    category: "psu",
+    brand: "Seasonic",
+    name: "Focus GX-750 750W",
+    price_idr: 1850000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      wattage: 750,
+      efficiency: "80+ Gold",
+      form_factor: "ATX"
+    }
+  },
+  {
+    id: "psu-850w",
+    category: "psu",
+    brand: "Corsair",
+    name: "RM850e 850W",
+    price_idr: 2150000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      wattage: 850,
+      efficiency: "80+ Gold",
+      form_factor: "ATX"
+    }
+  },
+
+  // Case
+  {
+    id: "case-compact-matx",
+    category: "case",
+    brand: "Tecware",
+    name: "Forge M2 mATX",
+    price_idr: 650000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["mATX", "ITX"],
+      max_gpu_length_mm: 300,
+      max_cooler_height_mm: 158
+    }
+  },
+  {
+    id: "case-full-atx",
+    category: "case",
+    brand: "Lian Li",
+    name: "Lancool 216 ATX",
+    price_idr: 1650000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["ATX", "mATX", "ITX"],
+      max_gpu_length_mm: 392,
+      max_cooler_height_mm: 180
+    }
+  },
+
+  // Cooler
+  {
+    id: "cool-air-low-am4-only",
+    category: "cooler",
+    brand: "ID-Cooling",
+    name: "SE-214-XT Compact",
+    price_idr: 260000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "air",
+      sockets_supported: ["AM4"],
+      height_mm: 150
+    }
+  },
+  {
+    id: "cool-air-tall-universal",
+    category: "cooler",
+    brand: "DeepCool",
+    name: "AK620 Tower",
+    price_idr: 950000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "air",
+      sockets_supported: ["AM4", "AM5", "LGA1700"],
+      height_mm: 165
+    }
+  },
+  {
+    id: "cool-aio-universal",
+    category: "cooler",
+    brand: "Arctic",
+    name: "Liquid Freezer II 240",
+    price_idr: 1450000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      type: "aio",
+      sockets_supported: ["AM4", "AM5", "LGA1700"],
+      height_mm: null
+    }
+  }
+];
+
+const FIXTURE_DB = {
+  schema_version: 1,
+  currency: "IDR",
+  note: "Data fixture pengujian unit",
+  components: FIXTURE_COMPONENTS
+};
+
+describe("constants.js", () => {
+  it("mengekspor daftar kategori, urutan wizard, dan konstanta daya sesuai kontrak", () => {
+    assert.deepEqual(CATEGORIES, [
+      "cpu",
+      "motherboard",
+      "ram",
+      "gpu",
+      "storage",
+      "psu",
+      "case",
+      "cooler"
+    ]);
+    assert.deepEqual(WIZARD_ORDER, CATEGORIES);
+    assert.equal(MAX_STORAGE_ITEMS, 3);
+    assert.equal(BASE_SYSTEM_WATTS, 100);
+    assert.equal(PSU_HEADROOM_MULTIPLIER, 1.4);
+    assert.deepEqual(
+      STANDARD_PSU_WATTAGES,
+      [450, 550, 650, 750, 850, 1000, 1200]
+    );
+  });
+
+  it("menyediakan CATEGORY_META lengkap berbahasa Indonesia untuk seluruh 8 kategori", () => {
+    for (const cat of CATEGORIES) {
+      const meta = CATEGORY_META[cat];
+      assert.ok(meta, `Metadata untuk kategori ${cat} wajib tersedia`);
+      assert.equal(typeof meta.label, "string");
+      assert.ok(meta.label.length > 0);
+      assert.equal(typeof meta.shortLabel, "string");
+      assert.ok(meta.shortLabel.length > 0);
+      assert.equal(typeof meta.multiple, "boolean");
+      assert.equal(typeof meta.requiredForBoot, "boolean");
+      assert.equal(typeof meta.guideDescription, "string");
+      assert.ok(meta.guideDescription.length > 10);
+    }
+    assert.equal(CATEGORY_META.storage.multiple, true);
+    assert.equal(CATEGORY_META.cpu.multiple, false);
+  });
+
+  it("createEmptyBuild menghasilkan objek build kosong segar setiap pemanggilan", () => {
+    const a = createEmptyBuild();
+    const b = createEmptyBuild();
+    assert.deepEqual(a, {
+      cpu: null,
+      motherboard: null,
+      ram: null,
+      gpu: null,
+      storage: [],
+      psu: null,
+      case: null,
+      cooler: null
+    });
+    assert.notEqual(a, b);
+    assert.notEqual(a.storage, b.storage);
+    a.storage.push("sto-m2-1tb-a");
+    assert.deepEqual(b.storage, []);
+  });
+});
+
+describe("estimatePower()", () => {
+  it("mengembalikan 0 untuk build kosong", () => {
+    const res = estimatePower(createEmptyBuild(), FIXTURE_DB);
+    assert.deepEqual(res, {
+      estimated_w: 0,
+      recommended_psu_w: 0,
+      breakdown: {
+        cpu_w: 0,
+        gpu_w: 0,
+        base_system_w: 0
+      }
+    });
+  });
+
+  it("menghitung base_system_w (100W) ketika hanya komponen non-CPU/GPU yang dipilih", () => {
+    const build = { ...createEmptyBuild(), motherboard: "mb-am4-matx-2slot-1m2" };
+    const res = estimatePower(build, FIXTURE_DB);
+    assert.deepEqual(res, {
+      estimated_w: 100,
+      recommended_psu_w: 450,
+      breakdown: {
+        cpu_w: 0,
+        gpu_w: 0,
+        base_system_w: 100
+      }
+    });
+  });
+
+  it("menghitung konsumsi daya & rekomendasi PSU standar dengan benar untuk berbagai kombinasi", () => {
+    // 65 + 115 + 100 = 280W -> * 1.4 = 392W -> 450W
+    const lowBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am4-no-igpu",
+      gpu: "gpu-compact-115w"
+    };
+    assert.deepEqual(estimatePower(lowBuild, FIXTURE_DB), {
+      estimated_w: 280,
+      recommended_psu_w: 450,
+      breakdown: { cpu_w: 65, gpu_w: 115, base_system_w: 100 }
+    });
+
+    // 120 + 320 + 100 = 540W -> * 1.4 = 756W -> 850W
+    const highBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am5-high",
+      gpu: "gpu-long-320w"
+    };
+    assert.deepEqual(estimatePower(highBuild, FIXTURE_DB), {
+      estimated_w: 540,
+      recommended_psu_w: 850,
+      breakdown: { cpu_w: 120, gpu_w: 320, base_system_w: 100 }
+    });
+  });
+
+  it("membulatkan ke atas kelipatan 100W jika kebutuhan melebihi 1200W", () => {
+    // 350 + 550 + 100 = 1000W -> * 1.4 = 1400W -> 1400W
+    const exactHundredBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-lga1700-extreme",
+      gpu: "gpu-extreme-550w"
+    };
+    assert.deepEqual(estimatePower(exactHundredBuild, FIXTURE_DB), {
+      estimated_w: 1000,
+      recommended_psu_w: 1400,
+      breakdown: { cpu_w: 350, gpu_w: 550, base_system_w: 100 }
+    });
+
+    // 350 + 555 + 100 = 1005W -> * 1.4 = 1407W -> 1500W
+    const customComponents = [
+      ...FIXTURE_COMPONENTS,
+      {
+        id: "gpu-555w",
+        category: "gpu",
+        brand: "Test",
+        name: "GPU 555W",
+        price_idr: 1000000,
+        buy_url: null,
+        image: null,
+        data_status: "sample",
+        specs: { chipset: "X", vram_gb: 24, tgp_w: 555, length_mm: 300 }
+      }
+    ];
+    const ceilBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-lga1700-extreme",
+      gpu: "gpu-555w"
+    };
+    const res = estimatePower(ceilBuild, customComponents);
+    assert.equal(res.estimated_w, 1005);
+    assert.equal(res.recommended_psu_w, 1500);
+  });
+
+  it("menerima db berbentuk array Component[] langsung dan mengabaikan ID tidak dikenal", () => {
+    const build = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am4-igpu"
+    };
+    // 65 + 0 + 100 = 165W -> * 1.4 = 231W -> 450W
+    const res = estimatePower(build, FIXTURE_COMPONENTS);
+    assert.equal(res.estimated_w, 165);
+    assert.equal(res.recommended_psu_w, 450);
+
+    const unknownOnly = { ...createEmptyBuild(), cpu: "cpu-tidak-ada" };
+    assert.equal(estimatePower(unknownOnly, FIXTURE_COMPONENTS).estimated_w, 0);
+  });
+});
+
+describe("checkCompatibility() — build kosong, parsial, dan valid penuh", () => {
+  it("mengembalikan issues kosong untuk build kosong", () => {
+    const { issues } = checkCompatibility(createEmptyBuild(), FIXTURE_DB);
+    assert.deepEqual(issues, []);
+  });
+
+  it("tidak menimbulkan error saat hanya sebagian komponen dipilih", () => {
+    const partialBuilds = [
+      { ...createEmptyBuild(), cpu: "cpu-am4-igpu" },
+      { ...createEmptyBuild(), motherboard: "mb-am4-matx-2slot-1m2" },
+      { ...createEmptyBuild(), ram: "ram-ddr4-128-4stick" },
+      { ...createEmptyBuild(), gpu: "gpu-long-320w" },
+      { ...createEmptyBuild(), storage: ["sto-m2-1tb-a", "sto-m2-1tb-b"] },
+      { ...createEmptyBuild(), psu: "psu-450w" },
+      { ...createEmptyBuild(), case: "case-compact-matx" },
+      { ...createEmptyBuild(), cooler: "cool-air-tall-universal" }
+    ];
+
+    for (const build of partialBuilds) {
+      const { issues } = checkCompatibility(build, FIXTURE_DB);
+      assert.equal(
+        issues.filter((i) => i.severity === "error").length,
+        0
+      );
+    }
+  });
+
+  it("lulus tanpa issue pada build lengkap yang sepenuhnya kompatibel", () => {
+    const validBuild = {
+      cpu: "cpu-am4-no-igpu",
+      motherboard: "mb-am4-matx-2slot-1m2",
+      ram: "ram-ddr4-16-2stick",
+      gpu: "gpu-compact-115w",
+      storage: ["sto-m2-1tb-a", "sto-sata-ssd-1tb", "sto-hdd-2tb"],
+      psu: "psu-450w",
+      case: "case-compact-matx",
+      cooler: "cool-air-low-am4-only"
+    };
+    const { issues } = checkCompatibility(validBuild, FIXTURE_DB);
+    assert.deepEqual(issues, []);
+  });
+
+  it("menerima db berupa array Component[] langsung", () => {
+    const build = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am5-high",
+      motherboard: "mb-am4-matx-2slot-1m2"
+    };
+    const { issues } = checkCompatibility(build, FIXTURE_COMPONENTS);
+    assert.ok(issues.some((i) => i.id === "cpu-motherboard-socket"));
+  });
+});
+
+describe("checkCompatibility() — seluruh 10 aturan kompatibilitas (lulus & gagal)", () => {
+  it("Aturan 1: cpu-motherboard-socket (lulus vs gagal)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am4-igpu",
+        motherboard: "mb-am4-matx-2slot-1m2"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const fail = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am5-high",
+        motherboard: "mb-am4-matx-2slot-1m2"
+      },
+      FIXTURE_DB
+    );
+    const issue = fail.issues.find((i) => i.id === "cpu-motherboard-socket");
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, ["cpu-am5-high", "mb-am4-matx-2slot-1m2"]);
+    assert.match(issue.message, /AM5/);
+    assert.match(issue.message, /AM4/);
+  });
+
+  it("Aturan 2: ram-motherboard-type (lulus vs gagal)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am5-atx-ddr5",
+        ram: "ram-ddr5-32-2stick"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const fail = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        ram: "ram-ddr5-32-2stick"
+      },
+      FIXTURE_DB
+    );
+    const issue = fail.issues.find((i) => i.id === "ram-motherboard-type");
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, [
+      "ram-ddr5-32-2stick",
+      "mb-am4-matx-2slot-1m2"
+    ]);
+    assert.match(issue.message, /DDR5/);
+    assert.match(issue.message, /DDR4/);
+  });
+
+  it("Aturan 3: ram-motherboard-slots & ram-motherboard-capacity (lulus, gagal tunggal, gagal ganda)", () => {
+    // Lulus
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-atx-4slot-2m2",
+        ram: "ram-ddr4-128-4stick"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    // Gagal slots saja (4 keping pada 2 slot, 32GB <= 64GB)
+    const failSlots = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        ram: "ram-ddr4-32-4stick"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(failSlots.issues.length, 1);
+    assert.equal(failSlots.issues[0].id, "ram-motherboard-slots");
+    assert.equal(failSlots.issues[0].severity, "error");
+    assert.deepEqual(failSlots.issues[0].parts, [
+      "ram-ddr4-32-4stick",
+      "mb-am4-matx-2slot-1m2"
+    ]);
+
+    // Gagal kapasitas saja (2 keping <= 2 slot, 128GB > 64GB)
+    const failCap = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        ram: "ram-ddr4-128-2stick"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(failCap.issues.length, 1);
+    assert.equal(failCap.issues[0].id, "ram-motherboard-capacity");
+    assert.equal(failCap.issues[0].severity, "error");
+    assert.deepEqual(failCap.issues[0].parts, [
+      "ram-ddr4-128-2stick",
+      "mb-am4-matx-2slot-1m2"
+    ]);
+
+    // Gagal keduanya bersamaan (4 keping > 2 slot DAN 128GB > 64GB)
+    const failBoth = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        ram: "ram-ddr4-128-4stick"
+      },
+      FIXTURE_DB
+    );
+    const ids = failBoth.issues.map((i) => i.id).sort();
+    assert.deepEqual(ids, [
+      "ram-motherboard-capacity",
+      "ram-motherboard-slots"
+    ]);
+  });
+
+  it("Aturan 4: motherboard-case-form-factor (lulus vs gagal)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const fail = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-atx-4slot-2m2",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    const issue = fail.issues.find(
+      (i) => i.id === "motherboard-case-form-factor"
+    );
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, [
+      "mb-am4-atx-4slot-2m2",
+      "case-compact-matx"
+    ]);
+    assert.match(issue.message, /ATX/);
+  });
+
+  it("Aturan 5: gpu-case-length (lulus vs gagal)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        gpu: "gpu-compact-115w",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const fail = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        gpu: "gpu-long-320w",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    const issue = fail.issues.find((i) => i.id === "gpu-case-length");
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, ["gpu-long-320w", "case-compact-matx"]);
+    assert.match(issue.message, /337/);
+    assert.match(issue.message, /300/);
+  });
+
+  it("Aturan 6: cooler-cpu-socket (lulus vs gagal)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am4-igpu",
+        cooler: "cool-air-low-am4-only"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const fail = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am5-high",
+        cooler: "cool-air-low-am4-only"
+      },
+      FIXTURE_DB
+    );
+    const issue = fail.issues.find((i) => i.id === "cooler-cpu-socket");
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, ["cool-air-low-am4-only", "cpu-am5-high"]);
+    assert.match(issue.message, /AM5/);
+  });
+
+  it("Aturan 7: cooler-case-height (air cooler lulus, air cooler gagal, AIO tidak terblokir)", () => {
+    const passAir = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cooler: "cool-air-low-am4-only",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(passAir.issues.length, 0);
+
+    const failAir = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cooler: "cool-air-tall-universal",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    const issue = failAir.issues.find((i) => i.id === "cooler-case-height");
+    assert.ok(issue);
+    assert.equal(issue.severity, "error");
+    assert.deepEqual(issue.parts, [
+      "cool-air-tall-universal",
+      "case-compact-matx"
+    ]);
+    assert.match(issue.message, /165/);
+    assert.match(issue.message, /158/);
+
+    const passAio = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cooler: "cool-aio-universal",
+        case: "case-compact-matx"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(passAio.issues.length, 0);
+  });
+
+  it("Aturan 8: storage-motherboard-m2 (lulus, gagal 2 M.2 berbeda, gagal 2 M.2 identik)", () => {
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        storage: ["sto-m2-1tb-a", "sto-sata-ssd-1tb", "sto-hdd-2tb"]
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+
+    const failDistinct = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        storage: ["sto-m2-1tb-a", "sto-m2-1tb-b"]
+      },
+      FIXTURE_DB
+    );
+    const issue1 = failDistinct.issues.find(
+      (i) => i.id === "storage-motherboard-m2"
+    );
+    assert.ok(issue1);
+    assert.equal(issue1.severity, "error");
+    assert.deepEqual(issue1.parts, [
+      "mb-am4-matx-2slot-1m2",
+      "sto-m2-1tb-a",
+      "sto-m2-1tb-b"
+    ]);
+
+    const failDuplicate = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        motherboard: "mb-am4-matx-2slot-1m2",
+        storage: ["sto-m2-1tb-a", "sto-m2-1tb-a"]
+      },
+      FIXTURE_DB
+    );
+    const issue2 = failDuplicate.issues.find(
+      (i) => i.id === "storage-motherboard-m2"
+    );
+    assert.ok(issue2);
+    assert.equal(issue2.severity, "error");
+    assert.deepEqual(issue2.parts, [
+      "mb-am4-matx-2slot-1m2",
+      "sto-m2-1tb-a",
+      "sto-m2-1tb-a"
+    ]);
+  });
+
+  it("Aturan 9: psu-wattage-insufficient (error), psu-wattage-low-headroom (warning), dan lulus", () => {
+    // cpu-am5-high (120W) + gpu-long-320w (320W) + base (100W) = 540W; recommended = 850W
+    const failInsufficient = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am5-high",
+        gpu: "gpu-long-320w",
+        psu: "psu-450w"
+      },
+      FIXTURE_DB
+    );
+    const errIssue = failInsufficient.issues.find(
+      (i) => i.id === "psu-wattage-insufficient"
+    );
+    assert.ok(errIssue);
+    assert.equal(errIssue.severity, "error");
+    assert.deepEqual(errIssue.parts, [
+      "psu-450w",
+      "cpu-am5-high",
+      "gpu-long-320w"
+    ]);
+
+    const warnLowHeadroom = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am5-high",
+        gpu: "gpu-long-320w",
+        psu: "psu-750w"
+      },
+      FIXTURE_DB
+    );
+    const warnIssue = warnLowHeadroom.issues.find(
+      (i) => i.id === "psu-wattage-low-headroom"
+    );
+    assert.ok(warnIssue);
+    assert.equal(warnIssue.severity, "warning");
+    assert.deepEqual(warnIssue.parts, [
+      "psu-750w",
+      "cpu-am5-high",
+      "gpu-long-320w"
+    ]);
+
+    const pass = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am5-high",
+        gpu: "gpu-long-320w",
+        psu: "psu-850w"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(pass.issues.length, 0);
+  });
+
+  it("Aturan 10: cpu-no-igpu-no-gpu (warning saat GPU kosong, hilang saat GPU dipilih atau CPU punya iGPU)", () => {
+    const warn = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-am4-no-igpu" },
+      FIXTURE_DB
+    );
+    const issue = warn.issues.find((i) => i.id === "cpu-no-igpu-no-gpu");
+    assert.ok(issue);
+    assert.equal(issue.severity, "warning");
+    assert.deepEqual(issue.parts, ["cpu-am4-no-igpu"]);
+
+    const withGpu = checkCompatibility(
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-am4-no-igpu",
+        gpu: "gpu-compact-115w"
+      },
+      FIXTURE_DB
+    );
+    assert.equal(withGpu.issues.length, 0);
+
+    const withIgpu = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-am4-igpu" },
+      FIXTURE_DB
+    );
+    assert.equal(withIgpu.issues.length, 0);
+  });
+});
+
+describe("filterCompatibleOptions()", () => {
+  it("memfilter motherboard berdasarkan soket CPU terpilih tanpa memutasi build", () => {
+    const build = { ...createEmptyBuild(), cpu: "cpu-am4-igpu" };
+    const snapshot = JSON.stringify(build);
+
+    const options = filterCompatibleOptions("motherboard", build, FIXTURE_DB);
+    assert.equal(JSON.stringify(build), snapshot);
+
+    const byId = new Map(options.map((o) => [o.component.id, o]));
+    assert.equal(byId.get("mb-am4-matx-2slot-1m2").compatible, true);
+    assert.deepEqual(byId.get("mb-am4-matx-2slot-1m2").reasons, []);
+
+    assert.equal(byId.get("mb-am4-atx-4slot-2m2").compatible, true);
+    assert.equal(byId.get("mb-am5-atx-ddr5").compatible, false);
+    assert.equal(byId.get("mb-am5-atx-ddr5").reasons.length, 1);
+  });
+
+  it("warning TIDAK memblokir pemilihan (PSU low headroom & CPU tanpa iGPU)", () => {
+    // 540W estimasi, 850W rekomendasi -> 450W error (blocked), 550W/750W warning (compatible: true), 850W bersih
+    const psuBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am5-high",
+      gpu: "gpu-long-320w"
+    };
+    const psuOptions = filterCompatibleOptions("psu", psuBuild, FIXTURE_DB);
+    const psuById = new Map(psuOptions.map((o) => [o.component.id, o]));
+
+    assert.equal(psuById.get("psu-450w").compatible, false);
+    assert.equal(psuById.get("psu-450w").reasons.length, 1);
+
+    assert.equal(psuById.get("psu-750w").compatible, true);
+    assert.deepEqual(psuById.get("psu-750w").reasons, []);
+    assert.equal(psuById.get("psu-750w").warnings.length, 1);
+
+    assert.equal(psuById.get("psu-850w").compatible, true);
+    assert.deepEqual(psuById.get("psu-850w").reasons, []);
+    assert.deepEqual(psuById.get("psu-850w").warnings, []);
+
+    // CPU tanpa iGPU saat GPU belum dipilih -> tetap compatible: true dengan warning
+    const cpuOptions = filterCompatibleOptions(
+      "cpu",
+      createEmptyBuild(),
+      FIXTURE_DB
+    );
+    const cpuById = new Map(cpuOptions.map((o) => [o.component.id, o]));
+    assert.equal(cpuById.get("cpu-am4-no-igpu").compatible, true);
+    assert.deepEqual(cpuById.get("cpu-am4-no-igpu").reasons, []);
+    assert.equal(cpuById.get("cpu-am4-no-igpu").warnings.length, 1);
+
+    assert.equal(cpuById.get("cpu-am4-igpu").compatible, true);
+    assert.deepEqual(cpuById.get("cpu-am4-igpu").warnings, []);
+  });
+
+  it("menangani batas slot M.2, batas maksimal 3 storage, dan opsi replaceIndex", () => {
+    // Motherboard 1 slot M.2 dengan 1 M.2 sudah terpasang -> M.2 lain diblokir, SATA tetap kompatibel
+    const oneM2Build = {
+      ...createEmptyBuild(),
+      motherboard: "mb-am4-matx-2slot-1m2",
+      storage: ["sto-m2-1tb-a"]
+    };
+    const addOptions = filterCompatibleOptions(
+      "storage",
+      oneM2Build,
+      FIXTURE_DB
+    );
+    const addById = new Map(addOptions.map((o) => [o.component.id, o]));
+    assert.equal(addById.get("sto-m2-1tb-a").compatible, false);
+    assert.equal(addById.get("sto-m2-1tb-b").compatible, false);
+    assert.equal(addById.get("sto-sata-ssd-1tb").compatible, true);
+    assert.equal(addById.get("sto-hdd-2tb").compatible, true);
+
+    // Saat sudah ada 3 storage -> semua opsi storage diblokir saat mode tambah
+    const fullStorageBuild = {
+      ...createEmptyBuild(),
+      motherboard: "mb-am4-matx-2slot-1m2",
+      storage: ["sto-m2-1tb-a", "sto-sata-ssd-1tb", "sto-hdd-2tb"]
+    };
+    const blockedOptions = filterCompatibleOptions(
+      "storage",
+      fullStorageBuild,
+      FIXTURE_DB
+    );
+    assert.ok(blockedOptions.length > 0);
+    for (const opt of blockedOptions) {
+      assert.equal(opt.compatible, false);
+      assert.equal(opt.reasons.length, 1);
+      assert.match(opt.reasons[0], /3/);
+    }
+
+    // Dengan replaceIndex: 0 (mengganti M.2 pada indeks 0), M.2 baru menjadi kompatibel kembali
+    const replaceM2Options = filterCompatibleOptions(
+      "storage",
+      fullStorageBuild,
+      FIXTURE_DB,
+      { replaceIndex: 0 }
+    );
+    const replaceM2ById = new Map(
+      replaceM2Options.map((o) => [o.component.id, o])
+    );
+    assert.equal(replaceM2ById.get("sto-m2-1tb-b").compatible, true);
+    assert.equal(replaceM2ById.get("sto-sata-ssd-1tb").compatible, true);
+
+    // Dengan replaceIndex: 1 (mengganti SATA pada indeks 1 sementara indeks 0 masih M.2), M.2 baru diblokir
+    const replaceSataOptions = filterCompatibleOptions(
+      "storage",
+      fullStorageBuild,
+      FIXTURE_DB,
+      { replaceIndex: 1 }
+    );
+    const replaceSataById = new Map(
+      replaceSataOptions.map((o) => [o.component.id, o])
+    );
+    assert.equal(replaceSataById.get("sto-m2-1tb-b").compatible, false);
+    assert.equal(replaceSataById.get("sto-sata-ssd-1tb").compatible, true);
+  });
+
+  it("error pada kategori lain yang sudah ada di build tidak memblokir kandidat kategori berbeda", () => {
+    // Build punya error RAM DDR5 vs Motherboard DDR4, tapi memilih case tetap dievaluasi khusus terhadap case
+    const buildWithUnrelatedError = {
+      ...createEmptyBuild(),
+      motherboard: "mb-am4-matx-2slot-1m2",
+      ram: "ram-ddr5-32-2stick"
+    };
+    const caseOptions = filterCompatibleOptions(
+      "case",
+      buildWithUnrelatedError,
+      FIXTURE_DB
+    );
+    const caseById = new Map(caseOptions.map((o) => [o.component.id, o]));
+    assert.equal(caseById.get("case-compact-matx").compatible, true);
+    assert.equal(caseById.get("case-full-atx").compatible, true);
+  });
+});

@@ -1,0 +1,3771 @@
+{
+  "schema_version": 1,
+  "currency": "IDR",
+  "note": "Estimasi harga merupakan referensi kisaran pasar Indonesia (Tokopedia, Shopee, dan toko retail lokal) dan berstatus data sampel. Gunakan tautan Cek Harga Marketplace untuk harga terbaru.",
+  "components": [
+    {
+      "id": "cpu-amd-ryzen-5-5600",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 5600",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5600g",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 5600G",
+      "price_idr": 2050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-5700x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 5700X",
+      "price_idr": 2650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 7600",
+      "price_idr": 3100000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-7800x3d",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 7800X3D",
+      "price_idr": 6250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 120,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i3-12100f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i3-12100F",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 4,
+        "threads": 8,
+        "tdp_w": 58,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-12400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-12400F",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-14600k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-14600K",
+      "price_idr": 4650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 14,
+        "threads": 20,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3100",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 3 3100",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 4,
+        "threads": 8,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-3600",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 3600",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-4500",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 4500",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5500",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 5500",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5600x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 5600X",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-5700g",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 5700G",
+      "price_idr": 2750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-5700x3d",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 5700X3D",
+      "price_idr": 3650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-5900x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 5900X",
+      "price_idr": 4450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 12,
+        "threads": 24,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7500f",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 7500F",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 7600X",
+      "price_idr": 3350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 105,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-9600x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 9600X",
+      "price_idr": 4150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-7700",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 7700",
+      "price_idr": 4650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-9700x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 9700X",
+      "price_idr": 5650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-9800x3d",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 9800X3D",
+      "price_idr": 8450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 120,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-7900x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 7900X",
+      "price_idr": 6450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "tdp_w": 170,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-9950x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 9950X",
+      "price_idr": 10950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 16,
+        "threads": 32,
+        "tdp_w": 170,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i3-10100f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i3-10100F",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 4,
+        "threads": 8,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-10400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-10400F",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-11400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-11400F",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-11700",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-11700",
+      "price_idr": 3250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i3-13100f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i3-13100F",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 4,
+        "threads": 8,
+        "tdp_w": 58,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-12400",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-12400",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-13400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-13400F",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 10,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-14400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-14400F",
+      "price_idr": 2950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 10,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-14700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-14700K",
+      "price_idr": 6650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 20,
+        "threads": 28,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i9-14900k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i9-14900K",
+      "price_idr": 9150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 24,
+        "threads": 32,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "mb-asrock-a520m-hdv",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "A520M-HDV",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "A520",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-msi-b550m-pro-vdh",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "B550M PRO-VDH WIFI",
+      "price_idr": 1850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B550",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asus-tuf-gaming-b550-plus",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "TUF Gaming B550-Plus",
+      "price_idr": 2450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B550",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-pro-b650m-a-wifi",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "PRO B650M-A WIFI",
+      "price_idr": 2850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "form_factor": "mATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-gigabyte-b650-eagle-ax",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "B650 Eagle AX",
+      "price_idr": 3150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-asrock-a620i-lightning-wifi",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "A620I Lightning WiFi",
+      "price_idr": 2650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "A620",
+        "form_factor": "ITX",
+        "memory_type": "DDR5",
+        "memory_slots": 2,
+        "max_memory_gb": 96,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asus-prime-h610m-k-d4",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "Prime H610M-K D4",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "H610",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-msi-pro-b760m-a-wifi-d4",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "PRO B760M-A WIFI DDR4",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B760",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-mag-b760-tomahawk-wifi",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "MAG B760 Tomahawk WiFi",
+      "price_idr": 3450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B760",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-asus-prime-a320m-k",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "Prime A320M-K",
+      "price_idr": 900000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "A320",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "A520M K V2",
+      "price_idr": 980000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "A520",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-asrock-b450m-pro4-r2",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "B450M Pro4 R2.0",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B450",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-b450-tomahawk-max-ii",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "B450 Tomahawk Max II",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B450",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-gigabyte-b550i-aorus-pro-ax",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "B550I AORUS PRO AX",
+      "price_idr": 2950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B550",
+        "form_factor": "ITX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asus-tuf-gaming-x570-plus-wifi",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "TUF Gaming X570-Plus Wi-Fi",
+      "price_idr": 3450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "chipset": "X570",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asrock-a620m-pro-rs-wifi",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "A620M Pro RS WiFi",
+      "price_idr": 2450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "A620",
+        "form_factor": "mATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-gigabyte-b650m-ds3h",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "B650M DS3H",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "form_factor": "mATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asus-tuf-gaming-b650-plus-wifi",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "TUF Gaming B650-Plus WiFi",
+      "price_idr": 3450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-msi-mag-b850-tomahawk-max-wifi",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "MAG B850 Tomahawk MAX WiFi",
+      "price_idr": 3950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B850",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 256,
+        "m2_slots": 4
+      }
+    },
+    {
+      "id": "mb-asrock-x670e-pro-rs",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "X670E Pro RS",
+      "price_idr": 4650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "X670E",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 4
+      }
+    },
+    {
+      "id": "mb-gigabyte-x870-gaming-x-wifi7",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "X870 Gaming X WiFi7",
+      "price_idr": 5250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "chipset": "X870",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 256,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-asus-prime-h510m-k",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "Prime H510M-K",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "chipset": "H510",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-msi-b560m-pro-vdh",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "B560M PRO-VDH",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "chipset": "B560",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-gigabyte-b560-hd3",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "B560 HD3",
+      "price_idr": 1850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "chipset": "B560",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-pro-h610m-e-ddr4",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "PRO H610M-E DDR4",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "H610",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-gigabyte-b660m-ds3h-ddr4",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "B660M DS3H DDR4",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B660",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asrock-b760m-pg-riptide",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "B760M PG Riptide",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B760",
+        "form_factor": "mATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-asus-rog-strix-b760-i-gaming-wifi",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "ROG Strix B760-I Gaming WiFi",
+      "price_idr": 3650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B760",
+        "form_factor": "ITX",
+        "memory_type": "DDR5",
+        "memory_slots": 2,
+        "max_memory_gb": 96,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-pro-z690-a-ddr4",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "PRO Z690-A DDR4",
+      "price_idr": 3450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "Z690",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 4
+      }
+    },
+    {
+      "id": "mb-gigabyte-z790-aorus-elite-ax",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "Z790 AORUS Elite AX",
+      "price_idr": 4850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "Z790",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 4
+      }
+    },
+    {
+      "id": "ram-kingston-fury-beast-16gb-ddr4-3200",
+      "category": "ram",
+      "brand": "Kingston",
+      "name": "Fury Beast 16GB (2x8GB) DDR4-3200",
+      "price_idr": 720000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-teamgroup-t-force-delta-32gb-ddr4-3600",
+      "category": "ram",
+      "brand": "TeamGroup",
+      "name": "T-Force Delta RGB 32GB (2x16GB) DDR4-3600",
+      "price_idr": 1350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 3600
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-lpx-32gb-4x8-ddr4-3200",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance LPX 32GB (4x8GB) DDR4-3200",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 32,
+        "modules": 4,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-lpx-128gb-4x32-ddr4-3200",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance LPX 128GB (4x32GB) DDR4-3200",
+      "price_idr": 4650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 128,
+        "modules": 4,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-adata-xpg-lancer-16gb-1x16-ddr5-5200",
+      "category": "ram",
+      "brand": "ADATA",
+      "name": "XPG Lancer 16GB (1x16GB) DDR5-5200",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 16,
+        "modules": 1,
+        "speed_mhz": 5200
+      }
+    },
+    {
+      "id": "ram-kingston-fury-beast-32gb-ddr5-5600",
+      "category": "ram",
+      "brand": "Kingston",
+      "name": "Fury Beast 32GB (2x16GB) DDR5-5600",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 5600
+      }
+    },
+    {
+      "id": "ram-gskill-flare-x5-32gb-ddr5-6000",
+      "category": "ram",
+      "brand": "G.Skill",
+      "name": "Flare X5 32GB (2x16GB) DDR5-6000",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 6000
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-128gb-4x32-ddr5-5200",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance 128GB (4x32GB) DDR5-5200",
+      "price_idr": 6950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 128,
+        "modules": 4,
+        "speed_mhz": 5200
+      }
+    },
+    {
+      "id": "ram-vgen-tsunami-8gb-1x8-ddr4-2666",
+      "category": "ram",
+      "brand": "V-GeN",
+      "name": "Tsunami 8GB (1x8GB) DDR4-2666",
+      "price_idr": 280000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 8,
+        "modules": 1,
+        "speed_mhz": 2666
+      }
+    },
+    {
+      "id": "ram-crucial-basics-8gb-1x8-ddr4-3200",
+      "category": "ram",
+      "brand": "Crucial",
+      "name": "Basics 8GB (1x8GB) DDR4-3200",
+      "price_idr": 290000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 8,
+        "modules": 1,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-vgen-platinum-16gb-2x8-ddr4-3200",
+      "category": "ram",
+      "brand": "V-GeN",
+      "name": "Platinum 16GB (2x8GB) DDR4-3200",
+      "price_idr": 650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-adata-xpg-gammix-d35-16gb-2x8-ddr4-3200",
+      "category": "ram",
+      "brand": "ADATA",
+      "name": "XPG Gammix D35 16GB (2x8GB) DDR4-3200",
+      "price_idr": 690000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-teamgroup-t-create-classic-16gb-2x8-ddr4-3200",
+      "category": "ram",
+      "brand": "TeamGroup",
+      "name": "T-Create Classic 16GB (2x8GB) DDR4-3200",
+      "price_idr": 680000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-patriot-viper-steel-16gb-2x8-ddr4-3600",
+      "category": "ram",
+      "brand": "Patriot",
+      "name": "Viper Steel 16GB (2x8GB) DDR4-3600",
+      "price_idr": 780000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 3600
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-lpx-16gb-1x16-ddr4-3200",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance LPX 16GB (1x16GB) DDR4-3200",
+      "price_idr": 670000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 16,
+        "modules": 1,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-gskill-ripjaws-v-32gb-2x16-ddr4-3200",
+      "category": "ram",
+      "brand": "G.Skill",
+      "name": "Ripjaws V 32GB (2x16GB) DDR4-3200",
+      "price_idr": 1180000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-kingston-fury-renegade-32gb-2x16-ddr4-3600",
+      "category": "ram",
+      "brand": "Kingston",
+      "name": "Fury Renegade 32GB (2x16GB) DDR4-3600",
+      "price_idr": 1420000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 3600
+      }
+    },
+    {
+      "id": "ram-crucial-pro-64gb-2x32-ddr4-3200",
+      "category": "ram",
+      "brand": "Crucial",
+      "name": "Pro 64GB (2x32GB) DDR4-3200",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR4",
+        "capacity_gb": 64,
+        "modules": 2,
+        "speed_mhz": 3200
+      }
+    },
+    {
+      "id": "ram-crucial-classic-16gb-1x16-ddr5-4800",
+      "category": "ram",
+      "brand": "Crucial",
+      "name": "Classic 16GB (1x16GB) DDR5-4800",
+      "price_idr": 890000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 16,
+        "modules": 1,
+        "speed_mhz": 4800
+      }
+    },
+    {
+      "id": "ram-vgen-tsunami-16gb-1x16-ddr5-5200",
+      "category": "ram",
+      "brand": "V-GeN",
+      "name": "Tsunami 16GB (1x16GB) DDR5-5200",
+      "price_idr": 920000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 16,
+        "modules": 1,
+        "speed_mhz": 5200
+      }
+    },
+    {
+      "id": "ram-kingston-fury-beast-16gb-2x8-ddr5-5200",
+      "category": "ram",
+      "brand": "Kingston",
+      "name": "Fury Beast 16GB (2x8GB) DDR5-5200",
+      "price_idr": 1080000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 16,
+        "modules": 2,
+        "speed_mhz": 5200
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-32gb-2x16-ddr5-5600",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance 32GB (2x16GB) DDR5-5600",
+      "price_idr": 1850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 5600
+      }
+    },
+    {
+      "id": "ram-teamgroup-t-force-delta-32gb-2x16-ddr5-6000",
+      "category": "ram",
+      "brand": "TeamGroup",
+      "name": "T-Force Delta RGB 32GB (2x16GB) DDR5-6000",
+      "price_idr": 2050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 6000
+      }
+    },
+    {
+      "id": "ram-adata-xpg-lancer-blade-32gb-2x16-ddr5-6000",
+      "category": "ram",
+      "brand": "ADATA",
+      "name": "XPG Lancer Blade 32GB (2x16GB) DDR5-6000",
+      "price_idr": 1920000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 6000
+      }
+    },
+    {
+      "id": "ram-patriot-viper-venom-32gb-2x16-ddr5-6400",
+      "category": "ram",
+      "brand": "Patriot",
+      "name": "Viper Venom 32GB (2x16GB) DDR5-6400",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 32,
+        "modules": 2,
+        "speed_mhz": 6400
+      }
+    },
+    {
+      "id": "ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000",
+      "category": "ram",
+      "brand": "G.Skill",
+      "name": "Trident Z5 Neo 64GB (2x32GB) DDR5-6000",
+      "price_idr": 3850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 64,
+        "modules": 2,
+        "speed_mhz": 6000
+      }
+    },
+    {
+      "id": "ram-crucial-pro-64gb-2x32-ddr5-5600",
+      "category": "ram",
+      "brand": "Crucial",
+      "name": "Pro 64GB (2x32GB) DDR5-5600",
+      "price_idr": 3350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 64,
+        "modules": 2,
+        "speed_mhz": 5600
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-64gb-4x16-ddr5-5600",
+      "category": "ram",
+      "brand": "Corsair",
+      "name": "Vengeance 64GB (4x16GB) DDR5-5600",
+      "price_idr": 3650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "DDR5",
+        "capacity_gb": 64,
+        "modules": 4,
+        "speed_mhz": 5600
+      }
+    },
+    {
+      "id": "gpu-asrock-rx-6600-challenger-d",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Radeon RX 6600 Challenger D 8GB",
+      "price_idr": 3350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6600",
+        "vram_gb": 8,
+        "tgp_w": 132,
+        "length_mm": 269
+      }
+    },
+    {
+      "id": "gpu-zotac-rtx-3060-twin-edge-12gb",
+      "category": "gpu",
+      "brand": "Zotac",
+      "name": "GeForce RTX 3060 Twin Edge 12GB",
+      "price_idr": 4450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3060",
+        "vram_gb": 12,
+        "tgp_w": 170,
+        "length_mm": 224
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-4060-ventus-2x-black",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 4060 Ventus 2X Black 8GB",
+      "price_idr": 5350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4060",
+        "vram_gb": 8,
+        "tgp_w": 115,
+        "length_mm": 199
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-7600-8gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 7600 8GB",
+      "price_idr": 4450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7600",
+        "vram_gb": 8,
+        "tgp_w": 165,
+        "length_mm": 240
+      }
+    },
+    {
+      "id": "gpu-asus-dual-rtx-4060-ti-8gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Dual GeForce RTX 4060 Ti 8GB",
+      "price_idr": 6750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4060 Ti",
+        "vram_gb": 8,
+        "tgp_w": 160,
+        "length_mm": 227
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-4070-super-windforce-oc",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 4070 Super Windforce OC 12GB",
+      "price_idr": 11850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4070 Super",
+        "vram_gb": 12,
+        "tgp_w": 220,
+        "length_mm": 261
+      }
+    },
+    {
+      "id": "gpu-sapphire-nitro-plus-rx-7800-xt",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Nitro+ Radeon RX 7800 XT 16GB",
+      "price_idr": 8650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7800 XT",
+        "vram_gb": 16,
+        "tgp_w": 263,
+        "length_mm": 320
+      }
+    },
+    {
+      "id": "gpu-asus-tuf-rtx-4080-super-16gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "TUF Gaming GeForce RTX 4080 Super 16GB",
+      "price_idr": 18250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4080 Super",
+        "vram_gb": 16,
+        "tgp_w": 320,
+        "length_mm": 348
+      }
+    },
+    {
+      "id": "gpu-msi-gtx-1650-ventus-xs-4gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 1650 Ventus XS 4GB",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1650",
+        "vram_gb": 4,
+        "tgp_w": 75,
+        "length_mm": 177
+      }
+    },
+    {
+      "id": "gpu-gigabyte-gtx-1660-super-oc-6gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce GTX 1660 Super OC 6GB",
+      "price_idr": 2650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1660 Super",
+        "vram_gb": 6,
+        "tgp_w": 125,
+        "length_mm": 226
+      }
+    },
+    {
+      "id": "gpu-galax-rtx-2060-1-click-oc-6gb",
+      "category": "gpu",
+      "brand": "GALAX",
+      "name": "GeForce RTX 2060 1-Click OC 6GB",
+      "price_idr": 3150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 2060",
+        "vram_gb": 6,
+        "tgp_w": 160,
+        "length_mm": 228
+      }
+    },
+    {
+      "id": "gpu-palit-rtx-3050-stormx-6gb",
+      "category": "gpu",
+      "brand": "Palit",
+      "name": "GeForce RTX 3050 StormX 6GB",
+      "price_idr": 2850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3050",
+        "vram_gb": 6,
+        "tgp_w": 70,
+        "length_mm": 162
+      }
+    },
+    {
+      "id": "gpu-colorful-rtx-3060-ti-nb-duo-8gb",
+      "category": "gpu",
+      "brand": "Colorful",
+      "name": "iGame GeForce RTX 3060 Ti NB DUO 8GB",
+      "price_idr": 4950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3060 Ti",
+        "vram_gb": 8,
+        "tgp_w": 200,
+        "length_mm": 253
+      }
+    },
+    {
+      "id": "gpu-asus-dual-rtx-3070-oc-8gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Dual GeForce RTX 3070 OC 8GB",
+      "price_idr": 6250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3070",
+        "vram_gb": 8,
+        "tgp_w": 220,
+        "length_mm": 267
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-3080-ventus-3x-10gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 3080 Ventus 3X 10GB",
+      "price_idr": 8450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3080",
+        "vram_gb": 10,
+        "tgp_w": 320,
+        "length_mm": 305
+      }
+    },
+    {
+      "id": "gpu-palit-rtx-4060-stormx-8gb",
+      "category": "gpu",
+      "brand": "Palit",
+      "name": "GeForce RTX 4060 StormX 8GB",
+      "price_idr": 5250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4060",
+        "vram_gb": 8,
+        "tgp_w": 115,
+        "length_mm": 170
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-4060-gaming-oc-8gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 4060 Gaming OC 8GB",
+      "price_idr": 5750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4060",
+        "vram_gb": 8,
+        "tgp_w": 115,
+        "length_mm": 281
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-4060-ti-ventus-2x-16gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 4060 Ti Ventus 2X 16GB",
+      "price_idr": 7950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4060 Ti",
+        "vram_gb": 16,
+        "tgp_w": 165,
+        "length_mm": 199
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-4070-ti-super-ventus-3x-16gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 4070 Ti Super Ventus 3X 16GB",
+      "price_idr": 14450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4070 Ti Super",
+        "vram_gb": 16,
+        "tgp_w": 285,
+        "length_mm": 308
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-4090-windforce-v2-24gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 4090 Windforce V2 24GB",
+      "price_idr": 31500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4090",
+        "vram_gb": 24,
+        "tgp_w": 450,
+        "length_mm": 331
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-5070-ventus-2x-12gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 5070 Ventus 2X 12GB",
+      "price_idr": 15800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5070",
+        "vram_gb": 12,
+        "tgp_w": 250,
+        "length_mm": 236
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-5070-ti-windforce-oc-16gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 5070 Ti Windforce OC 16GB",
+      "price_idr": 18500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5070 Ti",
+        "vram_gb": 16,
+        "tgp_w": 300,
+        "length_mm": 304
+      }
+    },
+    {
+      "id": "gpu-asus-prime-rtx-5080-16gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Prime GeForce RTX 5080 16GB",
+      "price_idr": 22500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5080",
+        "vram_gb": 16,
+        "tgp_w": 360,
+        "length_mm": 306
+      }
+    },
+    {
+      "id": "gpu-powercolor-red-dragon-rx-580-8gb",
+      "category": "gpu",
+      "brand": "PowerColor",
+      "name": "Red Dragon Radeon RX 580 8GB",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 580",
+        "vram_gb": 8,
+        "tgp_w": 185,
+        "length_mm": 255
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-6500-xt-4gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 6500 XT 4GB",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6500 XT",
+        "vram_gb": 4,
+        "tgp_w": 107,
+        "length_mm": 194
+      }
+    },
+    {
+      "id": "gpu-xfx-swft-210-rx-6650-xt-8gb",
+      "category": "gpu",
+      "brand": "XFX",
+      "name": "Speedster SWFT 210 Radeon RX 6650 XT 8GB",
+      "price_idr": 3950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6650 XT",
+        "vram_gb": 8,
+        "tgp_w": 176,
+        "length_mm": 241
+      }
+    },
+    {
+      "id": "gpu-powercolor-fighter-rx-6700-xt-12gb",
+      "category": "gpu",
+      "brand": "PowerColor",
+      "name": "Fighter Radeon RX 6700 XT 12GB",
+      "price_idr": 5450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6700 XT",
+        "vram_gb": 12,
+        "tgp_w": 230,
+        "length_mm": 228
+      }
+    },
+    {
+      "id": "gpu-asrock-steel-legend-rx-7600-xt-16gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Radeon RX 7600 XT Steel Legend 16GB",
+      "price_idr": 5650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7600 XT",
+        "vram_gb": 16,
+        "tgp_w": 190,
+        "length_mm": 304
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rx-7700-xt-gaming-oc-12gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "Radeon RX 7700 XT Gaming OC 12GB",
+      "price_idr": 7250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7700 XT",
+        "vram_gb": 12,
+        "tgp_w": 245,
+        "length_mm": 302
+      }
+    },
+    {
+      "id": "gpu-powercolor-hellhound-rx-7900-gre-16gb",
+      "category": "gpu",
+      "brand": "PowerColor",
+      "name": "Hellhound Radeon RX 7900 GRE 16GB",
+      "price_idr": 9650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7900 GRE",
+        "vram_gb": 16,
+        "tgp_w": 260,
+        "length_mm": 322
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-7900-xt-20gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 7900 XT 20GB",
+      "price_idr": 12850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7900 XT",
+        "vram_gb": 20,
+        "tgp_w": 315,
+        "length_mm": 313
+      }
+    },
+    {
+      "id": "gpu-xfx-merc-310-rx-7900-xtx-24gb",
+      "category": "gpu",
+      "brand": "XFX",
+      "name": "Speedster MERC 310 Radeon RX 7900 XTX 24GB",
+      "price_idr": 16500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 7900 XTX",
+        "vram_gb": 24,
+        "tgp_w": 355,
+        "length_mm": 344
+      }
+    },
+    {
+      "id": "gpu-asrock-arc-a750-challenger-d-8gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Intel Arc A750 Challenger D 8GB",
+      "price_idr": 3650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "Arc A750",
+        "vram_gb": 8,
+        "tgp_w": 225,
+        "length_mm": 271
+      }
+    },
+    {
+      "id": "gpu-asrock-arc-b580-challenger-12gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Intel Arc B580 Challenger 12GB",
+      "price_idr": 4750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "Arc B580",
+        "vram_gb": 12,
+        "tgp_w": 190,
+        "length_mm": 249
+      }
+    },
+    {
+      "id": "sto-wd-sn580-1tb",
+      "category": "storage",
+      "brand": "WD",
+      "name": "Blue SN580 1TB",
+      "price_idr": 1120000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-kingston-nv2-500gb",
+      "category": "storage",
+      "brand": "Kingston",
+      "name": "NV2 500GB",
+      "price_idr": 620000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 500
+      }
+    },
+    {
+      "id": "sto-samsung-990-pro-1tb",
+      "category": "storage",
+      "brand": "Samsung",
+      "name": "990 PRO 1TB",
+      "price_idr": 1850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-crucial-p3-plus-2tb",
+      "category": "storage",
+      "brand": "Crucial",
+      "name": "P3 Plus 2TB",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-teamgroup-gx2-512gb",
+      "category": "storage",
+      "brand": "TeamGroup",
+      "name": "GX2 512GB",
+      "price_idr": 550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 512
+      }
+    },
+    {
+      "id": "sto-samsung-870-evo-1tb",
+      "category": "storage",
+      "brand": "Samsung",
+      "name": "870 EVO 1TB",
+      "price_idr": 1420000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-seagate-barracuda-1tb",
+      "category": "storage",
+      "brand": "Seagate",
+      "name": "BarraCuda 1TB 7200RPM",
+      "price_idr": 780000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-wd-blue-2tb-hdd",
+      "category": "storage",
+      "brand": "WD",
+      "name": "Blue 2TB 7200RPM",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-adata-legend-710-256gb",
+      "category": "storage",
+      "brand": "ADATA",
+      "name": "Legend 710 256GB",
+      "price_idr": 380000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 256
+      }
+    },
+    {
+      "id": "sto-teamgroup-mp33-512gb",
+      "category": "storage",
+      "brand": "TeamGroup",
+      "name": "MP33 512GB",
+      "price_idr": 640000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 512
+      }
+    },
+    {
+      "id": "sto-kioxia-exceria-g2-1tb",
+      "category": "storage",
+      "brand": "Kioxia",
+      "name": "Exceria G2 1TB",
+      "price_idr": 980000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-lexar-nm620-1tb",
+      "category": "storage",
+      "brand": "Lexar",
+      "name": "NM620 1TB",
+      "price_idr": 990000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-kingston-nv3-1tb",
+      "category": "storage",
+      "brand": "Kingston",
+      "name": "NV3 1TB",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-wd-black-sn770-1tb",
+      "category": "storage",
+      "brand": "WD",
+      "name": "Black SN770 1TB",
+      "price_idr": 1350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-wd-black-sn850x-2tb",
+      "category": "storage",
+      "brand": "WD",
+      "name": "Black SN850X 2TB",
+      "price_idr": 2850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-samsung-980-pro-2tb",
+      "category": "storage",
+      "brand": "Samsung",
+      "name": "980 PRO 2TB",
+      "price_idr": 2750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-lexar-nm790-2tb",
+      "category": "storage",
+      "brand": "Lexar",
+      "name": "NM790 2TB",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-crucial-t700-2tb-gen5",
+      "category": "storage",
+      "brand": "Crucial",
+      "name": "T700 2TB PCIe Gen5",
+      "price_idr": 3250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-samsung-990-pro-4tb",
+      "category": "storage",
+      "brand": "Samsung",
+      "name": "990 PRO 4TB",
+      "price_idr": 5850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "NVMe",
+        "interface": "M.2",
+        "capacity_gb": 4000
+      }
+    },
+    {
+      "id": "sto-adata-su650-256gb",
+      "category": "storage",
+      "brand": "ADATA",
+      "name": "Ultimate SU650 256GB",
+      "price_idr": 320000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 256
+      }
+    },
+    {
+      "id": "sto-kingston-a400-480gb",
+      "category": "storage",
+      "brand": "Kingston",
+      "name": "A400 480GB",
+      "price_idr": 540000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 480
+      }
+    },
+    {
+      "id": "sto-crucial-bx500-500gb",
+      "category": "storage",
+      "brand": "Crucial",
+      "name": "BX500 500GB",
+      "price_idr": 560000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 500
+      }
+    },
+    {
+      "id": "sto-wd-green-sata-1tb",
+      "category": "storage",
+      "brand": "WD",
+      "name": "Green SATA 1TB",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-crucial-mx500-2tb",
+      "category": "storage",
+      "brand": "Crucial",
+      "name": "MX500 2TB",
+      "price_idr": 2250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "SATA SSD",
+        "interface": "SATA",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-toshiba-p300-1tb",
+      "category": "storage",
+      "brand": "Toshiba",
+      "name": "P300 1TB 7200RPM",
+      "price_idr": 760000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 1000
+      }
+    },
+    {
+      "id": "sto-seagate-barracuda-2tb",
+      "category": "storage",
+      "brand": "Seagate",
+      "name": "BarraCuda 2TB 7200RPM",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 2000
+      }
+    },
+    {
+      "id": "sto-toshiba-p300-4tb",
+      "category": "storage",
+      "brand": "Toshiba",
+      "name": "P300 4TB 5400RPM",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 4000
+      }
+    },
+    {
+      "id": "sto-seagate-ironwolf-8tb",
+      "category": "storage",
+      "brand": "Seagate",
+      "name": "IronWolf 8TB 7200RPM",
+      "price_idr": 3150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "HDD",
+        "interface": "SATA",
+        "capacity_gb": 8000
+      }
+    },
+    {
+      "id": "psu-corsair-cv450",
+      "category": "psu",
+      "brand": "Corsair",
+      "name": "CV450 450W",
+      "price_idr": 590000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 450,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-msi-mag-a550bn",
+      "category": "psu",
+      "brand": "MSI",
+      "name": "MAG A550BN 550W",
+      "price_idr": 750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 550,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-cooler-master-mwe-650-bronze-v2",
+      "category": "psu",
+      "brand": "Cooler Master",
+      "name": "MWE 650 Bronze V2",
+      "price_idr": 920000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-seasonic-g12-gc-650",
+      "category": "psu",
+      "brand": "Seasonic",
+      "name": "G12 GC-650 650W",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-msi-mag-a750gl-pcie5",
+      "category": "psu",
+      "brand": "MSI",
+      "name": "MAG A750GL PCIe5 750W",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 750,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-cooler-master-v750-sfx-gold",
+      "category": "psu",
+      "brand": "Cooler Master",
+      "name": "V750 SFX Gold 750W",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 750,
+        "efficiency": "80+ Gold",
+        "form_factor": "SFX"
+      }
+    },
+    {
+      "id": "psu-corsair-rm850e",
+      "category": "psu",
+      "brand": "Corsair",
+      "name": "RM850e 850W",
+      "price_idr": 2050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 850,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-seasonic-focus-gx-1000",
+      "category": "psu",
+      "brand": "Seasonic",
+      "name": "Focus GX-1000 1000W",
+      "price_idr": 2950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 1000,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-fsp-hv-pro-450w",
+      "category": "psu",
+      "brand": "FSP",
+      "name": "HV PRO 450W",
+      "price_idr": 550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 450,
+        "efficiency": "80+ White",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-deepcool-pf450",
+      "category": "psu",
+      "brand": "DeepCool",
+      "name": "PF450 450W",
+      "price_idr": 540000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 450,
+        "efficiency": "80+ White",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-be-quiet-system-power-10-450w",
+      "category": "psu",
+      "brand": "be quiet!",
+      "name": "System Power 10 450W",
+      "price_idr": 620000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 450,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-fsp-hv-pro-550w",
+      "category": "psu",
+      "brand": "FSP",
+      "name": "HV PRO 550W",
+      "price_idr": 680000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 550,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-deepcool-pk550d",
+      "category": "psu",
+      "brand": "DeepCool",
+      "name": "PK550D 550W",
+      "price_idr": 720000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 550,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-antec-csk-550-bronze",
+      "category": "psu",
+      "brand": "Antec",
+      "name": "CSK 550W",
+      "price_idr": 690000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 550,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-corsair-cx550",
+      "category": "psu",
+      "brand": "Corsair",
+      "name": "CX550 550W",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 550,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-msi-mag-a650bn",
+      "category": "psu",
+      "brand": "MSI",
+      "name": "MAG A650BN 650W",
+      "price_idr": 880000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-asus-tuf-gaming-650b",
+      "category": "psu",
+      "brand": "ASUS",
+      "name": "TUF Gaming 650B 650W",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Bronze",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-deepcool-dq650-m-v2l",
+      "category": "psu",
+      "brand": "DeepCool",
+      "name": "DQ650-M-V2L 650W",
+      "price_idr": 1280000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-fsp-dagger-pro-650w-sfx",
+      "category": "psu",
+      "brand": "FSP",
+      "name": "Dagger Pro 650W",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 650,
+        "efficiency": "80+ Gold",
+        "form_factor": "SFX"
+      }
+    },
+    {
+      "id": "psu-super-flower-leadex-iii-750w",
+      "category": "psu",
+      "brand": "Super Flower",
+      "name": "Leadex III Gold 750W",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 750,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-be-quiet-pure-power-12-m-750w",
+      "category": "psu",
+      "brand": "be quiet!",
+      "name": "Pure Power 12 M 750W",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 750,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-corsair-sf750-platinum",
+      "category": "psu",
+      "brand": "Corsair",
+      "name": "SF750 750W",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 750,
+        "efficiency": "80+ Platinum",
+        "form_factor": "SFX"
+      }
+    },
+    {
+      "id": "psu-asus-tuf-gaming-850g",
+      "category": "psu",
+      "brand": "ASUS",
+      "name": "TUF Gaming 850G 850W",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 850,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-fsp-hydro-g-pro-850w",
+      "category": "psu",
+      "brand": "FSP",
+      "name": "Hydro G Pro 850W",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 850,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-super-flower-leadex-vii-xg-1000w",
+      "category": "psu",
+      "brand": "Super Flower",
+      "name": "Leadex VII XG 1000W",
+      "price_idr": 2850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 1000,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-corsair-hx1200i-platinum",
+      "category": "psu",
+      "brand": "Corsair",
+      "name": "HX1200i 1200W",
+      "price_idr": 4150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 1200,
+        "efficiency": "80+ Platinum",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "case-deepcool-matrexx-30",
+      "category": "case",
+      "brand": "DeepCool",
+      "name": "MATREXX 30",
+      "price_idr": 450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 250,
+        "max_cooler_height_mm": 151
+      }
+    },
+    {
+      "id": "case-cooler-master-masterbox-q300l",
+      "category": "case",
+      "brand": "Cooler Master",
+      "name": "MasterBox Q300L",
+      "price_idr": 680000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 360,
+        "max_cooler_height_mm": 159
+      }
+    },
+    {
+      "id": "case-montech-air-100-argb",
+      "category": "case",
+      "brand": "Montech",
+      "name": "Air 100 ARGB",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 330,
+        "max_cooler_height_mm": 161
+      }
+    },
+    {
+      "id": "case-deepcool-ch160",
+      "category": "case",
+      "brand": "DeepCool",
+      "name": "CH160",
+      "price_idr": 820000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 305,
+        "max_cooler_height_mm": 172
+      }
+    },
+    {
+      "id": "case-cooler-master-nr200p",
+      "category": "case",
+      "brand": "Cooler Master",
+      "name": "MasterBox NR200P",
+      "price_idr": 1350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 330,
+        "max_cooler_height_mm": 155
+      }
+    },
+    {
+      "id": "case-nzxt-h5-flow",
+      "category": "case",
+      "brand": "NZXT",
+      "name": "H5 Flow",
+      "price_idr": 1350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 165
+      }
+    },
+    {
+      "id": "case-montech-air-903-max",
+      "category": "case",
+      "brand": "Montech",
+      "name": "Air 903 Max",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 400,
+        "max_cooler_height_mm": 180
+      }
+    },
+    {
+      "id": "case-lian-li-lancool-216",
+      "category": "case",
+      "brand": "Lian Li",
+      "name": "Lancool 216",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 392,
+        "max_cooler_height_mm": 180
+      }
+    },
+    {
+      "id": "case-fractal-design-terra",
+      "category": "case",
+      "brand": "Fractal Design",
+      "name": "Terra",
+      "price_idr": 2450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 322,
+        "max_cooler_height_mm": 77
+      }
+    },
+    {
+      "id": "case-lian-li-a4-h2o",
+      "category": "case",
+      "brand": "Lian Li",
+      "name": "A4-H2O",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 322,
+        "max_cooler_height_mm": 55
+      }
+    },
+    {
+      "id": "case-nzxt-h1-v2",
+      "category": "case",
+      "brand": "NZXT",
+      "name": "H1 V2",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 324,
+        "max_cooler_height_mm": 60
+      }
+    },
+    {
+      "id": "case-thermaltake-the-tower-100",
+      "category": "case",
+      "brand": "Thermaltake",
+      "name": "The Tower 100",
+      "price_idr": 1380000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ITX"],
+        "max_gpu_length_mm": 330,
+        "max_cooler_height_mm": 190
+      }
+    },
+    {
+      "id": "case-cube-gaming-florens",
+      "category": "case",
+      "brand": "Cube Gaming",
+      "name": "Florens",
+      "price_idr": 420000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 280,
+        "max_cooler_height_mm": 155
+      }
+    },
+    {
+      "id": "case-tecware-forge-m2",
+      "category": "case",
+      "brand": "Tecware",
+      "name": "Forge M2",
+      "price_idr": 650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 300,
+        "max_cooler_height_mm": 165
+      }
+    },
+    {
+      "id": "case-tecware-nexus-air-m2",
+      "category": "case",
+      "brand": "Tecware",
+      "name": "Nexus Air M2",
+      "price_idr": 620000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 300,
+        "max_cooler_height_mm": 165
+      }
+    },
+    {
+      "id": "case-deepcool-ch370",
+      "category": "case",
+      "brand": "DeepCool",
+      "name": "CH370",
+      "price_idr": 780000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 320,
+        "max_cooler_height_mm": 165
+      }
+    },
+    {
+      "id": "case-asus-prime-ap201",
+      "category": "case",
+      "brand": "ASUS",
+      "name": "Prime AP201",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 338,
+        "max_cooler_height_mm": 170
+      }
+    },
+    {
+      "id": "case-lian-li-a3-matx",
+      "category": "case",
+      "brand": "Lian Li",
+      "name": "A3-mATX",
+      "price_idr": 1120000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 415,
+        "max_cooler_height_mm": 165
+      }
+    },
+    {
+      "id": "case-fractal-design-pop-mini-air",
+      "category": "case",
+      "brand": "Fractal Design",
+      "name": "Pop Mini Air",
+      "price_idr": 1380000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["mATX", "ITX"],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 170
+      }
+    },
+    {
+      "id": "case-cube-gaming-varde",
+      "category": "case",
+      "brand": "Cube Gaming",
+      "name": "Varde",
+      "price_idr": 550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 320,
+        "max_cooler_height_mm": 160
+      }
+    },
+    {
+      "id": "case-deepcool-cc560-v2",
+      "category": "case",
+      "brand": "DeepCool",
+      "name": "CC560 V2",
+      "price_idr": 790000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 370,
+        "max_cooler_height_mm": 163
+      }
+    },
+    {
+      "id": "case-corsair-4000d-airflow",
+      "category": "case",
+      "brand": "Corsair",
+      "name": "4000D Airflow",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 360,
+        "max_cooler_height_mm": 170
+      }
+    },
+    {
+      "id": "case-fractal-design-north",
+      "category": "case",
+      "brand": "Fractal Design",
+      "name": "North",
+      "price_idr": 2250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 355,
+        "max_cooler_height_mm": 170
+      }
+    },
+    {
+      "id": "case-phanteks-xt-pro-ultra",
+      "category": "case",
+      "brand": "Phanteks",
+      "name": "XT Pro Ultra",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 415,
+        "max_cooler_height_mm": 184
+      }
+    },
+    {
+      "id": "case-thermaltake-ceres-300-tg",
+      "category": "case",
+      "brand": "Thermaltake",
+      "name": "Ceres 300 TG ARGB",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 370,
+        "max_cooler_height_mm": 185
+      }
+    },
+    {
+      "id": "case-nzxt-h7-flow",
+      "category": "case",
+      "brand": "NZXT",
+      "name": "H7 Flow",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "form_factors_supported": ["ATX", "mATX", "ITX"],
+        "max_gpu_length_mm": 400,
+        "max_cooler_height_mm": 185
+      }
+    },
+    {
+      "id": "cool-id-cooling-se-214-xt",
+      "category": "cooler",
+      "brand": "ID-Cooling",
+      "name": "SE-214-XT",
+      "price_idr": 260000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 150
+      }
+    },
+    {
+      "id": "cool-deepcool-ak400",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "AK400",
+      "price_idr": 420000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 155
+      }
+    },
+    {
+      "id": "cool-thermalright-peerless-assassin-120-se",
+      "category": "cooler",
+      "brand": "Thermalright",
+      "name": "Peerless Assassin 120 SE",
+      "price_idr": 580000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 155
+      }
+    },
+    {
+      "id": "cool-noctua-nh-d15",
+      "category": "cooler",
+      "brand": "Noctua",
+      "name": "NH-D15",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 165
+      }
+    },
+    {
+      "id": "cool-be-quiet-dark-rock-pro-5",
+      "category": "cooler",
+      "brand": "be quiet!",
+      "name": "Dark Rock Pro 5",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 168
+      }
+    },
+    {
+      "id": "cool-noctua-nh-l9a-am4",
+      "category": "cooler",
+      "brand": "Noctua",
+      "name": "NH-L9a-AM4",
+      "price_idr": 720000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4"],
+        "height_mm": 37
+      }
+    },
+    {
+      "id": "cool-noctua-nh-l9i-17xx",
+      "category": "cooler",
+      "brand": "Noctua",
+      "name": "NH-L9i-17xx",
+      "price_idr": 750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["LGA1700"],
+        "height_mm": 37
+      }
+    },
+    {
+      "id": "cool-deepcool-ls520-se-240",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "LS520 SE 240mm",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-arctic-liquid-freezer-iii-240",
+      "category": "cooler",
+      "brand": "Arctic",
+      "name": "Liquid Freezer III 240",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-thermalright-axp90-x47",
+      "category": "cooler",
+      "brand": "Thermalright",
+      "name": "AXP90-X47",
+      "price_idr": 480000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 47
+      }
+    },
+    {
+      "id": "cool-id-cooling-is-55",
+      "category": "cooler",
+      "brand": "ID-Cooling",
+      "name": "IS-55",
+      "price_idr": 550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 55
+      }
+    },
+    {
+      "id": "cool-deepcool-an600",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "AN600",
+      "price_idr": 680000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 67
+      }
+    },
+    {
+      "id": "cool-noctua-nh-l12s",
+      "category": "cooler",
+      "brand": "Noctua",
+      "name": "NH-L12S",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 70
+      }
+    },
+    {
+      "id": "cool-deepcool-ag400",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "AG400",
+      "price_idr": 320000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 150
+      }
+    },
+    {
+      "id": "cool-cooler-master-hyper-212-halo",
+      "category": "cooler",
+      "brand": "Cooler Master",
+      "name": "Hyper 212 Halo",
+      "price_idr": 490000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 154
+      }
+    },
+    {
+      "id": "cool-be-quiet-pure-rock-2",
+      "category": "cooler",
+      "brand": "be quiet!",
+      "name": "Pure Rock 2",
+      "price_idr": 520000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 155
+      }
+    },
+    {
+      "id": "cool-deepcool-ak620",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "AK620",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 160
+      }
+    },
+    {
+      "id": "cool-thermalright-phantom-spirit-120-se",
+      "category": "cooler",
+      "brand": "Thermalright",
+      "name": "Phantom Spirit 120 SE",
+      "price_idr": 650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": 154
+      }
+    },
+    {
+      "id": "cool-id-cooling-dk-03i-rgb",
+      "category": "cooler",
+      "brand": "ID-Cooling",
+      "name": "DK-03i RGB",
+      "price_idr": 240000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "air",
+        "sockets_supported": ["LGA1200", "LGA1700"],
+        "height_mm": 60
+      }
+    },
+    {
+      "id": "cool-id-cooling-frostflow-x-240",
+      "category": "cooler",
+      "brand": "ID-Cooling",
+      "name": "FrostFlow X 240",
+      "price_idr": 980000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-cooler-master-masterliquid-240l-core",
+      "category": "cooler",
+      "brand": "Cooler Master",
+      "name": "MasterLiquid 240L Core",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-msi-mag-coreliquid-e240",
+      "category": "cooler",
+      "brand": "MSI",
+      "name": "MAG CoreLiquid E240",
+      "price_idr": 1350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-nzxt-kraken-280",
+      "category": "cooler",
+      "brand": "NZXT",
+      "name": "Kraken 280",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-arctic-liquid-freezer-iii-280",
+      "category": "cooler",
+      "brand": "Arctic",
+      "name": "Liquid Freezer III 280",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-deepcool-lt720-360",
+      "category": "cooler",
+      "brand": "DeepCool",
+      "name": "LT720 360mm",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    },
+    {
+      "id": "cool-lian-li-galahad-ii-trinity-360",
+      "category": "cooler",
+      "brand": "Lian Li",
+      "name": "Galahad II Trinity 360",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "type": "aio",
+        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "height_mm": null
+      }
+    }
+  ]
+}

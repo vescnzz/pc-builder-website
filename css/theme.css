@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Theme Tokens: PC Builder Indonesia (v1.3 Custom Enthusiast Hardware Workbench)
+   Mendukung data-theme="dark|light", data-accent="cyan|crimson|emerald|amber",
+   dan data-density="comfortable|compact".
+   Seluruh warna komponen di base.css & components.css merujuk pada token ini.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Permukaan utama (Option C Dark Canvas / Deck / Elevated / Recessed Slot) */
+  --bg-page: #0D1016;
+  --bg-surface: #151A23;
+  --bg-surface-elevated: #1C2330;
+  --bg-slot-empty: #0B0E14;
+  --bg-surface-muted: #11161F;
+  --bg-input: #0B0E14;
+  --bg-row-hover: #19202D;
+  --bg-backdrop: rgba(6, 8, 12, 0.74);
+
+  /* Garis, batas & motif corner bracket arsitektural */
+  --border-subtle: #262E3D;
+  --border-default: #313C50;
+  --border-strong: #3E4B63;
+  --bracket-color: #465570;
+
+  /* Teks (WCAG AA/AAA terhadap semua permukaan gelap) */
+  --text-primary: #F3F6FA;
+  --text-secondary: #A1AEBF;
+  --text-muted: #8492A6;
+  --text-muted-elevated: #96A4B8;
+
+  /* Interactive PC Chassis Cutaway Schematic tokens */
+  --chassis-bg: #0A0D13;
+  --chassis-frame: #3D4A62;
+  --chassis-wire: #323D52;
+  --chassis-fill-empty: #111620;
+  --chassis-label: #96A4B8;
+  --chassis-label-active: #F3F6FA;
+
+  /* Status semantik (selalu dipasangkan dengan teks + ikon SVG) */
+  --status-error-bg: #29141A;
+  --status-error-row: #1D1218;
+  --status-error-border: #8E2C3A;
+  --status-error-text: #FDA4AF;
+  --status-error-icon: #F87171;
+  --status-error-hover: #381A22;
+
+  --status-warning-bg: #281E0E;
+  --status-warning-border: #8C5C14;
+  --status-warning-text: #FDE08A;
+  --status-warning-icon: #FBBF24;
+  --status-warning-hover: #362812;
+
+  --status-ok-bg: #10241A;
+  --status-ok-border: #1F6E47;
+  --status-ok-text: #86EFAC;
+  --status-ok-icon: #4ADE80;
+
+  /* Swatch preview untuk pemilih 4 aksen */
+  --swatch-cyan: #38BDF8;
+  --swatch-crimson: #F43F5E;
+  --swatch-emerald: #10B981;
+  --swatch-amber: #F59E0B;
+
+  /* Elevasi selektif (hanya untuk Drawer, Popover, Modal, Toast) */
+  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.54);
+  --shadow-modal: 0 18px 44px rgba(0, 0, 0, 0.62);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.44);
+
+  /* Track bar telemetri PSU */
+  --meter-track: #0B0E14;
+  --meter-marker: #9CA8BC;
+  --meter-ok: #10B981;
+  --meter-warning: #F59E0B;
+  --meter-error: #F43F5E;
+
+  /* Tipografi zero-CDN: Display tegas + Body bersih + Monospace teknis */
+  --font-display: "Segoe UI Variable Display", "Bahnschrift", "DIN Alternate", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+
+  /* Skala spasi */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radius arsitektural (tanpa pill 999px berlebihan) */
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-slot: 10px;
+  --radius-overlay: 12px;
+
+  /* Kepadatan default: comfortable */
+  --slot-pad-y: 0.95rem;
+  --slot-pad-x: 1.1rem;
+  --slot-gap: 0.75rem;
+  --drawer-row-pad-y: 0.85rem;
+  --drawer-row-pad-x: 1.1rem;
+  --panel-pad: 1.1rem;
+
+  /* Layout */
+  --container-max: 1380px;
+  --sidebar-width: 392px;
+  --drawer-width: 680px;
+
+  /* Transisi terkendali (MOTION 2) */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layer z-index */
+  --z-header: 30;
+  --z-popover: 60;
+  --z-drawer: 90;
+  --z-modal: 120;
+  --z-toast: 150;
+}
+
+/* ==========================================================================
+   Light Theme (data-theme="light")
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-page: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F8FAFC;
+  --bg-slot-empty: #EBEEF3;
+  --bg-surface-muted: #F1F5F9;
+  --bg-input: #FFFFFF;
+  --bg-row-hover: #EFF3F8;
+  --bg-backdrop: rgba(15, 23, 42, 0.45);
+
+  --border-subtle: #D5DCE6;
+  --border-default: #BCC7D6;
+  --border-strong: #94A3B8;
+  --bracket-color: #64748B;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #526175;
+  --text-muted-elevated: #475569;
+
+  --chassis-bg: #E9EEF5;
+  --chassis-frame: #64748B;
+  --chassis-wire: #94A3B8;
+  --chassis-fill-empty: #F8FAFC;
+  --chassis-label: #475569;
+  --chassis-label-active: #0F172A;
+
+  --status-error-bg: #FEF2F2;
+  --status-error-row: #FFF5F5;
+  --status-error-border: #DC2626;
+  --status-error-text: #991B1B;
+  --status-error-icon: #DC2626;
+  --status-error-hover: #FEE2E2;
+
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: #D97706;
+  --status-warning-text: #92400E;
+  --status-warning-icon: #B45309;
+  --status-warning-hover: #FEF3C7;
+
+  --status-ok-bg: #ECFDF5;
+  --status-ok-border: #059669;
+  --status-ok-text: #065F46;
+  --status-ok-icon: #047857;
+
+  --swatch-cyan: #0284C7;
+  --swatch-crimson: #E11D48;
+  --swatch-emerald: #059669;
+  --swatch-amber: #D97706;
+
+  --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.14);
+  --shadow-drawer: -12px 0 32px rgba(15, 23, 42, 0.18);
+  --shadow-modal: 0 18px 44px rgba(15, 23, 42, 0.22);
+  --shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.16);
+
+  --meter-track: #E2E8F0;
+  --meter-marker: #475569;
+  --meter-ok: #059669;
+  --meter-warning: #D97706;
+  --meter-error: #DC2626;
+}
+
+/* ==========================================================================
+   4 Pilihan Warna Aksen Tunggal (Dark Mode): terverifikasi WCAG AA >= 4.5:1
+   ========================================================================== */
+[data-theme="dark"][data-accent="cyan"],
+:root {
+  --accent: #38BDF8;
+  --accent-cta: #38BDF8;
+  --accent-cta-hover: #5CC9FA;
+  --accent-text: #38BDF8;
+  --text-inverse: #07131B;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-strong: rgba(56, 189, 248, 0.24);
+  --accent-border: rgba(56, 189, 248, 0.5);
+  --accent-focus: #7DD3FC;
+}
+
+[data-theme="dark"][data-accent="crimson"] {
+  --accent: #F43F5E;
+  --accent-cta: #F43F5E;
+  --accent-cta-hover: #FB7185;
+  --accent-text: #FB7185;
+  --text-inverse: #140307;
+  --accent-soft: rgba(244, 63, 94, 0.15);
+  --accent-soft-strong: rgba(244, 63, 94, 0.25);
+  --accent-border: rgba(244, 63, 94, 0.54);
+  --accent-focus: #FDA4AF;
+}
+
+[data-theme="dark"][data-accent="emerald"] {
+  --accent: #10B981;
+  --accent-cta: #10B981;
+  --accent-cta-hover: #34D399;
+  --accent-text: #34D399;
+  --text-inverse: #031912;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --accent-soft-strong: rgba(16, 185, 129, 0.25);
+  --accent-border: rgba(16, 185, 129, 0.52);
+  --accent-focus: #6EE7B7;
+}
+
+[data-theme="dark"][data-accent="amber"] {
+  --accent: #F59E0B;
+  --accent-cta: #F59E0B;
+  --accent-cta-hover: #FBBF24;
+  --accent-text: #FBBF24;
+  --text-inverse: #190F00;
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-soft-strong: rgba(245, 158, 11, 0.25);
+  --accent-border: rgba(245, 158, 11, 0.54);
+  --accent-focus: #FCD34D;
+}
+
+/* ==========================================================================
+   4 Pilihan Warna Aksen Tunggal (Light Mode): terverifikasi WCAG AA >= 4.5:1
+   ========================================================================== */
+[data-theme="light"][data-accent="cyan"] {
+  --accent: #0284C7;
+  --accent-cta: #0369A1;
+  --accent-cta-hover: #075985;
+  --accent-text: #0369A1;
+  --text-inverse: #FFFFFF;
+  --accent-soft: rgba(2, 132, 199, 0.11);
+  --accent-soft-strong: rgba(2, 132, 199, 0.19);
+  --accent-border: rgba(2, 132, 199, 0.48);
+  --accent-focus: #0284C7;
+}
+
+[data-theme="light"][data-accent="crimson"] {
+  --accent: #E11D48;
+  --accent-cta: #BE123C;
+  --accent-cta-hover: #9F1239;
+  --accent-text: #BE123C;
+  --text-inverse: #FFFFFF;
+  --accent-soft: rgba(225, 29, 72, 0.1);
+  --accent-soft-strong: rgba(225, 29, 72, 0.18);
+  --accent-border: rgba(225, 29, 72, 0.46);
+  --accent-focus: #E11D48;
+}
+
+[data-theme="light"][data-accent="emerald"] {
+  --accent: #059669;
+  --accent-cta: #047857;
+  --accent-cta-hover: #065F46;
+  --accent-text: #047857;
+  --text-inverse: #FFFFFF;
+  --accent-soft: rgba(5, 150, 105, 0.11);
+  --accent-soft-strong: rgba(5, 150, 105, 0.19);
+  --accent-border: rgba(5, 150, 105, 0.48);
+  --accent-focus: #059669;
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent: #D97706;
+  --accent-cta: #B45309;
+  --accent-cta-hover: #92400E;
+  --accent-text: #9A3412;
+  --text-inverse: #FFFFFF;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+  --accent-soft-strong: rgba(217, 119, 6, 0.2);
+  --accent-border: rgba(217, 119, 6, 0.5);
+  --accent-focus: #B45309;
+}
+
+/* ==========================================================================
+   Kepadatan Tata Letak (data-density="comfortable|compact")
+   ========================================================================== */
+[data-density="compact"] {
+  --slot-pad-y: 0.65rem;
+  --slot-pad-x: 0.85rem;
+  --slot-gap: 0.5rem;
+  --drawer-row-pad-y: 0.58rem;
+  --drawer-row-pad-x: 0.85rem;
+  --panel-pad: 0.85rem;
+}
+
+/* ==========================================================================
+   Hormati preferensi pengurangan gerak (WCAG / R-39)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

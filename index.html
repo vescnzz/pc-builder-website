@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="cyan" data-density="comfortable">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rakit PC dengan mudah untuk pengguna di Indonesia. Cek kompatibilitas komponen otomatis, perkirakan konsumsi daya, dapatkan rekomendasi PSU, dan bagikan rakitan lewat tautan.">
+  <title>PC Builder Indonesia | Rakit PC Mudah &amp; Kompatibel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1016'/%3E%3Crect x='7' y='7' width='18' height='18' rx='3' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('pcbuilder_id_prefs_v1');
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        var root = document.documentElement;
+        if (p && (p.theme === 'dark' || p.theme === 'light')) root.dataset.theme = p.theme;
+        if (p && ['cyan', 'crimson', 'emerald', 'amber'].indexOf(p.accent) !== -1) root.dataset.accent = p.accent;
+        if (p && (p.density === 'comfortable' || p.density === 'compact')) root.dataset.density = p.density;
+        if (p && (p.lang === 'id' || p.lang === 'en')) root.lang = p.lang;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/base.css?v=1.3">
+  <link rel="stylesheet" href="./css/theme.css?v=1.3">
+  <link rel="stylesheet" href="./css/components.css?v=1.3">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Lewati ke konten utama</a>
+
+  <div class="app-shell">
+    <header id="app-header" class="site-header" role="banner">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="brand-title">PC Builder Indonesia</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="app-banner" class="site-banner" role="region" aria-label="Pemberitahuan aplikasi"></div>
+
+    <main id="app-main" class="app-main" tabindex="-1">
+      <div class="container loading-state">
+        <p>Memuat aplikasi PC Builder Indonesia...</p>
+      </div>
+    </main>
+
+    <footer id="app-footer" class="site-footer" role="contentinfo">
+      <div class="container footer-inner">
+        <p>Estimasi daya bersifat perkiraan kasar. Data spesifikasi berstatus sampel untuk komponen modern 2016 ke atas.</p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="drawer-root" class="drawer-root"></div>
+  <div id="modal-root" class="modal-root" aria-live="polite"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript-notice" role="alert">
+      <p>Aplikasi PC Builder Indonesia membutuhkan JavaScript aktif dan dijalankan melalui server statis lokal (misalnya <code>python3 -m http.server 8000</code>).</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js?v=1.3"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "website-pc-builder-id",
+  "version": "1.0.0",
+  "description": "Website PC Builder berbahasa Indonesia (v1) dengan pengecekan kompatibilitas, estimasi daya, dan berbagi build via URL hash.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
