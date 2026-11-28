@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "currency": "IDR",
-  "note": "Estimasi harga merupakan referensi kisaran pasar Indonesia (Tokopedia, Shopee, dan toko retail lokal) dan berstatus data sampel. Gunakan tautan Cek Harga Marketplace untuk harga terbaru.",
+  "note": "Estimasi harga mengacu pada referensi kisaran pasaran Tokopedia Indonesia (status data sampel; beberapa seri lawas mengacu kisaran stok atau bekas di Tokopedia). Gunakan tombol Tokopedia atau Shopee untuk harga live terbaru.",
   "components": [
     {
       "id": "cpu-amd-ryzen-5-5600",
@@ -548,7 +548,7 @@
       "category": "cpu",
       "brand": "Intel",
       "name": "Core i5-13400F",
-      "price_idr": 2550000,
+      "price_idr": 3450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -613,6 +613,564 @@
         "tdp_w": 125,
         "has_igpu": true,
         "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-2600",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 2600",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-3600x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 3600X",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 95,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-2700x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 2700X",
+      "price_idr": 1550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-3700x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 3700X",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-5800x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 5800X",
+      "price_idr": 3550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-5800x3d",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 5800X3D",
+      "price_idr": 5250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-5950x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 5950X",
+      "price_idr": 6250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM4",
+        "cores": 16,
+        "threads": 32,
+        "tdp_w": 105,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600x3d",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 7600X3D",
+      "price_idr": 5150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-7700x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 7 7700X",
+      "price_idr": 4950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 105,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-7900",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 7900",
+      "price_idr": 6350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-7950x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 7950X",
+      "price_idr": 8650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 16,
+        "threads": 32,
+        "tdp_w": 170,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-9-9900x",
+      "category": "cpu",
+      "brand": "AMD",
+      "name": "Ryzen 9 9900X",
+      "price_idr": 8450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "tdp_w": 120,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-8400",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-8400",
+      "price_idr": 950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "cores": 6,
+        "threads": 6,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-9400f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-9400F",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "cores": 6,
+        "threads": 6,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-8700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-8700K",
+      "price_idr": 1950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 95,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-9700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-9700K",
+      "price_idr": 2450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "cores": 8,
+        "threads": 8,
+        "tdp_w": 95,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i9-9900k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i9-9900K",
+      "price_idr": 3450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 95,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-10400",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-10400",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 6,
+        "threads": 12,
+        "tdp_w": 65,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-10700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-10700K",
+      "price_idr": 2950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i9-10900k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i9-10900K",
+      "price_idr": 3850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 10,
+        "threads": 20,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-11700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-11700K",
+      "price_idr": 3350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1200",
+        "cores": 8,
+        "threads": 16,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-12600k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-12600K",
+      "price_idr": 4450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 10,
+        "threads": 16,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-12700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-12700K",
+      "price_idr": 4850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 12,
+        "threads": 20,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i9-12900k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i9-12900K",
+      "price_idr": 6450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 16,
+        "threads": 24,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i5-13600k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i5-13600K",
+      "price_idr": 4850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 14,
+        "threads": 20,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-13700k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-13700K",
+      "price_idr": 5950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 16,
+        "threads": 24,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i9-13900k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i9-13900K",
+      "price_idr": 7950000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 24,
+        "threads": 32,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-i7-14700f",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core i7-14700F",
+      "price_idr": 6450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 20,
+        "threads": 28,
+        "tdp_w": 65,
+        "has_igpu": false,
+        "memory_types": ["DDR4", "DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-ultra-5-245k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core Ultra 5 245K",
+      "price_idr": 4850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "cores": 14,
+        "threads": 14,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-ultra-7-265k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core Ultra 7 265K",
+      "price_idr": 7100000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "cores": 20,
+        "threads": 20,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
+      }
+    },
+    {
+      "id": "cpu-intel-core-ultra-9-285k",
+      "category": "cpu",
+      "brand": "Intel",
+      "name": "Core Ultra 9 285K",
+      "price_idr": 10450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "cores": 24,
+        "threads": 24,
+        "tdp_w": 125,
+        "has_igpu": true,
+        "memory_types": ["DDR5"]
       }
     },
     {
@@ -1186,11 +1744,125 @@
       }
     },
     {
+      "id": "mb-asus-prime-h310m-k-r2",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "Prime H310M-K R2.0",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "chipset": "H310",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 2,
+        "max_memory_gb": 32,
+        "m2_slots": 0
+      }
+    },
+    {
+      "id": "mb-msi-b365m-pro-vdh",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "B365M PRO-VDH",
+      "price_idr": 1250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "chipset": "B365",
+        "form_factor": "mATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 64,
+        "m2_slots": 1
+      }
+    },
+    {
+      "id": "mb-gigabyte-z390-aorus-pro-wifi",
+      "category": "motherboard",
+      "brand": "Gigabyte",
+      "name": "Z390 AORUS Pro WiFi",
+      "price_idr": 2450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1151",
+        "chipset": "Z390",
+        "form_factor": "ATX",
+        "memory_type": "DDR4",
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "m2_slots": 2
+      }
+    },
+    {
+      "id": "mb-msi-pro-b860m-a-wifi",
+      "category": "motherboard",
+      "brand": "MSI",
+      "name": "PRO B860M-A WIFI",
+      "price_idr": 3150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "chipset": "B860",
+        "form_factor": "mATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 256,
+        "m2_slots": 3
+      }
+    },
+    {
+      "id": "mb-asus-tuf-gaming-z890-plus-wifi",
+      "category": "motherboard",
+      "brand": "ASUS",
+      "name": "TUF Gaming Z890-Plus WiFi",
+      "price_idr": 5250000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "chipset": "Z890",
+        "form_factor": "ATX",
+        "memory_type": "DDR5",
+        "memory_slots": 4,
+        "max_memory_gb": 192,
+        "m2_slots": 4
+      }
+    },
+    {
+      "id": "mb-asrock-z890i-nova-wifi",
+      "category": "motherboard",
+      "brand": "ASRock",
+      "name": "Z890I Nova WiFi",
+      "price_idr": 5450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "socket": "LGA1851",
+        "chipset": "Z890",
+        "form_factor": "ITX",
+        "memory_type": "DDR5",
+        "memory_slots": 2,
+        "max_memory_gb": 128,
+        "m2_slots": 3
+      }
+    },
+    {
       "id": "ram-kingston-fury-beast-16gb-ddr4-3200",
       "category": "ram",
       "brand": "Kingston",
       "name": "Fury Beast 16GB (2x8GB) DDR4-3200",
-      "price_idr": 720000,
+      "price_idr": 1250000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1206,7 +1878,7 @@
       "category": "ram",
       "brand": "TeamGroup",
       "name": "T-Force Delta RGB 32GB (2x16GB) DDR4-3600",
-      "price_idr": 1350000,
+      "price_idr": 2650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1222,7 +1894,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance LPX 32GB (4x8GB) DDR4-3200",
-      "price_idr": 1450000,
+      "price_idr": 2450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1238,7 +1910,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance LPX 128GB (4x32GB) DDR4-3200",
-      "price_idr": 4650000,
+      "price_idr": 8400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1254,7 +1926,7 @@
       "category": "ram",
       "brand": "ADATA",
       "name": "XPG Lancer 16GB (1x16GB) DDR5-5200",
-      "price_idr": 950000,
+      "price_idr": 2650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1270,7 +1942,7 @@
       "category": "ram",
       "brand": "Kingston",
       "name": "Fury Beast 32GB (2x16GB) DDR5-5600",
-      "price_idr": 1750000,
+      "price_idr": 4850000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1286,7 +1958,7 @@
       "category": "ram",
       "brand": "G.Skill",
       "name": "Flare X5 32GB (2x16GB) DDR5-6000",
-      "price_idr": 1950000,
+      "price_idr": 5650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1302,7 +1974,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance 128GB (4x32GB) DDR5-5200",
-      "price_idr": 6950000,
+      "price_idr": 18500000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1318,7 +1990,7 @@
       "category": "ram",
       "brand": "V-GeN",
       "name": "Tsunami 8GB (1x8GB) DDR4-2666",
-      "price_idr": 280000,
+      "price_idr": 480000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1334,7 +2006,7 @@
       "category": "ram",
       "brand": "Crucial",
       "name": "Basics 8GB (1x8GB) DDR4-3200",
-      "price_idr": 290000,
+      "price_idr": 490000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1350,7 +2022,7 @@
       "category": "ram",
       "brand": "V-GeN",
       "name": "Platinum 16GB (2x8GB) DDR4-3200",
-      "price_idr": 650000,
+      "price_idr": 950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1366,7 +2038,7 @@
       "category": "ram",
       "brand": "ADATA",
       "name": "XPG Gammix D35 16GB (2x8GB) DDR4-3200",
-      "price_idr": 690000,
+      "price_idr": 1180000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1382,7 +2054,7 @@
       "category": "ram",
       "brand": "TeamGroup",
       "name": "T-Create Classic 16GB (2x8GB) DDR4-3200",
-      "price_idr": 680000,
+      "price_idr": 1050000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1398,7 +2070,7 @@
       "category": "ram",
       "brand": "Patriot",
       "name": "Viper Steel 16GB (2x8GB) DDR4-3600",
-      "price_idr": 780000,
+      "price_idr": 1380000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1414,7 +2086,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance LPX 16GB (1x16GB) DDR4-3200",
-      "price_idr": 670000,
+      "price_idr": 1150000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1430,7 +2102,7 @@
       "category": "ram",
       "brand": "G.Skill",
       "name": "Ripjaws V 32GB (2x16GB) DDR4-3200",
-      "price_idr": 1180000,
+      "price_idr": 2150000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1446,7 +2118,7 @@
       "category": "ram",
       "brand": "Kingston",
       "name": "Fury Renegade 32GB (2x16GB) DDR4-3600",
-      "price_idr": 1420000,
+      "price_idr": 2750000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1462,7 +2134,7 @@
       "category": "ram",
       "brand": "Crucial",
       "name": "Pro 64GB (2x32GB) DDR4-3200",
-      "price_idr": 2350000,
+      "price_idr": 4550000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1478,7 +2150,7 @@
       "category": "ram",
       "brand": "Crucial",
       "name": "Classic 16GB (1x16GB) DDR5-4800",
-      "price_idr": 890000,
+      "price_idr": 2350000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1494,7 +2166,7 @@
       "category": "ram",
       "brand": "V-GeN",
       "name": "Tsunami 16GB (1x16GB) DDR5-5200",
-      "price_idr": 920000,
+      "price_idr": 2450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1510,7 +2182,7 @@
       "category": "ram",
       "brand": "Kingston",
       "name": "Fury Beast 16GB (2x8GB) DDR5-5200",
-      "price_idr": 1080000,
+      "price_idr": 2950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1526,7 +2198,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance 32GB (2x16GB) DDR5-5600",
-      "price_idr": 1850000,
+      "price_idr": 5150000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1542,7 +2214,7 @@
       "category": "ram",
       "brand": "TeamGroup",
       "name": "T-Force Delta RGB 32GB (2x16GB) DDR5-6000",
-      "price_idr": 2050000,
+      "price_idr": 5950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1558,7 +2230,7 @@
       "category": "ram",
       "brand": "ADATA",
       "name": "XPG Lancer Blade 32GB (2x16GB) DDR5-6000",
-      "price_idr": 1920000,
+      "price_idr": 5450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1574,7 +2246,7 @@
       "category": "ram",
       "brand": "Patriot",
       "name": "Viper Venom 32GB (2x16GB) DDR5-6400",
-      "price_idr": 2150000,
+      "price_idr": 6250000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1590,7 +2262,7 @@
       "category": "ram",
       "brand": "G.Skill",
       "name": "Trident Z5 Neo 64GB (2x32GB) DDR5-6000",
-      "price_idr": 3850000,
+      "price_idr": 11400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1606,7 +2278,7 @@
       "category": "ram",
       "brand": "Crucial",
       "name": "Pro 64GB (2x32GB) DDR5-5600",
-      "price_idr": 3350000,
+      "price_idr": 9400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1622,7 +2294,7 @@
       "category": "ram",
       "brand": "Corsair",
       "name": "Vengeance 64GB (4x16GB) DDR5-5600",
-      "price_idr": 3650000,
+      "price_idr": 10200000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1654,7 +2326,7 @@
       "category": "gpu",
       "brand": "Zotac",
       "name": "GeForce RTX 3060 Twin Edge 12GB",
-      "price_idr": 4450000,
+      "price_idr": 4650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1670,7 +2342,7 @@
       "category": "gpu",
       "brand": "MSI",
       "name": "GeForce RTX 4060 Ventus 2X Black 8GB",
-      "price_idr": 5350000,
+      "price_idr": 5500000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1718,7 +2390,7 @@
       "category": "gpu",
       "brand": "Gigabyte",
       "name": "GeForce RTX 4070 Super Windforce OC 12GB",
-      "price_idr": 11850000,
+      "price_idr": 12400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1750,7 +2422,7 @@
       "category": "gpu",
       "brand": "ASUS",
       "name": "TUF Gaming GeForce RTX 4080 Super 16GB",
-      "price_idr": 18250000,
+      "price_idr": 18500000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1846,7 +2518,7 @@
       "category": "gpu",
       "brand": "ASUS",
       "name": "Dual GeForce RTX 3070 OC 8GB",
-      "price_idr": 6250000,
+      "price_idr": 5400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1862,7 +2534,7 @@
       "category": "gpu",
       "brand": "MSI",
       "name": "GeForce RTX 3080 Ventus 3X 10GB",
-      "price_idr": 8450000,
+      "price_idr": 7400000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1926,7 +2598,7 @@
       "category": "gpu",
       "brand": "MSI",
       "name": "GeForce RTX 4070 Ti Super Ventus 3X 16GB",
-      "price_idr": 14450000,
+      "price_idr": 14800000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1958,7 +2630,7 @@
       "category": "gpu",
       "brand": "MSI",
       "name": "GeForce RTX 5070 Ventus 2X 12GB",
-      "price_idr": 15800000,
+      "price_idr": 15900000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -1990,7 +2662,7 @@
       "category": "gpu",
       "brand": "ASUS",
       "name": "Prime GeForce RTX 5080 16GB",
-      "price_idr": 22500000,
+      "price_idr": 23500000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2178,11 +2850,523 @@
       }
     },
     {
+      "id": "gpu-msi-gtx-1050-ti-4gb-oc",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 1050 Ti 4GB OC",
+      "price_idr": 1050000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1050 Ti",
+        "vram_gb": 4,
+        "tgp_w": 75,
+        "length_mm": 215
+      }
+    },
+    {
+      "id": "gpu-asus-dual-gtx-1060-6gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Dual GeForce GTX 1060 6GB",
+      "price_idr": 1650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1060",
+        "vram_gb": 6,
+        "tgp_w": 120,
+        "length_mm": 242
+      }
+    },
+    {
+      "id": "gpu-gigabyte-gtx-1070-g1-gaming-8gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce GTX 1070 G1 Gaming 8GB",
+      "price_idr": 2100000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1070",
+        "vram_gb": 8,
+        "tgp_w": 150,
+        "length_mm": 280
+      }
+    },
+    {
+      "id": "gpu-asus-rog-strix-gtx-1080-ti-11gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "ROG Strix GeForce GTX 1080 Ti 11GB",
+      "price_idr": 3650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1080 Ti",
+        "vram_gb": 11,
+        "tgp_w": 250,
+        "length_mm": 298
+      }
+    },
+    {
+      "id": "gpu-msi-gtx-1660-ti-ventus-xs-6gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 1660 Ti Ventus XS 6GB",
+      "price_idr": 2550000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "GTX 1660 Ti",
+        "vram_gb": 6,
+        "tgp_w": 120,
+        "length_mm": 204
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-2060-super-windforce-8gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 2060 Super Windforce 8GB",
+      "price_idr": 3850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 2060 Super",
+        "vram_gb": 8,
+        "tgp_w": 175,
+        "length_mm": 265
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-2070-super-ventus-oc-8gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 2070 Super Ventus OC 8GB",
+      "price_idr": 4350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 2070 Super",
+        "vram_gb": 8,
+        "tgp_w": 215,
+        "length_mm": 257
+      }
+    },
+    {
+      "id": "gpu-asus-rog-strix-rtx-2080-ti-11gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "ROG Strix GeForce RTX 2080 Ti 11GB",
+      "price_idr": 5800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 2080 Ti",
+        "vram_gb": 11,
+        "tgp_w": 250,
+        "length_mm": 305
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-3050-ventus-2x-8gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 3050 Ventus 2X 8GB",
+      "price_idr": 3350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3050",
+        "vram_gb": 8,
+        "tgp_w": 130,
+        "length_mm": 235
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-3060-windforce-oc-8gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 3060 Windforce OC 8GB",
+      "price_idr": 4150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3060",
+        "vram_gb": 8,
+        "tgp_w": 170,
+        "length_mm": 198
+      }
+    },
+    {
+      "id": "gpu-zotac-rtx-3070-ti-trinity-8gb",
+      "category": "gpu",
+      "brand": "Zotac",
+      "name": "GeForce RTX 3070 Ti Trinity 8GB",
+      "price_idr": 6150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3070 Ti",
+        "vram_gb": 8,
+        "tgp_w": 290,
+        "length_mm": 318
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-3080-ti-ventus-3x-12gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 3080 Ti Ventus 3X 12GB",
+      "price_idr": 8900000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3080 Ti",
+        "vram_gb": 12,
+        "tgp_w": 350,
+        "length_mm": 305
+      }
+    },
+    {
+      "id": "gpu-asus-tuf-rtx-3090-24gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "TUF Gaming GeForce RTX 3090 24GB",
+      "price_idr": 11800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 3090",
+        "vram_gb": 24,
+        "tgp_w": 350,
+        "length_mm": 300
+      }
+    },
+    {
+      "id": "gpu-asus-dual-rtx-4070-12gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Dual GeForce RTX 4070 12GB",
+      "price_idr": 9800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4070",
+        "vram_gb": 12,
+        "tgp_w": 200,
+        "length_mm": 267
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rtx-4070-ti-eagle-oc-12gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce RTX 4070 Ti Eagle OC 12GB",
+      "price_idr": 13500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4070 Ti",
+        "vram_gb": 12,
+        "tgp_w": 285,
+        "length_mm": 301
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-4080-ventus-3x-16gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 4080 Ventus 3X 16GB",
+      "price_idr": 16800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 4080",
+        "vram_gb": 16,
+        "tgp_w": 320,
+        "length_mm": 322
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-5060-ventus-2x-8gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce RTX 5060 Ventus 2X 8GB",
+      "price_idr": 6800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5060",
+        "vram_gb": 8,
+        "tgp_w": 145,
+        "length_mm": 197
+      }
+    },
+    {
+      "id": "gpu-asus-dual-rtx-5060-ti-16gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "Dual GeForce RTX 5060 Ti 16GB",
+      "price_idr": 8900000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5060 Ti",
+        "vram_gb": 16,
+        "tgp_w": 180,
+        "length_mm": 229
+      }
+    },
+    {
+      "id": "gpu-asus-tuf-rtx-5090-32gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "TUF Gaming GeForce RTX 5090 32GB",
+      "price_idr": 52000000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RTX 5090",
+        "vram_gb": 32,
+        "tgp_w": 575,
+        "length_mm": 348
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-570-4gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 570 4GB",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 570",
+        "vram_gb": 4,
+        "tgp_w": 150,
+        "length_mm": 230
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-5600-xt-6gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 5600 XT 6GB",
+      "price_idr": 2150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 5600 XT",
+        "vram_gb": 6,
+        "tgp_w": 150,
+        "length_mm": 254
+      }
+    },
+    {
+      "id": "gpu-gigabyte-rx-5700-xt-gaming-oc-8gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "Radeon RX 5700 XT Gaming OC 8GB",
+      "price_idr": 2650000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 5700 XT",
+        "vram_gb": 8,
+        "tgp_w": 225,
+        "length_mm": 280
+      }
+    },
+    {
+      "id": "gpu-msi-rx-6600-xt-mech-2x-8gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "Radeon RX 6600 XT Mech 2X 8GB",
+      "price_idr": 3850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6600 XT",
+        "vram_gb": 8,
+        "tgp_w": 160,
+        "length_mm": 215
+      }
+    },
+    {
+      "id": "gpu-xfx-qick-319-rx-6750-xt-12gb",
+      "category": "gpu",
+      "brand": "XFX",
+      "name": "Speedster QICK 319 Radeon RX 6750 XT 12GB",
+      "price_idr": 5600000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6750 XT",
+        "vram_gb": 12,
+        "tgp_w": 250,
+        "length_mm": 323
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-6800-16gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 6800 16GB",
+      "price_idr": 6600000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6800",
+        "vram_gb": 16,
+        "tgp_w": 250,
+        "length_mm": 303
+      }
+    },
+    {
+      "id": "gpu-powercolor-red-devil-rx-6800-xt-16gb",
+      "category": "gpu",
+      "brand": "PowerColor",
+      "name": "Red Devil Radeon RX 6800 XT 16GB",
+      "price_idr": 7450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6800 XT",
+        "vram_gb": 16,
+        "tgp_w": 300,
+        "length_mm": 320
+      }
+    },
+    {
+      "id": "gpu-xfx-merc-319-rx-6950-xt-16gb",
+      "category": "gpu",
+      "brand": "XFX",
+      "name": "Speedster MERC 319 Radeon RX 6950 XT 16GB",
+      "price_idr": 9500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 6950 XT",
+        "vram_gb": 16,
+        "tgp_w": 335,
+        "length_mm": 340
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-9070-16gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Pulse Radeon RX 9070 16GB",
+      "price_idr": 11800000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 9070",
+        "vram_gb": 16,
+        "tgp_w": 220,
+        "length_mm": 280
+      }
+    },
+    {
+      "id": "gpu-asrock-steel-legend-rx-9070-xt-16gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Radeon RX 9070 XT Steel Legend 16GB",
+      "price_idr": 14500000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "RX 9070 XT",
+        "vram_gb": 16,
+        "tgp_w": 304,
+        "length_mm": 298
+      }
+    },
+    {
+      "id": "gpu-asrock-arc-a380-challenger-itx-6gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Intel Arc A380 Challenger ITX 6GB",
+      "price_idr": 1850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "Arc A380",
+        "vram_gb": 6,
+        "tgp_w": 75,
+        "length_mm": 190
+      }
+    },
+    {
+      "id": "gpu-asrock-arc-a770-phantom-gaming-16gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Intel Arc A770 Phantom Gaming 16GB",
+      "price_idr": 5350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "Arc A770",
+        "vram_gb": 16,
+        "tgp_w": 225,
+        "length_mm": 305
+      }
+    },
+    {
+      "id": "gpu-asrock-arc-b570-challenger-10gb",
+      "category": "gpu",
+      "brand": "ASRock",
+      "name": "Intel Arc B570 Challenger 10GB",
+      "price_idr": 4150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "chipset": "Arc B570",
+        "vram_gb": 10,
+        "tgp_w": 150,
+        "length_mm": 249
+      }
+    },
+    {
       "id": "sto-wd-sn580-1tb",
       "category": "storage",
       "brand": "WD",
       "name": "Blue SN580 1TB",
-      "price_idr": 1120000,
+      "price_idr": 1780000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2197,7 +3381,7 @@
       "category": "storage",
       "brand": "Kingston",
       "name": "NV2 500GB",
-      "price_idr": 620000,
+      "price_idr": 920000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2212,7 +3396,7 @@
       "category": "storage",
       "brand": "Samsung",
       "name": "990 PRO 1TB",
-      "price_idr": 1850000,
+      "price_idr": 2650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2227,7 +3411,7 @@
       "category": "storage",
       "brand": "Crucial",
       "name": "P3 Plus 2TB",
-      "price_idr": 2150000,
+      "price_idr": 2850000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2242,7 +3426,7 @@
       "category": "storage",
       "brand": "TeamGroup",
       "name": "GX2 512GB",
-      "price_idr": 550000,
+      "price_idr": 890000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2257,7 +3441,7 @@
       "category": "storage",
       "brand": "Samsung",
       "name": "870 EVO 1TB",
-      "price_idr": 1420000,
+      "price_idr": 1950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2272,7 +3456,7 @@
       "category": "storage",
       "brand": "Seagate",
       "name": "BarraCuda 1TB 7200RPM",
-      "price_idr": 780000,
+      "price_idr": 890000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2287,7 +3471,7 @@
       "category": "storage",
       "brand": "WD",
       "name": "Blue 2TB 7200RPM",
-      "price_idr": 1050000,
+      "price_idr": 1250000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2302,7 +3486,7 @@
       "category": "storage",
       "brand": "ADATA",
       "name": "Legend 710 256GB",
-      "price_idr": 380000,
+      "price_idr": 580000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2317,7 +3501,7 @@
       "category": "storage",
       "brand": "TeamGroup",
       "name": "MP33 512GB",
-      "price_idr": 640000,
+      "price_idr": 960000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2332,7 +3516,7 @@
       "category": "storage",
       "brand": "Kioxia",
       "name": "Exceria G2 1TB",
-      "price_idr": 980000,
+      "price_idr": 1650000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2347,7 +3531,7 @@
       "category": "storage",
       "brand": "Lexar",
       "name": "NM620 1TB",
-      "price_idr": 990000,
+      "price_idr": 1420000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2362,7 +3546,7 @@
       "category": "storage",
       "brand": "Kingston",
       "name": "NV3 1TB",
-      "price_idr": 1050000,
+      "price_idr": 1550000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2377,7 +3561,7 @@
       "category": "storage",
       "brand": "WD",
       "name": "Black SN770 1TB",
-      "price_idr": 1350000,
+      "price_idr": 1950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2392,7 +3576,7 @@
       "category": "storage",
       "brand": "WD",
       "name": "Black SN850X 2TB",
-      "price_idr": 2850000,
+      "price_idr": 3950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2407,7 +3591,7 @@
       "category": "storage",
       "brand": "Samsung",
       "name": "980 PRO 2TB",
-      "price_idr": 2750000,
+      "price_idr": 3750000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2422,7 +3606,7 @@
       "category": "storage",
       "brand": "Lexar",
       "name": "NM790 2TB",
-      "price_idr": 2350000,
+      "price_idr": 3250000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2437,7 +3621,7 @@
       "category": "storage",
       "brand": "Crucial",
       "name": "T700 2TB PCIe Gen5",
-      "price_idr": 3250000,
+      "price_idr": 4450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2452,7 +3636,7 @@
       "category": "storage",
       "brand": "Samsung",
       "name": "990 PRO 4TB",
-      "price_idr": 5850000,
+      "price_idr": 7450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2467,7 +3651,7 @@
       "category": "storage",
       "brand": "ADATA",
       "name": "Ultimate SU650 256GB",
-      "price_idr": 320000,
+      "price_idr": 490000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2482,7 +3666,7 @@
       "category": "storage",
       "brand": "Kingston",
       "name": "A400 480GB",
-      "price_idr": 540000,
+      "price_idr": 820000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2497,7 +3681,7 @@
       "category": "storage",
       "brand": "Crucial",
       "name": "BX500 500GB",
-      "price_idr": 560000,
+      "price_idr": 860000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2512,7 +3696,7 @@
       "category": "storage",
       "brand": "WD",
       "name": "Green SATA 1TB",
-      "price_idr": 1050000,
+      "price_idr": 1450000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2527,7 +3711,7 @@
       "category": "storage",
       "brand": "Crucial",
       "name": "MX500 2TB",
-      "price_idr": 2250000,
+      "price_idr": 2950000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2542,7 +3726,7 @@
       "category": "storage",
       "brand": "Toshiba",
       "name": "P300 1TB 7200RPM",
-      "price_idr": 760000,
+      "price_idr": 880000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2557,7 +3741,7 @@
       "category": "storage",
       "brand": "Seagate",
       "name": "BarraCuda 2TB 7200RPM",
-      "price_idr": 1050000,
+      "price_idr": 1250000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2572,7 +3756,7 @@
       "category": "storage",
       "brand": "Toshiba",
       "name": "P300 4TB 5400RPM",
-      "price_idr": 1750000,
+      "price_idr": 2150000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2587,7 +3771,7 @@
       "category": "storage",
       "brand": "Seagate",
       "name": "IronWolf 8TB 7200RPM",
-      "price_idr": 3150000,
+      "price_idr": 3850000,
       "buy_url": null,
       "image": null,
       "data_status": "sample",
@@ -2983,6 +4167,36 @@
       "data_status": "sample",
       "specs": {
         "wattage": 1200,
+        "efficiency": "80+ Platinum",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-seasonic-vertex-gx-1200",
+      "category": "psu",
+      "brand": "Seasonic",
+      "name": "Vertex GX-1200 1200W",
+      "price_idr": 3750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 1200,
+        "efficiency": "80+ Gold",
+        "form_factor": "ATX"
+      }
+    },
+    {
+      "id": "psu-msi-meg-ai1300p-pcie5",
+      "category": "psu",
+      "brand": "MSI",
+      "name": "MEG Ai1300P PCIe5 1300W",
+      "price_idr": 4850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "specs": {
+        "wattage": 1300,
         "efficiency": "80+ Platinum",
         "form_factor": "ATX"
       }
@@ -3388,7 +4602,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 150
       }
     },
@@ -3403,7 +4617,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 155
       }
     },
@@ -3418,7 +4632,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 155
       }
     },
@@ -3433,7 +4647,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 165
       }
     },
@@ -3448,7 +4662,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 168
       }
     },
@@ -3493,7 +4707,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3508,7 +4722,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3523,7 +4737,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 47
       }
     },
@@ -3538,7 +4752,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 55
       }
     },
@@ -3553,7 +4767,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 67
       }
     },
@@ -3568,7 +4782,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 70
       }
     },
@@ -3583,7 +4797,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 150
       }
     },
@@ -3598,7 +4812,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 154
       }
     },
@@ -3613,7 +4827,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 155
       }
     },
@@ -3628,7 +4842,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 160
       }
     },
@@ -3643,7 +4857,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": 154
       }
     },
@@ -3658,7 +4872,7 @@
       "data_status": "sample",
       "specs": {
         "type": "air",
-        "sockets_supported": ["LGA1200", "LGA1700"],
+        "sockets_supported": ["LGA1151", "LGA1200", "LGA1700"],
         "height_mm": 60
       }
     },
@@ -3673,7 +4887,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3688,7 +4902,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3703,7 +4917,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3718,7 +4932,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3733,7 +4947,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3748,7 +4962,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     },
@@ -3763,7 +4977,7 @@
       "data_status": "sample",
       "specs": {
         "type": "aio",
-        "sockets_supported": ["AM4", "AM5", "LGA1200", "LGA1700"],
+        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
       }
     }

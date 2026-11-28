@@ -1,6 +1,7 @@
 /**
- * Sistem notifikasi toast sederhana di #toast-root (dwibahasa ID/EN).
- * Setiap jenis notifikasi menyertakan ikon SVG dan teks label, bukan hanya warna.
+ * Sistem notifikasi pop-up berbentuk gelembung (bubble) di pojok kanan bawah (#toast-root).
+ * Muncul dengan animasi lembut lalu otomatis memudar hilang (fade away) setelah ~3.5 detik.
+ * Setiap varian (ok, info, warning, error) menyertakan ikon SVG + teks label (bukan hanya warna).
  */
 
 import { el, createIcon } from './dom.js';
@@ -9,13 +10,13 @@ import { getStrings } from './i18n.js';
 let toastCounter = 0;
 
 /**
- * Menampilkan toast ke #toast-root.
+ * Menampilkan bubble toast di pojok kanan bawah (#toast-root).
  * @param {string} message
  * @param {'ok' | 'info' | 'warning' | 'error'} [type='info']
  * @param {'id' | 'en'} [lang='id']
- * @param {number} [durationMs=4200]
+ * @param {number} [durationMs=3500]
  */
-export function showToast(message, type = 'info', lang = 'id', durationMs = 4200) {
+export function showToast(message, type = 'info', lang = 'id', durationMs = 3500) {
   const root = document.getElementById('toast-root');
   if (!root || !message) return;
 
@@ -28,18 +29,36 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 4200
   };
   const meta = metaMap[type] || metaMap.info;
   const id = ++toastCounter;
+  let dismissed = false;
+  let autoTimer = null;
 
-  const dismiss = () => {
+  const removeNow = () => {
     if (toastEl.parentNode === root) {
       root.removeChild(toastEl);
     }
+  };
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    if (autoTimer) {
+      window.clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      removeNow();
+      return;
+    }
+    toastEl.classList.add('toast-item--leaving');
+    window.setTimeout(removeNow, 300);
   };
 
   const closeBtn = el(
     'button',
     {
       type: 'button',
-      className: 'btn btn-ghost btn-icon btn-sm',
+      className: 'toast-close-btn',
       'aria-label': s.toastClose,
       onClick: dismiss,
     },
@@ -50,15 +69,16 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 4200
     'div',
     {
       className: `toast-item toast-item--${type}`,
-      dataset: { toastId: String(id) },
+      role: type === 'error' || type === 'warning' ? 'alert' : 'status',
+      dataset: { toastId: String(id), toastType: type },
     },
     el(
       'div',
       { className: 'toast-content' },
-      createIcon(meta.icon, 16),
+      createIcon(meta.icon, 18),
       el(
         'div',
-        {},
+        { className: 'toast-text' },
         el('strong', { className: 'banner-label' }, `${meta.label}:`),
         document.createTextNode(message),
       ),
@@ -72,6 +92,6 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 4200
   root.appendChild(toastEl);
 
   if (durationMs > 0) {
-    window.setTimeout(dismiss, durationMs);
+    autoTimer = window.setTimeout(dismiss, durationMs);
   }
 }

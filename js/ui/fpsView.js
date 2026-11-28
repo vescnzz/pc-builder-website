@@ -1,0 +1,276 @@
+/**
+ * Jendela #2: FPS Calculator (js/ui/fpsView.js).
+ * Memanggil langsung estimateFps(), FPS_RESOLUTIONS, FPS_QUALITIES dari js/logic/fps.js
+ * tanpa duplikasi rumus atau hierarki benchmark di UI.
+ */
+
+import { estimateFps, FPS_RESOLUTIONS, FPS_QUALITIES } from '../logic/fps.js';
+import { el, createIcon } from './dom.js';
+import { getStrings } from './i18n.js';
+
+function getTierTagClass(tierId) {
+  switch (tierId) {
+    case 'competitive':
+    case 'ultra-smooth':
+      return 'status-tag status-tag--accent';
+    case 'smooth':
+      return 'status-tag status-tag--ok';
+    case 'playable':
+      return 'status-tag status-tag--warning';
+    case 'upgrade':
+    default:
+      return 'status-tag status-tag--error';
+  }
+}
+
+function getBarFillClass(rating) {
+  switch (rating) {
+    case 'competitive':
+    case 'ultra-smooth':
+      return 'fps-bar-fill fps-bar-fill--accent';
+    case 'smooth':
+      return 'fps-bar-fill fps-bar-fill--ok';
+    case 'playable':
+      return 'fps-bar-fill fps-bar-fill--warning';
+    case 'upgrade':
+    default:
+      return 'fps-bar-fill fps-bar-fill--error';
+  }
+}
+
+export function createFpsView({
+  build,
+  db,
+  prefs,
+  resolution,
+  quality,
+  onChangeResolution,
+  onChangeQuality,
+  onBackToBuilder,
+}) {
+  const s = getStrings(prefs.lang);
+  const result = estimateFps(build, db, { resolution, quality });
+
+  // Header & tombol kembali ke PC Builder
+  const heroHeader = el(
+    'section',
+    { className: 'fps-masthead corner-frame', 'aria-labelledby': 'fps-view-title' },
+    el(
+      'div',
+      { className: 'fps-masthead-top' },
+      el(
+        'div',
+        { className: 'fps-masthead-copy' },
+        el('span', { className: 'masthead-kicker' }, 'PARTCRAFT | BENCHMARK ESTIMATOR'),
+        el('h2', { id: 'fps-view-title', className: 'masthead-title' }, s.fpsTitle),
+        el('p', { className: 'masthead-desc' }, s.fpsSubtitle),
+      ),
+      el(
+        'button',
+        {
+          id: 'btn-fps-back-builder',
+          type: 'button',
+          className: 'btn btn-accent-outline',
+          onClick: onBackToBuilder,
+        },
+        createIcon('arrowLeft', 15),
+        s.fpsBackBuilder,
+      ),
+    ),
+    // Strip ringkasan hardware rakitan aktif
+    el(
+      'div',
+      { className: 'fps-hw-strip', 'aria-label': s.fpsHardwareHeading },
+      el(
+        'div',
+        { className: 'fps-hw-chip' },
+        el('span', { className: 'fps-hw-label' }, 'CPU'),
+        el('span', { className: 'fps-hw-val' }, result.cpuName || '-'),
+      ),
+      el(
+        'div',
+        { className: 'fps-hw-chip' },
+        el('span', { className: 'fps-hw-label' }, result.mode === 'igpu' ? 'iGPU' : 'GPU'),
+        el(
+          'span',
+          { className: 'fps-hw-val' },
+          result.gpuName || (result.mode === 'igpu' ? s.fpsModeIgpuTag : '-'),
+        ),
+      ),
+      el(
+        'div',
+        { className: 'fps-hw-chip' },
+        el('span', { className: 'fps-hw-label' }, 'RAM'),
+        el('span', { className: 'fps-hw-val' }, result.ramSummary || '-'),
+      ),
+    ),
+  );
+
+  // Pemilih Resolusi & Kualitas Grafis
+  const controlsPanel = el(
+    'section',
+    { className: 'panel fps-controls-panel', 'aria-label': `${s.fpsResolutionLabel} & ${s.fpsQualityLabel}` },
+    el(
+      'div',
+      { className: 'fps-control-group' },
+      el('span', { className: 'prefs-label' }, s.fpsResolutionLabel),
+      el(
+        'div',
+        { className: 'fps-selector-row', role: 'group', 'aria-label': s.fpsResolutionLabel },
+        FPS_RESOLUTIONS.map((resKey) =>
+          el(
+            'button',
+            {
+              id: `fps-res-${resKey}`,
+              type: 'button',
+              className: 'prefs-choice-btn',
+              'aria-pressed': String(result.resolution === resKey),
+              onClick: () => onChangeResolution(resKey),
+            },
+            s.fpsResLabels[resKey] || resKey,
+          ),
+        ),
+      ),
+    ),
+    el(
+      'div',
+      { className: 'fps-control-group' },
+      el('span', { className: 'prefs-label' }, s.fpsQualityLabel),
+      el(
+        'div',
+        { className: 'fps-selector-row', role: 'group', 'aria-label': s.fpsQualityLabel },
+        FPS_QUALITIES.map((qualKey) =>
+          el(
+            'button',
+            {
+              id: `fps-qual-${qualKey}`,
+              type: 'button',
+              className: 'prefs-choice-btn',
+              'aria-pressed': String(result.quality === qualKey),
+              onClick: () => onChangeQuality(qualKey),
+            },
+            s.fpsQualLabels[qualKey] || qualKey,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Kartu Hasil Utama: Rata-rata FPS, Tier Performa, Keseimbangan CPU vs GPU, dan Peringatan VRAM
+  const tierText = s.fpsTiers[result.tierId] || result.tierId;
+  const balanceText = s.fpsBalance[result.bottleneck] || result.bottleneck;
+
+  const vramAlert = result.vramWarning
+    ? el(
+        'div',
+        { id: 'fps-vram-warning', className: 'issue-item issue-item--warning', role: 'alert' },
+        createIcon('warning', 18),
+        el(
+          'div',
+          {},
+          el('span', { className: 'issue-type-tag' }, s.fpsVramWarnTitle),
+          document.createTextNode(s.fpsVramWarnBody),
+        ),
+      )
+    : null;
+
+  const kpiPanel = el(
+    'section',
+    { className: 'fps-kpi-grid', 'aria-label': s.fpsAvgLabel },
+    el(
+      'div',
+      { className: 'panel fps-kpi-card fps-kpi-card--hero corner-frame' },
+      el('span', { className: 'telemetry-stat-label' }, s.fpsAvgLabel),
+      el(
+        'div',
+        { className: 'fps-big-number-row' },
+        el('span', { id: 'fps-avg-value', className: 'fps-big-number tabular-nums' }, String(result.averageFps)),
+        el('span', { className: 'fps-big-unit mono' }, s.fpsAvgUnit),
+      ),
+      el('span', { className: getTierTagClass(result.tierId) }, createIcon('fpsMeter', 13), tierText),
+    ),
+    el(
+      'div',
+      { className: 'panel fps-kpi-card' },
+      el('span', { className: 'telemetry-stat-label' }, s.fpsTierLabel),
+      el('div', { className: 'fps-meta-value' }, tierText),
+      el('span', { className: 'telemetry-stat-label', style: 'margin-top: 0.5rem;' }, s.fpsBalanceLabel),
+      el('div', { id: 'fps-balance-value', className: 'fps-balance-text' }, balanceText),
+    ),
+  );
+
+  // Daftar 8 Game Populer
+  const maxGameFps = Math.max(144, ...result.games.map((g) => g.avgFps || 0));
+
+  const gamesList = el(
+    'section',
+    { className: 'panel fps-games-panel', 'aria-labelledby': 'fps-games-heading' },
+    el(
+      'div',
+      { className: 'fps-games-head' },
+      el('h3', { id: 'fps-games-heading', className: 'tier-title' }, s.fpsGamesHeading),
+      el(
+        'span',
+        { className: 'slot-compat-count mono' },
+        `${s.fpsResLabels[result.resolution] || result.resolution} · ${s.fpsQualLabels[result.quality] || result.quality}`,
+      ),
+    ),
+    el(
+      'ul',
+      { className: 'fps-games-list' },
+      result.games.map((game) => {
+        const pct = Math.min(100, Math.max(4, Math.round((game.avgFps / maxGameFps) * 100)));
+        const barFill = el('div', { className: getBarFillClass(game.rating) });
+        barFill.style.width = `${pct}%`;
+
+        return el(
+          'li',
+          { className: 'fps-game-row', dataset: { gameId: game.id } },
+          el(
+            'div',
+            { className: 'fps-game-top' },
+            el(
+              'div',
+              { className: 'fps-game-title-wrap' },
+              el('span', { className: 'fps-game-title' }, game.title),
+              el(
+                'span',
+                { className: 'fps-genre-tag mono' },
+                game.genre === 'esports' ? s.fpsGenreEsports : s.fpsGenreAaa,
+              ),
+            ),
+            el(
+              'div',
+              { className: 'fps-game-numbers mono tabular-nums' },
+              el('span', { className: 'fps-game-avg' }, `${game.avgFps} ${s.fpsAvgUnit}`),
+              el('span', { className: 'fps-game-low' }, `${s.fpsLow1Label}: ${game.low1Fps}`),
+            ),
+          ),
+          el(
+            'div',
+            {
+              className: 'fps-bar-track',
+              role: 'progressbar',
+              'aria-label': `${game.title} ${game.avgFps} FPS`,
+              'aria-valuemin': '0',
+              'aria-valuemax': String(maxGameFps),
+              'aria-valuenow': String(game.avgFps),
+            },
+            barFill,
+          ),
+        );
+      }),
+    ),
+    el('p', { className: 'fps-disclaimer' }, s.fpsDisclaimer),
+  );
+
+  return el(
+    'div',
+    { className: 'container fps-container' },
+    heroHeader,
+    controlsPanel,
+    kpiPanel,
+    vramAlert,
+    gamesList,
+  );
+}

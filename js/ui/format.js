@@ -160,6 +160,18 @@ export function calculateBuildPriceStats(build, componentsById, priceMode, lang 
   };
 }
 
+function formatCoolerSocketsSummary(sockets, lang = 'id') {
+  const en = lang === 'en';
+  if (!Array.isArray(sockets) || sockets.length === 0) return '-';
+  if (sockets.length >= 5) {
+    return en ? 'Fits all modern AMD & Intel sockets' : 'Cocok semua soket modern (AMD & Intel)';
+  }
+  if (sockets.length === 1) {
+    return en ? `Fits socket: ${sockets[0]} only` : `Cocok soket: ${sockets[0]} saja`;
+  }
+  return en ? `Fits sockets: ${sockets.join(', ')}` : `Cocok soket: ${sockets.join(', ')}`;
+}
+
 export function formatSummarySpecLine(comp, lang = 'id') {
   if (!comp || !comp.specs) return '';
   const s = comp.specs;
@@ -179,11 +191,15 @@ export function formatSummarySpecLine(comp, lang = 'id') {
     case 'psu':
       return `${s.wattage}W · ${s.efficiency} · ${s.form_factor}`;
     case 'case':
-      return `${Array.isArray(s.form_factors_supported) ? s.form_factors_supported.join('/') : '-'} · GPU <= ${s.max_gpu_length_mm} mm · Cooler <= ${s.max_cooler_height_mm} mm`;
-    case 'cooler':
-      return s.type === 'aio'
-        ? `AIO Liquid · ${Array.isArray(s.sockets_supported) ? s.sockets_supported.join('/') : '-'}`
-        : `Air · ${typeof s.height_mm === 'number' ? `${s.height_mm} mm` : '-'} · ${Array.isArray(s.sockets_supported) ? s.sockets_supported.join('/') : '-'}`;
+      return `${Array.isArray(s.form_factors_supported) ? s.form_factors_supported.join(', ') : '-'} · GPU <= ${s.max_gpu_length_mm} mm · Cooler <= ${s.max_cooler_height_mm} mm`;
+    case 'cooler': {
+      const socketLabel = formatCoolerSocketsSummary(s.sockets_supported, lang);
+      if (s.type === 'aio') {
+        return en ? `AIO Liquid · ${socketLabel}` : `Liquid AIO (Water Cooler) · ${socketLabel}`;
+      }
+      const heightStr = typeof s.height_mm === 'number' ? `${en ? '' : 'Tinggi '}${s.height_mm} mm` : '-';
+      return en ? `Air Cooler · ${heightStr} · ${socketLabel}` : `Kipas Menara · ${heightStr} · ${socketLabel}`;
+    }
     default:
       return '';
   }
@@ -238,9 +254,9 @@ export function formatSpecsChips(comp, lang = 'id') {
 
     case 'cooler':
       return [
-        s.type === 'aio' ? 'AIO Liquid' : 'Air Cooler',
+        s.type === 'aio' ? (en ? 'AIO Liquid' : 'Liquid AIO') : (en ? 'Air Cooler' : 'Kipas Menara'),
         s.type === 'air' && typeof s.height_mm === 'number' ? `${s.height_mm} mm` : 'Radiator (AIO)',
-        Array.isArray(s.sockets_supported) ? s.sockets_supported.join(', ') : null,
+        formatCoolerSocketsSummary(s.sockets_supported, lang),
       ].filter(Boolean);
 
     default:
@@ -259,8 +275,10 @@ export function getCategoryQuickChips(category, lang = 'id') {
         ...base,
         { key: 'AM4', label: 'AM4' },
         { key: 'AM5', label: 'AM5' },
+        { key: 'LGA1151', label: 'LGA1151' },
         { key: 'LGA1200', label: 'LGA1200' },
         { key: 'LGA1700', label: 'LGA1700' },
+        { key: 'LGA1851', label: 'LGA1851' },
       ];
     case 'ram':
       return [...base, { key: 'DDR4', label: 'DDR4' }, { key: 'DDR5', label: 'DDR5' }];

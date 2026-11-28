@@ -104,6 +104,13 @@
     import { estimatePower } from "../js/logic/power.js";
     import { checkCompatibility, filterCompatibleOptions } from "../js/logic/compatibility.js";
     import {
+      FPS_RESOLUTIONS,
+      FPS_QUALITIES,
+      FPS_GAMES,
+      canCalculateFps,
+      estimateFps
+    } from "../js/logic/fps.js";
+    import {
       encodeBuild,
       decodeBuild,
       buildToHash,
@@ -419,6 +426,32 @@
         for (const cat of CATEGORIES) {
           assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} (diharapkan minimal 20 komponen modern >2016)`);
         }
+      });
+    });
+
+    suite("5. Kalkulator Estimasi FPS (js/logic/fps.js)", () => {
+      test("canCalculateFps menolak build kosong & CPU tanpa iGPU tanpa GPU", () => {
+        assert.equal(canCalculateFps(createEmptyBuild(), FIXTURE_DB).ready, false);
+        assert.equal(canCalculateFps({ ...createEmptyBuild(), cpu: "cpu-am4-noigpu" }, FIXTURE_DB).ready, false);
+        const igpuCheck = canCalculateFps({ ...createEmptyBuild(), cpu: "cpu-am4-igpu" }, FIXTURE_DB);
+        assert.equal(igpuCheck.ready, true);
+        assert.equal(igpuCheck.mode, "igpu");
+      });
+
+      test("estimateFps menghitung 8 game dan memenuhi monotonisitas resolusi serta kualitas", () => {
+        const rig = { ...createEmptyBuild(), cpu: "cpu-am5-hot", gpu: "gpu-long", ram: "ram-ddr5-2x16" };
+        assert.equal(FPS_RESOLUTIONS.length, 3);
+        assert.equal(FPS_QUALITIES.length, 4);
+        assert.equal(FPS_GAMES.length, 8);
+        const f1080Low = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "low" });
+        const f1080High = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "high" });
+        const f1440High = estimateFps(rig, FIXTURE_DB, { resolution: "1440p", quality: "high" });
+        const f4kUltra = estimateFps(rig, FIXTURE_DB, { resolution: "4k", quality: "ultra" });
+        assert.equal(f1080High.ready, true);
+        assert.equal(f1080High.games.length, 8);
+        assert.ok(f1080Low.averageFps >= f1080High.averageFps, "Low >= High");
+        assert.ok(f1080High.averageFps >= f1440High.averageFps, "1080p >= 1440p");
+        assert.ok(f1440High.averageFps >= f4kUltra.averageFps, "1440p >= 4K Ultra");
       });
     });
 

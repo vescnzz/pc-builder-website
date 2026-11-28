@@ -10,7 +10,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek. Semua wo
 |---|---|---|
 | **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `index.html`, `tests/test.html` | Menjaga kontrak & integrasi lintas modul. |
 | **@data** | `data/components.json` | JSON valid, mudah diedit manual, semua item `data_status: "sample"`. |
-| **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
+| **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
 | **@ui** | `css/base.css`, `css/theme.css`, `css/components.css`, `js/main.js`, `js/ui/*.js` | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** |
 
@@ -303,6 +303,57 @@ Semua `message` harus dalam Bahasa Indonesia sederhana yang mudah dimengerti pem
 export function filterCompatibleOptions(category, build, db, options);
 ```
 
+### 4.4 `js/logic/fps.js` (Kalkulator Estimasi FPS — Modul Murni)
+
+```js
+export const FPS_RESOLUTIONS = ["1080p", "1440p", "4k"];
+export const FPS_QUALITIES = ["low", "medium", "high", "ultra"];
+export const FPS_GAMES = [
+  // 8 game populer (Esports + AAA): valorant, cs2, fortnite, apex-legends, gta-v, rdr2, cyberpunk-2077, black-myth-wukong
+];
+
+/**
+ * Mengecek apakah build sudah memiliki minimal CPU + grafis (GPU atau CPU dengan iGPU)
+ * untuk menghitung estimasi FPS.
+ * @param {Build} build
+ * @param {ComponentDB | Component[]} db
+ * @returns {{ ready: boolean, reason: string | null, mode: "gpu" | "igpu" | null }}
+ */
+export function canCalculateFps(build, db);
+
+/**
+ * Memperkirakan FPS gaming berdasarkan hierarki benchmark relatif GPU & CPU (TechPowerUp / Tom's Hardware).
+ * @param {Build} build
+ * @param {ComponentDB | Component[]} db
+ * @param {{ resolution?: "1080p" | "1440p" | "4k", quality?: "low" | "medium" | "high" | "ultra" }} [options]
+ * @returns {{
+ *   ready: boolean,
+ *   reason: string | null,
+ *   mode: "gpu" | "igpu" | null,
+ *   cpuName: string | null,
+ *   gpuName: string | null,
+ *   ramSummary: string | null,
+ *   resolution: string,
+ *   quality: string,
+ *   gpuScore: number,
+ *   cpuScore: number,
+ *   averageFps: number,
+ *   tierId: "competitive" | "ultra-smooth" | "smooth" | "playable" | "upgrade",
+ *   bottleneck: "balanced" | "gpu-bound" | "cpu-bound",
+ *   vramWarning: boolean,
+ *   games: Array<{
+ *     id: string,
+ *     title: string,
+ *     genre: "esports" | "aaa",
+ *     avgFps: number,
+ *     low1Fps: number,
+ *     rating: "competitive" | "ultra-smooth" | "smooth" | "playable" | "upgrade"
+ *   }>
+ * }}
+ */
+export function estimateFps(build, db, options);
+```
+
 ---
 
 ## 5. Kontrak Modul `js/share/` (`@share`)
@@ -398,12 +449,15 @@ export function deleteBuild(name, storageOverride);
 - `<script type="module" src="./js/main.js"></script>`
 
 Elemen landmark yang tersedia di `index.html`:
-- `#app-header` (`<header>`) — Logo/judul, kontrol personalisasi (Preset Cepat, Tampilan/Tema/Aksen/Kepadatan, Harga, Bahasa ID/EN), dan tombol Simpan/Muat Build.
+- `.side-rail--left` & `.side-rail--right` (`<aside aria-hidden="true">`) — Rel dekoratif hardware di margin kiri/kanan pada layar desktop lebar (`>= 1440px`, non-interaktif, tanpa overflow).
+- `#app-header` (`<header>`) — Jendela header atas besar dengan tipografi display nama website, kontrol cepat tema/bahasa, tombol **Tab Pengaturan (Ikon Gear)**, dan tombol **Tab Ringkasan Build & 3D**.
 - `#app-banner` (`<div>`) — Pemberitahuan status (mis. fallback stub / info muat tautan / preset).
-- `#app-main` (`<main>`) — Layout 2 kolom (desktop) / bertumpuk (mobile): **1 jendela panjang (single-window scroll) berisi seluruh 8 slot komponen** + panel ringkasan & telemetri daya yang selalu terlihat.
-- `#app-footer` (`<footer>`) — Catatan perkiraan kasar & status data sampel v1.
-- `#drawer-root` — **Slide-Over Catalog Drawer** yang terbuka saat kotak komponen (mis. CPU, Motherboard, GPU) diklik, berisi pencarian, filter cepat per kategori, toggle Kunci Kompatibel vs Mode Bebas, dan daftar spesifikasi padat tanpa kehilangan posisi scroll halaman utama.
-- `#modal-root` — Dialog Simpan/Muat/Ganti Nama/Duplikat/Ekspor-Impor Build, Konfirmasi Reset, dan Salin Tautan Cadangan (aksesibel keyboard & Escape).
+- `#app-main` (`<main>`) — Layout 2 kolom (desktop) / bertumpuk (mobile): **1 jendela panjang (single-window scroll) berisi seluruh 8 slot komponen** + panel ringkasan, telemetri daya, dan skema casing interaktif (deskripsi zona hanya muncul saat hover/fokus).
+- `#app-footer` (`<footer>`) — Catatan perkiraan kasar & referensi harga pasaran Tokopedia Indonesia.
+- `#drawer-root` — **Slide-Over Catalog Drawer** dengan latar belakang buram (`backdrop-filter: blur`).
+- `#settings-root` — **Tab Pengaturan Penuh (Ikon Gear)** dengan latar belakang buram (`backdrop-filter: blur`), mencakup tampilan, aksen, bahasa, harga, **toggle peringatan CPU tanpa iGPU (`showIgpuWarning`)**, dan **toggle deskripsi pengenalan komponen (`showComponentDescriptions`)**.
+- `#showcase-root` — **Tab Saved Build Showcase & Model 3D PC** dengan latar belakang buram (`backdrop-filter: blur`), terbuka setelah menyimpan build (atau dari header), menampilkan seluruh komponen + tombol toko online besar (**Tokopedia**, **Shopee**, **Blibli**) serta **model 3D PC interaktif** yang dapat diputar dan dibuka kaca sampingnya.
+- `#modal-root` — Dialog Simpan/Kelola Build, Konfirmasi Reset, dan Salin Tautan Cadangan dengan latar buram.
 - `#toast-root` — Notifikasi umpan balik aksi.
 
 ### 6.2 Persyaratan Wajib `@ui` (v1.2 — Custom Enthusiast Showcase + Unified Single-Window Picker)

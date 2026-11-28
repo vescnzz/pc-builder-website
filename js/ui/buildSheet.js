@@ -1,14 +1,15 @@
 /**
- * Unified Single-Window Long-Scroll Hardware Workbench (v1.3 RHYTHM 3):
- * - Hero Workbench Masthead (editorial display typography, live estimasi pasar Indonesia +
- *   kisaran Tokopedia/Shopee, dan 4 Starter Presets 1-Klik bergaya hardware chip).
- * - Tier 1: CORE ENGINE (2 Kartu Showcase Besar Bersebelahan di Desktop: 01 CPU & 02 GPU)
- * - Tier 2: PLATFORM & MEMORY (Baris Rak Spesifikasi Presisi: 03 Motherboard, 04 RAM, 05 Storage 0/3)
- * - Tier 3: FOUNDATION: POWER, CHASSIS & THERMAL (Grid 3 Kolom Terstruktur: 06 PSU, 07 Case, 08 Cooler)
+ * Unified Single-Window Long-Scroll Hardware Workbench (v2.0):
+ * - Hero Workbench Masthead (estimasi referensi Tokopedia ID + Starter Presets 1-Klik).
+ * - Tier 1: CORE ENGINE (01 CPU & 02 GPU)
+ * - Tier 2: PLATFORM & MEMORY (03 Motherboard, 04 RAM, 05 Storage 0/3)
+ * - Tier 3: FOUNDATION: POWER, CHASSIS & THERMAL (06 PSU, 07 Case, 08 Cooler)
  *
- * Setiap komponen terpilih menampilkan estimasi harga referensi (bila aktif) + tombol cek
- * langsung Tokopedia, Shopee, dan Blibli di tab baru. Seluruh hitungan kompatibilitas berasal
- * dari filterCompatibleOptions() & checkCompatibility() (tanpa duplikasi).
+ * Pembaruan v2.0:
+ * - Mematuhi toggle `prefs.showComponentDescriptions` untuk menampilkan/menyembunyikan
+ *   deskripsi edukatif pemula ("Apa itu CPU?", "Apa itu GPU?", dst.) pada tiap slot.
+ * - Tombol toko online besar & mudah dilihat (Tokopedia, Shopee, Blibli) dengan ikon toko
+ *   dan token warna identitas marketplace yang lulus WCAG AA/AAA di Dark & Light.
  */
 
 import { CATEGORIES, MAX_STORAGE_ITEMS } from '../logic/constants.js';
@@ -49,39 +50,48 @@ function createSlotStatusTag(severity, lang) {
 }
 
 /**
- * Membuat baris tombol cek harga live Tokopedia, Shopee, dan Blibli.
+ * Kotak deskripsi edukatif pemula (hanya tampil bila prefs.showComponentDescriptions === true).
  */
-function createMarketplaceLinksRow(comp, lang, { compact = false } = {}) {
+function createEduDescriptionBox(catInfo, showDescriptions) {
+  if (!showDescriptions || !catInfo?.desc) return null;
+  return el(
+    'div',
+    { className: 'component-edu-box' },
+    catInfo.eduTitle ? el('span', { className: 'component-edu-title' }, catInfo.eduTitle) : null,
+    document.createTextNode(catInfo.desc),
+  );
+}
+
+/**
+ * Tombol toko online besar & kontras tinggi (Tokopedia, Shopee, Blibli).
+ */
+function createShopButtonsBar(comp, lang) {
   const links = getMarketplaceLinks(comp);
   if (links.length === 0) return null;
   const s = getStrings(lang);
   const title = formatComponentTitle(comp);
-  const visibleLinks = compact ? links.slice(0, 2) : links;
 
   return el(
     'div',
-    { className: 'market-links' },
-    !compact ? el('span', { className: 'market-links-label' }, s.marketCheckLabel) : null,
-    visibleLinks.map((m) =>
+    { className: 'shop-links-bar' },
+    links.map((m) =>
       el(
         'a',
         {
           href: m.url,
           target: '_blank',
           rel: 'noopener noreferrer',
-          className: 'market-link-btn',
+          className: `shop-link-btn shop-link-btn--${m.key}`,
           'aria-label': s.marketCheckAria(m.label, title),
         },
+        createIcon('store', 14),
         m.label,
-        createIcon('externalLink', 11),
+        createIcon('externalLink', 12),
       ),
     ),
   );
 }
 
-/**
- * Hero Workbench Masthead Strip: Editorial judul + Total Estimasi Pasar Indonesia + Starter Presets.
- */
 function createWorkbenchMasthead({ build, componentsById, prefs, onApplyPreset }) {
   const s = getStrings(prefs.lang);
   const { filledCategories, totalItems } = countBuildSelection(build);
@@ -97,11 +107,7 @@ function createWorkbenchMasthead({ build, componentsById, prefs, onApplyPreset }
           el('span', {}, s.priceTotalLabel),
           el('span', { className: 'mono' }, `${filledCategories}/${CATEGORIES.length} slot`),
         ),
-        el(
-          'div',
-          { className: 'masthead-price-value' },
-          priceStats.hasPrices ? priceStats.formattedTotal : '-',
-        ),
+        el('div', { className: 'masthead-price-value' }, priceStats.hasPrices ? priceStats.formattedTotal : '-'),
         priceStats.formattedRange
           ? el('div', { className: 'masthead-price-range' }, priceStats.formattedRange)
           : el('div', { className: 'masthead-price-note' }, s.priceEmptyHint),
@@ -160,9 +166,7 @@ function createWorkbenchMasthead({ build, componentsById, prefs, onApplyPreset }
   );
 }
 
-/**
- * TIER 1: CORE ENGINE Flagship Card (01 CPU & 02 GPU).
- */
+/** TIER 1: CORE ENGINE (01 CPU & 02 GPU) */
 function createCoreEngineSlot({
   category,
   slotNum,
@@ -214,7 +218,7 @@ function createCoreEngineSlot({
         el(
           'div',
           { className: 'slot-empty-copy' },
-          el('p', { className: 'slot-guide-line' }, catInfo.desc),
+          createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
           el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
         ),
         el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
@@ -225,7 +229,6 @@ function createCoreEngineSlot({
   const severity = getPartIssueSeverity(comp.id, issues);
   const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
 
-  // 3 KPI utama besar untuk kartu Core Engine
   const kpis =
     category === 'cpu'
       ? [
@@ -277,6 +280,7 @@ function createCoreEngineSlot({
         ),
         el('span', { className: 'core-hardware-icon', 'aria-hidden': 'true' }, createIcon(iconName, 22)),
       ),
+      createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
         'div',
         { className: 'core-kpi-row' },
@@ -323,15 +327,13 @@ function createCoreEngineSlot({
             ),
           ),
         ),
-        createMarketplaceLinksRow(comp, prefs.lang),
+        createShopButtonsBar(comp, prefs.lang),
       ),
     ),
   );
 }
 
-/**
- * TIER 2: PLATFORM & MEMORY Precision Rack Row (03 Motherboard, 04 RAM, 05 Storage 0/3).
- */
+/** TIER 2: PLATFORM & MEMORY (03 Motherboard, 04 RAM, 05 Storage 0/3) */
 function createPlatformRackSlot({
   category,
   slotNum,
@@ -353,7 +355,6 @@ function createPlatformRackSlot({
   const compatCount = evaluated.filter((o) => o.compatible).length;
   const totalCount = evaluated.length;
 
-  // Storage multi-item rack bay
   if (category === 'storage') {
     const storageIds = Array.isArray(build.storage) ? build.storage : [];
     if (storageIds.length === 0) {
@@ -381,7 +382,7 @@ function createPlatformRackSlot({
                 el('span', { className: 'slot-category-name' }, `${catInfo.label} (0/${MAX_STORAGE_ITEMS})`),
                 el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
               ),
-              el('p', { className: 'slot-guide-line' }, catInfo.desc),
+              createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
             ),
           ),
           el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
@@ -421,6 +422,7 @@ function createPlatformRackSlot({
           ),
           createSlotStatusTag(worstSeverity, prefs.lang),
         ),
+        createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
         el(
           'ul',
           { className: 'storage-slot-list' },
@@ -445,7 +447,7 @@ function createPlatformRackSlot({
                   priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
                 ),
                 specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
-                comp ? createMarketplaceLinksRow(comp, prefs.lang) : null,
+                comp ? createShopButtonsBar(comp, prefs.lang) : null,
               ),
               el(
                 'div',
@@ -493,7 +495,6 @@ function createPlatformRackSlot({
     );
   }
 
-  // Motherboard & RAM single rack rows
   const selectedId = build[category];
   const comp = selectedId ? componentsById.get(selectedId) : null;
   const triggerId = `slot-trigger-${category}`;
@@ -523,7 +524,7 @@ function createPlatformRackSlot({
               el('span', { className: 'slot-category-name' }, catInfo.label),
               el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
             ),
-            el('p', { className: 'slot-guide-line' }, catInfo.desc),
+            createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
           ),
         ),
         el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
@@ -560,6 +561,7 @@ function createPlatformRackSlot({
         ),
         createSlotStatusTag(severity, prefs.lang),
       ),
+      createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
         'div',
         { className: 'slot-filled-body' },
@@ -570,7 +572,7 @@ function createPlatformRackSlot({
           el('h3', { className: 'slot-part-title' }, comp.name),
           specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
           priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
-          createMarketplaceLinksRow(comp, prefs.lang),
+          createShopButtonsBar(comp, prefs.lang),
         ),
         el(
           'div',
@@ -603,9 +605,7 @@ function createPlatformRackSlot({
   );
 }
 
-/**
- * TIER 3: FOUNDATION 3-Column Module Card (06 PSU, 07 Case, 08 Cooler).
- */
+/** TIER 3: FOUNDATION (06 PSU, 07 Case, 08 Cooler) */
 function createFoundationSlot({
   category,
   slotNum,
@@ -651,7 +651,7 @@ function createFoundationSlot({
         el(
           'div',
           { className: 'slot-empty-copy' },
-          el('p', { className: 'slot-guide-line' }, catInfo.desc),
+          createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
           el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
         ),
         el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
@@ -688,6 +688,7 @@ function createFoundationSlot({
         ),
         createSlotStatusTag(severity, prefs.lang),
       ),
+      createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
         'div',
         { className: 'slot-filled-info' },
@@ -729,15 +730,12 @@ function createFoundationSlot({
             ),
           ),
         ),
-        createMarketplaceLinksRow(comp, prefs.lang, { compact: true }),
+        createShopButtonsBar(comp, prefs.lang),
       ),
     ),
   );
 }
 
-/**
- * Merender Unified Single-Window 3-Tier Build Sheet.
- */
 export function createBuildSheet({
   build,
   db,
@@ -767,42 +765,25 @@ export function createBuildSheet({
     onRemoveStorage,
   };
 
-  // Tier 1: Core Engine (01 CPU & 02 GPU)
   const tier1 = el(
     'section',
     { className: 'hardware-tier', 'aria-labelledby': 'tier-1-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el(
-        'div',
-        { className: 'tier-title-wrap' },
-        el('span', { className: 'tier-index' }, 'TIER 01'),
-        el('h2', { id: 'tier-1-heading', className: 'tier-title' }, s.tier1Title),
-      ),
+      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 01'), el('h2', { id: 'tier-1-heading', className: 'tier-title' }, s.tier1Title)),
       el('span', { className: 'tier-sub' }, s.tier1Sub),
     ),
-    el(
-      'ol',
-      { className: 'tier-core-grid' },
-      createCoreEngineSlot({ ...common, category: 'cpu', slotNum: '01' }),
-      createCoreEngineSlot({ ...common, category: 'gpu', slotNum: '02' }),
-    ),
+    el('ol', { className: 'tier-core-grid' }, createCoreEngineSlot({ ...common, category: 'cpu', slotNum: '01' }), createCoreEngineSlot({ ...common, category: 'gpu', slotNum: '02' })),
   );
 
-  // Tier 2: Platform & Memory (03 Motherboard, 04 RAM, 05 Storage 0/3)
   const tier2 = el(
     'section',
     { className: 'hardware-tier', 'aria-labelledby': 'tier-2-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el(
-        'div',
-        { className: 'tier-title-wrap' },
-        el('span', { className: 'tier-index' }, 'TIER 02'),
-        el('h2', { id: 'tier-2-heading', className: 'tier-title' }, s.tier2Title),
-      ),
+      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 02'), el('h2', { id: 'tier-2-heading', className: 'tier-title' }, s.tier2Title)),
       el('span', { className: 'tier-sub' }, s.tier2Sub),
     ),
     el(
@@ -814,19 +795,13 @@ export function createBuildSheet({
     ),
   );
 
-  // Tier 3: Foundation (06 PSU, 07 Case, 08 Cooler)
   const tier3 = el(
     'section',
     { className: 'hardware-tier', 'aria-labelledby': 'tier-3-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el(
-        'div',
-        { className: 'tier-title-wrap' },
-        el('span', { className: 'tier-index' }, 'TIER 03'),
-        el('h2', { id: 'tier-3-heading', className: 'tier-title' }, s.tier3Title),
-      ),
+      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 03'), el('h2', { id: 'tier-3-heading', className: 'tier-title' }, s.tier3Title)),
       el('span', { className: 'tier-sub' }, s.tier3Sub),
     ),
     el(

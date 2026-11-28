@@ -1,16 +1,15 @@
 /**
- * Interactive Live PC Chassis Cutaway Schematic (v1.3 Identity Motif).
+ * Interactive Live PC Chassis Cutaway Schematic (v2.0 Clean Hover-Only).
  * 100% native SVG DOM tanpa library/gambar eksternal.
  *
- * Menampilkan 8 zona fisik nyata di dalam casing PC:
- * - Frame Casing (case), Top Cooler/Radiator (cooler), Motherboard Tray (motherboard),
- *   CPU Socket Die (cpu), RAM DIMM Slots (ram), M.2/Storage Bay (storage),
- *   PCIe Graphics Card (gpu, panjang kartu dinamis sesuai gpu.specs.length_mm),
- *   dan Bottom PSU Shroud (psu, menampilkan watt terpilih).
+ * Pembaruan v2.0:
+ * - Tampilan bersih & fokus pada gambar SVG interior (TANPA teks petunjuk atau deskripsi permanen).
+ * - Deskripsi/nama zona HANYA tampil sebagai tooltip halus saat mouse diarahkan (mouseenter)
+ *   atau difokuskan keyboard (focus), lalu menghilang saat mouseleave/blur.
  * - Mengklik atau menekan Enter/Space pada zona mana saja membuka Slide-Over Catalog Drawer.
  */
 
-import { el } from './dom.js';
+import { el, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
 import { formatComponentTitle } from './format.js';
 
@@ -49,7 +48,7 @@ function getZoneSeverity(category, build, issues) {
   return hasWarn ? 'warning' : null;
 }
 
-function getZoneDisplayName(category, build, componentsById, lang) {
+function getZoneDisplayName(category, build, componentsById) {
   if (category === 'storage') {
     const list = Array.isArray(build.storage) ? build.storage : [];
     if (list.length === 0) return null;
@@ -63,9 +62,6 @@ function getZoneDisplayName(category, build, componentsById, lang) {
   return comp ? formatComponentTitle(comp) : id;
 }
 
-/**
- * Membuat panel Interactive PC Chassis Cutaway Schematic.
- */
 export function createChassisPreview({
   build,
   componentsById,
@@ -73,52 +69,59 @@ export function createChassisPreview({
   activeDrawerCategory,
   lang,
   onOpenDrawer,
+  onOpen3dViewer,
 }) {
   const s = getStrings(lang);
 
-  // Caption dinamis di bawah skema saat hover/fokus
-  const captionZoneEl = el('span', { className: 'chassis-caption-name' }, s.chassisDefaultCaption);
-  const captionStateEl = el('span', { className: 'mono' }, '');
-  const captionBar = el(
+  // Tooltip hover-only (tersembunyi penuh saat tidak hover/fokus)
+  const tooltipName = el('span', { className: 'chassis-tooltip-name' }, '');
+  const tooltipAction = el('span', { className: 'chassis-tooltip-action' }, '');
+  const hoverTooltip = el(
     'div',
-    { className: 'chassis-caption', 'aria-live': 'polite' },
-    captionZoneEl,
-    captionStateEl,
+    {
+      id: 'chassis-hover-tooltip',
+      className: 'chassis-hover-tooltip',
+      'aria-live': 'polite',
+      'aria-hidden': 'true',
+    },
+    tooltipName,
+    tooltipAction,
   );
 
-  const setCaption = (category) => {
-    if (!category) {
-      captionZoneEl.textContent = s.chassisDefaultCaption;
-      captionStateEl.textContent = '';
-      return;
-    }
+  const showTooltip = (category) => {
     const catInfo = s.categories[category] || { short: category };
-    const partName = getZoneDisplayName(category, build, componentsById, lang);
-    captionZoneEl.textContent = partName ? `${catInfo.short}: ${partName}` : `${catInfo.short}: ${s.chassisEmptyZone}`;
-    captionStateEl.textContent = partName ? s.slotReplace : s.drawerPickBtn;
+    const partName = getZoneDisplayName(category, build, componentsById);
+    tooltipName.textContent = partName ? `${catInfo.short}: ${partName}` : `${catInfo.short}: ${s.chassisEmptyZone}`;
+    tooltipAction.textContent = partName ? s.slotReplace : s.drawerPickBtn;
+    hoverTooltip.classList.add('chassis-hover-tooltip--visible');
+    hoverTooltip.setAttribute('aria-hidden', 'false');
   };
 
-  // Hitung panjang GPU dinamis (180mm..360mm -> 95px..176px pada viewBox 360x250)
+  const hideTooltip = () => {
+    hoverTooltip.classList.remove('chassis-hover-tooltip--visible');
+    hoverTooltip.setAttribute('aria-hidden', 'true');
+  };
+
+  // Panjang GPU dinamis berdasarkan gpu.specs.length_mm
   const gpuComp = build.gpu ? componentsById.get(build.gpu) : null;
   const gpuLengthMm = gpuComp && typeof gpuComp.specs?.length_mm === 'number' ? gpuComp.specs.length_mm : 240;
   const clampedMm = Math.min(360, Math.max(170, gpuLengthMm));
   const gpuWidthPx = Math.round(92 + ((clampedMm - 170) / 190) * 86);
 
-  // Info PSU watt & Cooler tipe
   const psuComp = build.psu ? componentsById.get(build.psu) : null;
   const psuLabel = psuComp && psuComp.specs?.wattage ? `PSU ${psuComp.specs.wattage}W` : 'PSU';
   const coolerComp = build.cooler ? componentsById.get(build.cooler) : null;
-  const coolerLabel = coolerComp ? (coolerComp.specs?.type === 'aio' ? 'AIO RADIATOR' : 'AIR COOLER') : 'COOLER';
+  const coolerLabel = coolerComp ? (coolerComp.specs?.type === 'aio' ? 'AIO' : 'AIR') : 'COOLER';
   const storageCount = Array.isArray(build.storage) ? build.storage.length : 0;
-  const storageLabel = storageCount > 0 ? `STORAGE ${storageCount}/3` : 'STORAGE 0/3';
+  const storageLabel = storageCount > 0 ? `STO ${storageCount}/3` : 'STO';
   const cpuComp = build.cpu ? componentsById.get(build.cpu) : null;
-  const cpuLabel = cpuComp && cpuComp.specs?.socket ? `CPU ${cpuComp.specs.socket}` : 'CPU';
+  const cpuLabel = cpuComp && cpuComp.specs?.socket ? cpuComp.specs.socket : 'CPU';
   const ramComp = build.ram ? componentsById.get(build.ram) : null;
-  const ramLabel = ramComp && ramComp.specs?.type ? `${ramComp.specs.type}` : 'RAM';
+  const ramLabel = ramComp && ramComp.specs?.type ? ramComp.specs.type : 'RAM';
   const mbComp = build.motherboard ? componentsById.get(build.motherboard) : null;
-  const mbLabel = mbComp && mbComp.specs?.form_factor ? `MB ${mbComp.specs.form_factor}` : 'MOTHERBOARD';
+  const mbLabel = mbComp && mbComp.specs?.form_factor ? mbComp.specs.form_factor : 'MB';
   const caseComp = build.case ? componentsById.get(build.case) : null;
-  const caseLabel = caseComp ? caseComp.brand.toUpperCase() : 'CHASSIS';
+  const caseLabel = caseComp ? caseComp.brand.toUpperCase() : 'CASE';
 
   const svg = svgEl('svg', {
     class: 'chassis-svg',
@@ -127,9 +130,8 @@ export function createChassisPreview({
     'aria-label': s.chassisTitle,
   });
 
-  // Helper membuat zona interaktif aksesibel keyboard (Tab + Enter/Space + Click)
   const makeZone = (category, shapes, labelCoords, labelText) => {
-    const partName = getZoneDisplayName(category, build, componentsById, lang);
+    const partName = getZoneDisplayName(category, build, componentsById);
     const filled = Boolean(partName);
     const severity = getZoneSeverity(category, build, issues);
     const isActive = activeDrawerCategory === category;
@@ -182,15 +184,14 @@ export function createChassisPreview({
         activate();
       }
     });
-    g.addEventListener('mouseenter', () => setCaption(category));
-    g.addEventListener('focus', () => setCaption(category));
-    g.addEventListener('mouseleave', () => setCaption(null));
-    g.addEventListener('blur', () => setCaption(null));
+    g.addEventListener('mouseenter', () => showTooltip(category));
+    g.addEventListener('focus', () => showTooltip(category));
+    g.addEventListener('mouseleave', hideTooltip);
+    g.addEventListener('blur', hideTooltip);
 
     return g;
   };
 
-  // 1. Frame Casing (outer shell)
   svg.appendChild(
     makeZone(
       'case',
@@ -203,7 +204,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 2. Top Cooler / Radiator bay
   svg.appendChild(
     makeZone(
       'cooler',
@@ -218,7 +218,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 3. Motherboard tray
   svg.appendChild(
     makeZone(
       'motherboard',
@@ -228,7 +227,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 4. CPU Socket Die (inside Motherboard)
   svg.appendChild(
     makeZone(
       'cpu',
@@ -241,7 +239,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 5. RAM DIMM Slots (right of CPU)
   svg.appendChild(
     makeZone(
       'ram',
@@ -256,7 +253,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 6. PCIe GPU Card (dynamic width from gpu.specs.length_mm!)
   svg.appendChild(
     makeZone(
       'gpu',
@@ -266,11 +262,10 @@ export function createChassisPreview({
         svgEl('circle', { class: 'zone-shape', cx: 38 + Math.max(54, Math.round(gpuWidthPx * 0.65)), cy: 154, r: 9 }),
       ],
       { x: 38 + Math.round(gpuWidthPx / 2), y: 157, anchor: 'middle' },
-      gpuComp ? `GPU ${gpuLengthMm}mm` : 'GPU SLOT',
+      gpuComp ? `GPU ${gpuLengthMm}mm` : 'GPU',
     ),
   );
 
-  // 7. Storage Drive Bay (right front bay + M.2 indicator)
   svg.appendChild(
     makeZone(
       'storage',
@@ -284,7 +279,6 @@ export function createChassisPreview({
     ),
   );
 
-  // 8. Bottom PSU Shroud
   svg.appendChild(
     makeZone(
       'psu',
@@ -304,9 +298,21 @@ export function createChassisPreview({
       'div',
       { className: 'chassis-card-head' },
       el('h2', { id: 'chassis-preview-title', className: 'chassis-card-title' }, s.chassisTitle),
-      el('span', { className: 'chassis-card-hint' }, s.chassisHint),
+      onOpen3dViewer
+        ? el(
+            'button',
+            {
+              id: 'btn-open-3d-viewer',
+              type: 'button',
+              className: 'btn btn-accent-outline btn-sm',
+              'aria-haspopup': 'dialog',
+              onClick: () => onOpen3dViewer(build, null, 'btn-open-3d-viewer'),
+            },
+            createIcon('cube3d', 15),
+            s.model3dBtn,
+          )
+        : null,
     ),
-    el('div', { className: 'chassis-svg-wrap' }, svg),
-    captionBar,
+    el('div', { className: 'chassis-svg-wrap' }, svg, hoverTooltip),
   );
 }

@@ -16,6 +16,13 @@ import {
   checkCompatibility,
   filterCompatibleOptions
 } from "../js/logic/compatibility.js";
+import {
+  FPS_GAMES,
+  FPS_QUALITIES,
+  FPS_RESOLUTIONS,
+  canCalculateFps,
+  estimateFps
+} from "../js/logic/fps.js";
 
 /**
  * Fixture data mandiri (tidak bergantung pada data/components.json)
@@ -1224,5 +1231,358 @@ describe("filterCompatibleOptions()", () => {
     const caseById = new Map(caseOptions.map((o) => [o.component.id, o]));
     assert.equal(caseById.get("case-compact-matx").compatible, true);
     assert.equal(caseById.get("case-full-atx").compatible, true);
+  });
+});
+
+/**
+ * Fixture khusus tambahan untuk menguji seluruh skenario kalkulator FPS
+ * (entry iGPU, mid-range, flagship RTX 5090 + 9800X3D, bottleneck CPU/GPU, dan VRAM warning).
+ */
+const FPS_EXTRA_COMPONENTS = [
+  ...FIXTURE_COMPONENTS,
+  {
+    id: "cpu-intel-i5-8400",
+    category: "cpu",
+    brand: "Intel",
+    name: "Core i5-8400",
+    price_idr: 850000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "LGA1151",
+      cores: 6,
+      threads: 6,
+      tdp_w: 65,
+      has_igpu: true,
+      memory_types: ["DDR4"]
+    }
+  },
+  {
+    id: "cpu-amd-ryzen-7-9800x3d",
+    category: "cpu",
+    brand: "AMD",
+    name: "Ryzen 7 9800X3D",
+    price_idr: 8450000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      socket: "AM5",
+      cores: 8,
+      threads: 16,
+      tdp_w: 120,
+      has_igpu: true,
+      memory_types: ["DDR5"]
+    }
+  },
+  {
+    id: "gpu-entry-gtx1650-4gb",
+    category: "gpu",
+    brand: "MSI",
+    name: "GeForce GTX 1650 Ventus XS 4GB",
+    price_idr: 2150000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      chipset: "GTX 1650",
+      vram_gb: 4,
+      tgp_w: 75,
+      length_mm: 179
+    }
+  },
+  {
+    id: "gpu-flagship-rtx5090-32gb",
+    category: "gpu",
+    brand: "ASUS",
+    name: "TUF Gaming GeForce RTX 5090 32GB",
+    price_idr: 42500000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      chipset: "RTX 5090",
+      vram_gb: 32,
+      tgp_w: 575,
+      length_mm: 348
+    }
+  }
+];
+
+const FPS_TEST_DB = {
+  schema_version: 1,
+  currency: "IDR",
+  note: "Fixture uji FPS",
+  components: FPS_EXTRA_COMPONENTS
+};
+
+describe("fps.js - canCalculateFps() & estimateFps()", () => {
+  it("mengekspor konstanta resolusi, kualitas, dan 8 game populer sesuai kontrak", () => {
+    assert.deepEqual(FPS_RESOLUTIONS, ["1080p", "1440p", "4k"]);
+    assert.deepEqual(FPS_QUALITIES, ["low", "medium", "high", "ultra"]);
+    assert.equal(FPS_GAMES.length, 8);
+    assert.deepEqual(
+      FPS_GAMES.map((g) => g.id),
+      [
+        "valorant",
+        "cs2",
+        "fortnite",
+        "apex-legends",
+        "gta-v",
+        "rdr2",
+        "cyberpunk-2077",
+        "black-myth-wukong"
+      ]
+    );
+  });
+
+  it("build kosong mengembalikan ready: false pada canCalculateFps & estimateFps", () => {
+    const check = canCalculateFps(createEmptyBuild(), FPS_TEST_DB);
+    assert.equal(check.ready, false);
+    assert.equal(check.mode, null);
+    assert.ok(typeof check.reason === "string" && check.reason.length > 0);
+
+    const est = estimateFps(createEmptyBuild(), FPS_TEST_DB);
+    assert.equal(est.ready, false);
+    assert.equal(est.mode, null);
+    assert.equal(est.averageFps, 0);
+    assert.deepEqual(est.games, []);
+  });
+
+  it("CPU tanpa iGPU dan tanpa GPU mengembalikan ready: false", () => {
+    const build = { ...createEmptyBuild(), cpu: "cpu-am4-no-igpu" };
+    const check = canCalculateFps(build, FPS_TEST_DB);
+    assert.equal(check.ready, false);
+    assert.equal(check.mode, null);
+    assert.match(check.reason, /iGPU/i);
+
+    const est = estimateFps(build, FPS_TEST_DB);
+    assert.equal(est.ready, false);
+    assert.equal(est.cpuName, "AMD Ryzen 5 5600");
+    assert.equal(est.gpuName, null);
+  });
+
+  it("CPU dengan iGPU tanpa GPU mengembalikan ready: true dengan mode 'igpu' dan estimasi realistis", () => {
+    const build = { ...createEmptyBuild(), cpu: "cpu-am4-igpu" };
+    const check = canCalculateFps(build, FPS_TEST_DB);
+    assert.deepEqual(check, { ready: true, reason: null, mode: "igpu" });
+
+    const est = estimateFps(build, FPS_TEST_DB, {
+      resolution: "1080p",
+      quality: "low"
+    });
+    assert.equal(est.ready, true);
+    assert.equal(est.mode, "igpu");
+    assert.ok(est.gpuScore >= 18 && est.gpuScore <= 24);
+    assert.equal(est.games.length, 8);
+    assert.equal(est.bottleneck, "gpu-bound");
+
+    const valorant = est.games.find((g) => g.id === "valorant");
+    const wukong = est.games.find((g) => g.id === "black-myth-wukong");
+    assert.ok(valorant.avgFps > wukong.avgFps);
+    assert.ok(valorant.low1Fps >= Math.floor(valorant.avgFps * 0.65));
+    assert.ok(valorant.low1Fps <= valorant.avgFps);
+  });
+
+  it("rakitan mid-range (Ryzen 5 5600 + RTX 4060) 1080p High menghasilkan baseline seimbang & akurat", () => {
+    const build = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am4-no-igpu",
+      gpu: "gpu-compact-115w",
+      ram: "ram-ddr4-16-2stick"
+    };
+    const est = estimateFps(build, FPS_TEST_DB, {
+      resolution: "1080p",
+      quality: "high"
+    });
+    assert.equal(est.ready, true);
+    assert.equal(est.mode, "gpu");
+    assert.equal(est.gpuScore, 100);
+    assert.equal(est.cpuScore, 100);
+    assert.equal(est.bottleneck, "balanced");
+    assert.equal(est.vramWarning, false);
+    assert.equal(est.ramSummary, "16GB DDR4-3200");
+    assert.equal(est.games.length, 8);
+
+    const cyberpunk = est.games.find((g) => g.id === "cyberpunk-2077");
+    const valorant = est.games.find((g) => g.id === "valorant");
+    assert.ok(cyberpunk.avgFps >= 60 && cyberpunk.avgFps <= 95);
+    assert.ok(valorant.avgFps >= 240);
+    assert.equal(valorant.rating, "competitive");
+  });
+
+  it("rakitan flagship (Ryzen 7 9800X3D + RTX 5090) 4K Ultra tetap lancar tinggi tanpa vramWarning", () => {
+    const build = {
+      ...createEmptyBuild(),
+      cpu: "cpu-amd-ryzen-7-9800x3d",
+      gpu: "gpu-flagship-rtx5090-32gb",
+      ram: "ram-ddr5-32-2stick"
+    };
+    const est = estimateFps(build, FPS_TEST_DB, {
+      resolution: "4k",
+      quality: "ultra"
+    });
+    assert.equal(est.ready, true);
+    assert.equal(est.gpuScore, 365);
+    assert.equal(est.cpuScore, 190);
+    assert.equal(est.vramWarning, false);
+    assert.ok(est.averageFps >= 144);
+    assert.equal(est.tierId, "ultra-smooth");
+
+    const wukong = est.games.find((g) => g.id === "black-myth-wukong");
+    assert.ok(wukong.avgFps >= 60);
+  });
+
+  it("menjamin monotonisitas ketat: 1080p >= 1440p >= 4k dan low >= medium >= high >= ultra", () => {
+    const testBuilds = [
+      { ...createEmptyBuild(), cpu: "cpu-am4-igpu" },
+      { ...createEmptyBuild(), cpu: "cpu-am4-no-igpu", gpu: "gpu-compact-115w" },
+      {
+        ...createEmptyBuild(),
+        cpu: "cpu-amd-ryzen-7-9800x3d",
+        gpu: "gpu-flagship-rtx5090-32gb"
+      }
+    ];
+
+    for (const build of testBuilds) {
+      // Monotonisitas resolusi untuk setiap kualitas
+      for (const quality of FPS_QUALITIES) {
+        const r1080 = estimateFps(build, FPS_TEST_DB, {
+          resolution: "1080p",
+          quality
+        });
+        const r1440 = estimateFps(build, FPS_TEST_DB, {
+          resolution: "1440p",
+          quality
+        });
+        const r4k = estimateFps(build, FPS_TEST_DB, {
+          resolution: "4k",
+          quality
+        });
+
+        assert.ok(r1080.averageFps >= r1440.averageFps);
+        assert.ok(r1440.averageFps >= r4k.averageFps);
+
+        for (let i = 0; i < r1080.games.length; i++) {
+          assert.ok(r1080.games[i].avgFps >= r1440.games[i].avgFps);
+          assert.ok(r1440.games[i].avgFps >= r4k.games[i].avgFps);
+        }
+      }
+
+      // Monotonisitas kualitas untuk setiap resolusi
+      for (const resolution of FPS_RESOLUTIONS) {
+        const qLow = estimateFps(build, FPS_TEST_DB, {
+          resolution,
+          quality: "low"
+        });
+        const qMed = estimateFps(build, FPS_TEST_DB, {
+          resolution,
+          quality: "medium"
+        });
+        const qHigh = estimateFps(build, FPS_TEST_DB, {
+          resolution,
+          quality: "high"
+        });
+        const qUltra = estimateFps(build, FPS_TEST_DB, {
+          resolution,
+          quality: "ultra"
+        });
+
+        assert.ok(qLow.averageFps >= qMed.averageFps);
+        assert.ok(qMed.averageFps >= qHigh.averageFps);
+        assert.ok(qHigh.averageFps >= qUltra.averageFps);
+
+        for (let i = 0; i < qLow.games.length; i++) {
+          assert.ok(qLow.games[i].avgFps >= qMed.games[i].avgFps);
+          assert.ok(qMed.games[i].avgFps >= qHigh.games[i].avgFps);
+          assert.ok(qHigh.games[i].avgFps >= qUltra.games[i].avgFps);
+        }
+      }
+    }
+  });
+
+  it("mendeteksi bottleneck cpu-bound vs gpu-bound dengan tepat", () => {
+    // CPU lawas (i5-8400) + GPU flagship (RTX 5090) di 1080p High -> cpu-bound
+    const cpuBoundBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-intel-i5-8400",
+      gpu: "gpu-flagship-rtx5090-32gb"
+    };
+    const cpuBound = estimateFps(cpuBoundBuild, FPS_TEST_DB, {
+      resolution: "1080p",
+      quality: "high"
+    });
+    assert.equal(cpuBound.bottleneck, "cpu-bound");
+
+    // CPU flagship (9800X3D) + GPU entry (GTX 1650) di 1080p High -> gpu-bound
+    const gpuBoundBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-amd-ryzen-7-9800x3d",
+      gpu: "gpu-entry-gtx1650-4gb"
+    };
+    const gpuBound = estimateFps(gpuBoundBuild, FPS_TEST_DB, {
+      resolution: "1080p",
+      quality: "high"
+    });
+    assert.equal(gpuBound.bottleneck, "gpu-bound");
+  });
+
+  it("mengaktifkan vramWarning pada 1440p/4K High/Ultra untuk GPU <= 8GB atau iGPU, dan mematikan pada >= 16GB", () => {
+    const gpu8gbBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am4-no-igpu",
+      gpu: "gpu-compact-115w"
+    };
+    assert.equal(
+      estimateFps(gpu8gbBuild, FPS_TEST_DB, {
+        resolution: "1080p",
+        quality: "high"
+      }).vramWarning,
+      false
+    );
+    assert.equal(
+      estimateFps(gpu8gbBuild, FPS_TEST_DB, {
+        resolution: "1440p",
+        quality: "medium"
+      }).vramWarning,
+      false
+    );
+    assert.equal(
+      estimateFps(gpu8gbBuild, FPS_TEST_DB, {
+        resolution: "1440p",
+        quality: "high"
+      }).vramWarning,
+      true
+    );
+    assert.equal(
+      estimateFps(gpu8gbBuild, FPS_TEST_DB, {
+        resolution: "4k",
+        quality: "ultra"
+      }).vramWarning,
+      true
+    );
+
+    const igpuBuild = { ...createEmptyBuild(), cpu: "cpu-am4-igpu" };
+    assert.equal(
+      estimateFps(igpuBuild, FPS_TEST_DB, {
+        resolution: "1440p",
+        quality: "high"
+      }).vramWarning,
+      true
+    );
+
+    const gpu16gbBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am5-high",
+      gpu: "gpu-long-320w"
+    };
+    assert.equal(
+      estimateFps(gpu16gbBuild, FPS_TEST_DB, {
+        resolution: "4k",
+        quality: "ultra"
+      }).vramWarning,
+      false
+    );
   });
 });

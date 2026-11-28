@@ -69,7 +69,9 @@ export function renderModal(root, modalState, callbacks) {
 
   if (!modalState) {
     clearEl(root);
-    document.body.classList.remove('overlay-open');
+    if (!document.querySelector('#drawer-root > *, #model3d-root > *, #settings-root > *, #showcase-root > *')) {
+      document.body.classList.remove('overlay-open');
+    }
     const savedEl = previouslyFocusedEl;
     const savedId = previouslyFocusedId;
     previouslyFocusedEl = null;

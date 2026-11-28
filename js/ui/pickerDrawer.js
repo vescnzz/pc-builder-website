@@ -1,13 +1,12 @@
 /**
- * Slide-Over Catalog Drawer di #drawer-root (v1.3).
+ * Slide-Over Catalog Drawer di #drawer-root (v2.0).
  *
- * Fitur:
- * - Lebar ~680px desktop, full-screen sheet mobile, animasi slide-in halus (MOTION 2),
- *   tanpa mereset posisi scroll halaman utama.
- * - Pencarian teks parsial (tidak kehilangan fokus saat mengetik), filter chip cepat spesifik
- *   kategori, filter Merek, urutan (termasuk Harga Terendah/Tertinggi saat priceMode !== 'off'),
- *   Hanya Kompatibel, Kunci Kompatibel Otomatis vs Mode Bebas, serta estimasi harga referensi
- *   + tombol cek Tokopedia, Shopee, dan Blibli pada setiap baris katalog.
+ * Pembaruan v2.0:
+ * - Latar belakang buram (backdrop-filter: blur(8px)).
+ * - Mendukung filter soket baru LGA1151 & LGA1851 di CPU & Motherboard.
+ * - Menampilkan deskripsi edukatif pemula saat `prefs.showComponentDescriptions === true`.
+ * - Mematuhi `prefs.showIgpuWarning` untuk menyembunyikan peringatan iGPU di lapisan tampilan.
+ * - Tombol toko online besar & kontras tinggi (Tokopedia, Shopee, Blibli) di setiap baris katalog.
  */
 
 import { MAX_STORAGE_ITEMS } from '../logic/constants.js';
@@ -127,7 +126,12 @@ function renderCatalogRows(listMount, countEl, props) {
     'ul',
     { className: 'catalog-list' },
     filtered.map((opt) => {
-      const { component, compatible, reasons, warnings } = opt;
+      const { component, compatible, reasons } = opt;
+      // Filter tampilan peringatan iGPU bila user mematikan showIgpuWarning di Pengaturan
+      const rawWarnings = Array.isArray(opt.warnings) ? opt.warnings : [];
+      const warnings = prefs.showIgpuWarning
+        ? rawWarnings
+        : rawWarnings.filter((w) => !/igpu|grafis bawaan/i.test(String(w)));
 
       const isSelected = isStorage
         ? isReplacing
@@ -144,7 +148,7 @@ function renderCatalogRows(listMount, countEl, props) {
         statusTag = el('span', { className: 'status-tag status-tag--accent' }, createIcon('check', 12), s.statusSelected);
       } else if (!compatible) {
         statusTag = el('span', { className: 'status-tag status-tag--error' }, createIcon('error', 12), s.statusIncompatible);
-      } else if (warnings && warnings.length > 0) {
+      } else if (warnings.length > 0) {
         statusTag = el('span', { className: 'status-tag status-tag--warning' }, createIcon('warning', 12), s.statusWarning);
       } else {
         statusTag = el(
@@ -168,17 +172,15 @@ function renderCatalogRows(listMount, countEl, props) {
           );
         }
       }
-      if (Array.isArray(warnings)) {
-        for (const w of warnings) {
-          notes.push(
-            el(
-              'li',
-              { className: 'catalog-note catalog-note--warning' },
-              createIcon('warning', 13),
-              el('span', {}, el('strong', {}, `${s.statusWarning}: `), w),
-            ),
-          );
-        }
+      for (const w of warnings) {
+        notes.push(
+          el(
+            'li',
+            { className: 'catalog-note catalog-note--warning' },
+            createIcon('warning', 13),
+            el('span', {}, el('strong', {}, `${s.statusWarning}: `), w),
+          ),
+        );
       }
 
       let actionBtn;
@@ -279,10 +281,10 @@ function renderCatalogRows(listMount, countEl, props) {
             { className: 'spec-chips' },
             chips.map((c) => el('li', { className: 'spec-chip' }, c)),
           ),
+          priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
           el(
             'div',
-            { className: 'market-links' },
-            priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
+            { className: 'shop-links-bar' },
             marketLinks.map((m) =>
               el(
                 'a',
@@ -290,11 +292,12 @@ function renderCatalogRows(listMount, countEl, props) {
                   href: m.url,
                   target: '_blank',
                   rel: 'noopener noreferrer',
-                  className: 'market-link-btn',
+                  className: `shop-link-btn shop-link-btn--${m.key}`,
                   'aria-label': s.marketCheckAria(m.label, partTitle),
                 },
+                createIcon('store', 14),
                 m.label,
-                createIcon('externalLink', 11),
+                createIcon('externalLink', 12),
               ),
             ),
           ),
@@ -312,10 +315,11 @@ export function renderPickerDrawer(root, drawerState, props) {
   if (!root) return;
   detachDrawerListeners();
 
+  const wasOpen = root.childNodes.length > 0;
+
   if (!drawerState) {
     clearEl(root);
-    document.body.classList.remove('overlay-open');
-    if (lastTriggerId) {
+    if (wasOpen && lastTriggerId) {
       const target = document.getElementById(lastTriggerId) || document.getElementById('app-main');
       lastTriggerId = null;
       if (target && typeof target.focus === 'function') {
@@ -329,7 +333,6 @@ export function renderPickerDrawer(root, drawerState, props) {
     lastTriggerId = drawerState.triggerId;
   }
 
-  document.body.classList.add('overlay-open');
   clearEl(root);
 
   const {
@@ -533,6 +536,16 @@ export function renderPickerDrawer(root, drawerState, props) {
 
   refreshListOnly(filters);
 
+  const drawerEduBox =
+    prefs.showComponentDescriptions && catInfo.desc
+      ? el(
+          'div',
+          { className: 'component-edu-box' },
+          catInfo.eduTitle ? el('span', { className: 'component-edu-title' }, catInfo.eduTitle) : null,
+          document.createTextNode(catInfo.desc),
+        )
+      : null;
+
   const drawerPanel = el(
     'div',
     {
@@ -555,6 +568,7 @@ export function renderPickerDrawer(root, drawerState, props) {
     el(
       'div',
       { className: 'drawer-toolbar' },
+      drawerEduBox,
       el(
         'div',
         { className: 'drawer-search-grid' },
@@ -614,6 +628,9 @@ export function renderPickerDrawer(root, drawerState, props) {
   root.appendChild(backdrop);
 
   activeKeydownHandler = (e) => {
+    if (document.querySelector('#modal-root .modal-dialog, #model3d-root .overlay-tab-sheet, #settings-root .overlay-tab-sheet, #showcase-root .overlay-tab-sheet')) {
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       onClose();

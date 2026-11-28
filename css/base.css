@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base & Layout Styles: PC Builder Indonesia (v1.3)
+   Base & Layout Styles: PartCraft (v2.1)
    Mobile-first, zero raw hex, zero horizontal overflow di 375px, aksesibel (R-32/R-39).
    ========================================================================== */
 
@@ -138,11 +138,46 @@ code {
   border-radius: var(--radius-control);
 }
 
+/* Rel Dekoratif Hardware Kiri & Kanan (Hanya tampil pada layar lebar >= 1440px, 0 overflow) */
+.side-rail {
+  display: none;
+}
+
+@media (min-width: 1440px) {
+  .side-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    padding: 5.5rem 0 2.5rem;
+    pointer-events: none;
+    user-select: none;
+    z-index: var(--z-rail);
+    overflow: hidden;
+  }
+
+  .side-rail--left {
+    left: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .side-rail--right {
+    right: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
 /* Kerangka utama */
 .app-shell {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  position: relative;
+  z-index: 10;
 }
 
 .container {
@@ -152,22 +187,19 @@ code {
   padding-inline: var(--space-4);
 }
 
-/* Header */
+/* Jendela Header Atas Besar & Lega */
 .site-header {
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: var(--z-header);
 }
 
 .header-inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block: 0.65rem;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
 }
 
 /* Banner */
@@ -180,7 +212,7 @@ code {
   background-color: var(--bg-surface-muted);
 }
 
-/* Main workspace: 1 kolom di mobile, 2 kolom (3-tier workbench + sticky chassis/summary) di desktop */
+/* Main workspace: 1 kolom mobile, 2 kolom desktop */
 .app-main {
   flex: 1;
   padding-block: var(--space-5) var(--space-8);
@@ -253,6 +285,15 @@ code {
   z-index: var(--z-drawer);
 }
 
+.overlay-tab-root {
+  position: relative;
+  z-index: var(--z-overlay-tab);
+}
+
+#model3d-root {
+  z-index: calc(var(--z-overlay-tab) + 5);
+}
+
 .modal-root {
   position: relative;
   z-index: var(--z-modal);
@@ -276,6 +317,10 @@ code {
     padding-inline: var(--space-6);
   }
 
+  .header-inner {
+    padding-block: var(--space-6);
+  }
+
   .footer-inner {
     flex-direction: row;
     align-items: center;
@@ -292,7 +337,7 @@ code {
 
   .summary-column {
     position: sticky;
-    top: 4.5rem;
+    top: var(--space-4);
   }
 }
 

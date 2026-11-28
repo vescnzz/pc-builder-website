@@ -1,6 +1,7 @@
 /**
  * Pengelolaan preferensi personalisasi pengguna di localStorage (try/catch).
  * Key kanonis: pcbuilder_id_prefs_v1 (sinkron dengan script anti-FOUC di index.html).
+ * v2.0: tambah showIgpuWarning & showComponentDescriptions.
  */
 
 export const PREFS_KEY = 'pcbuilder_id_prefs_v1';
@@ -19,12 +20,10 @@ export const DEFAULT_PREFS = Object.freeze({
   lang: 'id',
   priceMode: 'idr',
   compatLock: 'strict',
+  showIgpuWarning: true,
+  showComponentDescriptions: false,
 });
 
-/**
- * Menormalkan objek preferensi agar semua nilainya valid.
- * @param {any} raw
- */
 export function sanitizePrefs(raw) {
   const input = raw && typeof raw === 'object' ? raw : {};
   return {
@@ -34,12 +33,14 @@ export function sanitizePrefs(raw) {
     lang: VALID_LANGS.includes(input.lang) ? input.lang : DEFAULT_PREFS.lang,
     priceMode: VALID_PRICE_MODES.includes(input.priceMode) ? input.priceMode : DEFAULT_PREFS.priceMode,
     compatLock: VALID_COMPAT_MODES.includes(input.compatLock) ? input.compatLock : DEFAULT_PREFS.compatLock,
+    showIgpuWarning: typeof input.showIgpuWarning === 'boolean' ? input.showIgpuWarning : DEFAULT_PREFS.showIgpuWarning,
+    showComponentDescriptions:
+      typeof input.showComponentDescriptions === 'boolean'
+        ? input.showComponentDescriptions
+        : DEFAULT_PREFS.showComponentDescriptions,
   };
 }
 
-/**
- * Memuat preferensi dari localStorage dengan aman.
- */
 export function loadPrefs() {
   try {
     const raw = window.localStorage.getItem(PREFS_KEY);
@@ -50,24 +51,16 @@ export function loadPrefs() {
   }
 }
 
-/**
- * Menyimpan preferensi ke localStorage dengan aman.
- * @param {ReturnType<typeof sanitizePrefs>} prefs
- */
 export function savePrefs(prefs) {
   const clean = sanitizePrefs(prefs);
   try {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(clean));
   } catch {
-    // Abaikan bila localStorage tidak tersedia atau penuh
+    // Abaikan bila localStorage tidak tersedia
   }
   return clean;
 }
 
-/**
- * Menerapkan atribut tema, aksen, kepadatan, dan bahasa langsung ke <html>.
- * @param {ReturnType<typeof sanitizePrefs>} prefs
- */
 export function applyPrefsToDocument(prefs) {
   const root = document.documentElement;
   if (!root) return;
