@@ -12,10 +12,18 @@ export const FPS_GAMES = [
   { id: "cs2", title: "Counter-Strike 2", genre: "esports" },
   { id: "fortnite", title: "Fortnite", genre: "esports" },
   { id: "apex-legends", title: "Apex Legends", genre: "esports" },
+  { id: "rainbow-six-siege-x", title: "Rainbow Six Siege X", genre: "esports" },
+  { id: "dota-2", title: "Dota 2", genre: "esports" },
+  { id: "overwatch-2", title: "Overwatch 2", genre: "esports" },
+  { id: "pubg", title: "PUBG: Battlegrounds", genre: "esports" },
   { id: "gta-v", title: "GTA V Enhanced", genre: "aaa" },
   { id: "rdr2", title: "Red Dead Redemption 2", genre: "aaa" },
   { id: "cyberpunk-2077", title: "Cyberpunk 2077", genre: "aaa" },
-  { id: "black-myth-wukong", title: "Black Myth: Wukong", genre: "aaa" }
+  { id: "black-myth-wukong", title: "Black Myth: Wukong", genre: "aaa" },
+  { id: "forza-horizon-5", title: "Forza Horizon 5", genre: "aaa" },
+  { id: "elden-ring", title: "Elden Ring", genre: "aaa" },
+  { id: "monster-hunter-wilds", title: "Monster Hunter Wilds", genre: "aaa" },
+  { id: "alan-wake-2", title: "Alan Wake 2", genre: "aaa" }
 ];
 
 /**
@@ -26,10 +34,18 @@ const GAME_PROFILES = {
   cs2: { gpuBase: 235, cpuBase: 265 },
   fortnite: { gpuBase: 148, cpuBase: 195 },
   "apex-legends": { gpuBase: 172, cpuBase: 215 },
+  "rainbow-six-siege-x": { gpuBase: 265, cpuBase: 290 },
+  "dota-2": { gpuBase: 250, cpuBase: 195 },
+  "overwatch-2": { gpuBase: 270, cpuBase: 280 },
+  pubg: { gpuBase: 158, cpuBase: 175 },
   "gta-v": { gpuBase: 115, cpuBase: 160 },
   rdr2: { gpuBase: 84, cpuBase: 155 },
   "cyberpunk-2077": { gpuBase: 78, cpuBase: 135 },
-  "black-myth-wukong": { gpuBase: 62, cpuBase: 145 }
+  "black-myth-wukong": { gpuBase: 62, cpuBase: 145 },
+  "forza-horizon-5": { gpuBase: 112, cpuBase: 175 },
+  "elden-ring": { gpuBase: 92, cpuBase: 148 },
+  "monster-hunter-wilds": { gpuBase: 60, cpuBase: 118 },
+  "alan-wake-2": { gpuBase: 54, cpuBase: 142 }
 };
 
 /**

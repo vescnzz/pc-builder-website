@@ -1,7 +1,8 @@
 /**
- * Render #app-header (Brand PartCraft, Navigasi 2 Jendela: PC Builder | FPS Calculator,
- * ID|EN, Build Tersimpan, dan tombol Pengaturan berikon Gear),
- * #app-banner (KOSONG kecuali fallback stub error kritis), dan #app-footer.
+ * Render #app-header (Wordmark tipografis aPart City v3.0, Navigasi pill switch 2 Jendela:
+ * PC Builder | FPS Calculator, ID|EN, Build Tersimpan, tombol Pengaturan berikon Gear,
+ * serta garis circuit trace tipis di tepi bawah), #app-banner (KOSONG kecuali fallback stub),
+ * dan #app-footer (satu baris ramah).
  */
 
 import { el, clearEl, createIcon } from './dom.js';
@@ -28,7 +29,7 @@ export function renderHeader(
   const skipLink = document.querySelector('.skip-link');
   if (skipLink) skipLink.textContent = s.skipLink;
 
-  // Navigasi 2 Jendela Utama: PC Builder | FPS Calculator
+  // Navigasi 2 Jendela Utama: satu pill switch besar berikon
   const windowNav = el(
     'nav',
     {
@@ -44,7 +45,7 @@ export function renderHeader(
         'aria-current': activeWindow === 'builder' ? 'page' : null,
         onClick: () => onSwitchWindow('builder'),
       },
-      createIcon('wrench', 15),
+      createIcon('wrench', 17),
       s.navBuilder,
     ),
     el(
@@ -56,7 +57,7 @@ export function renderHeader(
         'aria-current': activeWindow === 'fps' ? 'page' : null,
         onClick: () => onSwitchWindow('fps'),
       },
-      createIcon('fpsMeter', 15),
+      createIcon('fpsMeter', 17),
       s.navFps,
     ),
   );
@@ -97,33 +98,35 @@ export function renderHeader(
     ),
   );
 
-  // Tombol Tab Build Tersimpan & Daftar Belanja
+  // Tombol sekunder Build Tersimpan (non-primary agar Save Build tetap satu-satunya CTA terisi)
   const showcaseBtn = el(
     'button',
     {
       id: 'btn-open-showcase',
       type: 'button',
-      className: showcaseOpen ? 'btn btn-primary btn-sm' : 'btn btn-accent-outline btn-sm',
+      className: showcaseOpen
+        ? 'btn btn-accent-outline btn-header-action btn-header-action--active'
+        : 'btn btn-header-action',
       'aria-expanded': String(Boolean(showcaseOpen)),
       'aria-haspopup': 'dialog',
       onClick: () => onOpenShowcase('__active__', 'btn-open-showcase'),
     },
-    createIcon('save', 15),
+    createIcon('save', 16),
     savedCount > 0 ? `${s.showcaseBtn} (${savedCount})` : s.showcaseBtn,
   );
 
-  // Tombol Tab Pengaturan Penuh berikon Gear
+  // Tombol Pengaturan jelas dengan ikon gear + label, permukaan & batas tegas (non-primary)
   const settingsBtn = el(
     'button',
     {
       id: 'btn-open-settings',
       type: 'button',
-      className: settingsOpen ? 'btn btn-primary btn-sm' : 'btn btn-sm',
+      className: settingsOpen ? 'btn btn-settings btn-settings--open' : 'btn btn-settings',
       'aria-expanded': String(Boolean(settingsOpen)),
       'aria-haspopup': 'dialog',
       onClick: () => onOpenSettings('btn-open-settings'),
     },
-    createIcon('gear', 16),
+    createIcon('gear', 17),
     s.settingsBtn,
   );
 
@@ -135,18 +138,18 @@ export function renderHeader(
       { className: 'header-hero-row' },
       el(
         'div',
-        { className: 'brand-group' },
-        el('span', { className: 'brand-mark', 'aria-hidden': 'true' }, createIcon('cpuChip', 26)),
+        { className: 'brand-copy' },
         el(
           'div',
-          { className: 'brand-copy' },
+          { className: 'brand-title-line' },
           el(
-            'div',
-            { className: 'brand-title-line' },
-            el('h1', { className: 'brand-title' }, s.appTitle),
-            el('span', { className: 'brand-version' }, s.versionTag),
+            'h1',
+            { className: 'brand-title' },
+            el('span', { className: 'brand-word-light' }, 'aPart'),
+            ' ',
+            el('span', { className: 'brand-word-heavy' }, 'City'),
           ),
-          el('p', { className: 'brand-tagline' }, s.appTagline),
+          el('span', { className: 'brand-version' }, s.versionTag),
         ),
       ),
       el(
@@ -161,6 +164,7 @@ export function renderHeader(
   );
 
   container.appendChild(inner);
+  container.appendChild(el('div', { className: 'header-circuit-trace', 'aria-hidden': 'true' }));
 }
 
 /**
@@ -191,7 +195,7 @@ export function renderBanner(container, { lang, usingStubData, loadError }) {
   );
 }
 
-export function renderFooter(container, { lang, totalComponents, usingStubData }) {
+export function renderFooter(container, { lang }) {
   if (!container) return;
   clearEl(container);
 
@@ -200,12 +204,7 @@ export function renderFooter(container, { lang, totalComponents, usingStubData }
     el(
       'div',
       { className: 'container footer-inner' },
-      el('p', {}, s.footerLeft),
-      el(
-        'p',
-        { className: 'mono' },
-        usingStubData ? s.footerRightStub(totalComponents) : s.footerRightLive(totalComponents),
-      ),
+      el('p', { className: 'footer-note' }, s.footerLeft),
     ),
   );
 }

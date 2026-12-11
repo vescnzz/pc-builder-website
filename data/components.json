@@ -4213,7 +4213,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 250,
-        "max_cooler_height_mm": 151
+        "max_cooler_height_mm": 151,
+        "height_mm": 378,
+        "width_mm": 193,
+        "depth_mm": 406,
+        "front_panel": "solid",
+        "fan_slots": { "front": 1, "top": 0, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4228,7 +4234,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 360,
-        "max_cooler_height_mm": 159
+        "max_cooler_height_mm": 159,
+        "height_mm": 381,
+        "width_mm": 230,
+        "depth_mm": 387,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4243,7 +4255,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 330,
-        "max_cooler_height_mm": 161
+        "max_cooler_height_mm": 161,
+        "height_mm": 425,
+        "width_mm": 210,
+        "depth_mm": 405,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4258,7 +4276,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 305,
-        "max_cooler_height_mm": 172
+        "max_cooler_height_mm": 172,
+        "height_mm": 284,
+        "width_mm": 200,
+        "depth_mm": 336,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 1, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4273,7 +4297,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 330,
-        "max_cooler_height_mm": 155
+        "max_cooler_height_mm": 155,
+        "height_mm": 292,
+        "width_mm": 185,
+        "depth_mm": 376,
+        "front_panel": "solid",
+        "fan_slots": { "front": 0, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4288,7 +4318,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 365,
-        "max_cooler_height_mm": 165
+        "max_cooler_height_mm": 165,
+        "height_mm": 464,
+        "width_mm": 227,
+        "depth_mm": 446,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4303,7 +4339,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 400,
-        "max_cooler_height_mm": 180
+        "max_cooler_height_mm": 180,
+        "height_mm": 493,
+        "width_mm": 230,
+        "depth_mm": 478,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 3, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4318,7 +4360,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 392,
-        "max_cooler_height_mm": 180
+        "max_cooler_height_mm": 180,
+        "height_mm": 491,
+        "width_mm": 235,
+        "depth_mm": 481,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 3, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4333,7 +4381,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 322,
-        "max_cooler_height_mm": 77
+        "max_cooler_height_mm": 77,
+        "height_mm": 218,
+        "width_mm": 153,
+        "depth_mm": 343,
+        "front_panel": "solid",
+        "fan_slots": { "front": 0, "top": 0, "rear": 0 },
+        "style": "mini"
       }
     },
     {
@@ -4348,7 +4402,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 322,
-        "max_cooler_height_mm": 55
+        "max_cooler_height_mm": 55,
+        "height_mm": 244,
+        "width_mm": 140,
+        "depth_mm": 326,
+        "front_panel": "solid",
+        "fan_slots": { "front": 0, "top": 2, "rear": 0 },
+        "style": "mini"
       }
     },
     {
@@ -4363,7 +4423,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 324,
-        "max_cooler_height_mm": 60
+        "max_cooler_height_mm": 60,
+        "height_mm": 405,
+        "width_mm": 196,
+        "depth_mm": 196,
+        "front_panel": "glass",
+        "fan_slots": { "front": 0, "top": 0, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4378,7 +4444,13 @@
       "specs": {
         "form_factors_supported": ["ITX"],
         "max_gpu_length_mm": 330,
-        "max_cooler_height_mm": 190
+        "max_cooler_height_mm": 190,
+        "height_mm": 463,
+        "width_mm": 266,
+        "depth_mm": 266,
+        "front_panel": "glass",
+        "fan_slots": { "front": 0, "top": 1, "rear": 1 },
+        "style": "cube"
       }
     },
     {
@@ -4393,7 +4465,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 280,
-        "max_cooler_height_mm": 155
+        "max_cooler_height_mm": 155,
+        "height_mm": 380,
+        "width_mm": 195,
+        "depth_mm": 345,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4408,7 +4486,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 300,
-        "max_cooler_height_mm": 165
+        "max_cooler_height_mm": 165,
+        "height_mm": 390,
+        "width_mm": 200,
+        "depth_mm": 350,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4423,7 +4507,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 300,
-        "max_cooler_height_mm": 165
+        "max_cooler_height_mm": 165,
+        "height_mm": 390,
+        "width_mm": 200,
+        "depth_mm": 350,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4438,7 +4528,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 320,
-        "max_cooler_height_mm": 165
+        "max_cooler_height_mm": 165,
+        "height_mm": 431,
+        "width_mm": 215,
+        "depth_mm": 413,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4453,7 +4549,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 338,
-        "max_cooler_height_mm": 170
+        "max_cooler_height_mm": 170,
+        "height_mm": 350,
+        "width_mm": 205,
+        "depth_mm": 460,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 0, "top": 3, "rear": 1 },
+        "style": "cube"
       }
     },
     {
@@ -4468,7 +4570,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 415,
-        "max_cooler_height_mm": 165
+        "max_cooler_height_mm": 165,
+        "height_mm": 322,
+        "width_mm": 194,
+        "depth_mm": 443,
+        "front_panel": "solid",
+        "fan_slots": { "front": 0, "top": 3, "rear": 1 },
+        "style": "cube"
       }
     },
     {
@@ -4483,7 +4591,13 @@
       "specs": {
         "form_factors_supported": ["mATX", "ITX"],
         "max_gpu_length_mm": 365,
-        "max_cooler_height_mm": 170
+        "max_cooler_height_mm": 170,
+        "height_mm": 393,
+        "width_mm": 215,
+        "depth_mm": 432,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 2, "top": 2, "rear": 1 },
+        "style": "mini"
       }
     },
     {
@@ -4498,7 +4612,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 320,
-        "max_cooler_height_mm": 160
+        "max_cooler_height_mm": 160,
+        "height_mm": 445,
+        "width_mm": 205,
+        "depth_mm": 375,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4513,7 +4633,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 370,
-        "max_cooler_height_mm": 163
+        "max_cooler_height_mm": 163,
+        "height_mm": 483,
+        "width_mm": 215,
+        "depth_mm": 432,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4528,7 +4654,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 360,
-        "max_cooler_height_mm": 170
+        "max_cooler_height_mm": 170,
+        "height_mm": 466,
+        "width_mm": 230,
+        "depth_mm": 453,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4543,7 +4675,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 355,
-        "max_cooler_height_mm": 170
+        "max_cooler_height_mm": 170,
+        "height_mm": 469,
+        "width_mm": 215,
+        "depth_mm": 447,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 2, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4558,7 +4696,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 415,
-        "max_cooler_height_mm": 184
+        "max_cooler_height_mm": 184,
+        "height_mm": 500,
+        "width_mm": 230,
+        "depth_mm": 450,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 3, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4573,7 +4717,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 370,
-        "max_cooler_height_mm": 185
+        "max_cooler_height_mm": 185,
+        "height_mm": 475,
+        "width_mm": 245,
+        "depth_mm": 463,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 3, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {
@@ -4588,7 +4738,13 @@
       "specs": {
         "form_factors_supported": ["ATX", "mATX", "ITX"],
         "max_gpu_length_mm": 400,
-        "max_cooler_height_mm": 185
+        "max_cooler_height_mm": 185,
+        "height_mm": 505,
+        "width_mm": 230,
+        "depth_mm": 480,
+        "front_panel": "mesh",
+        "fan_slots": { "front": 3, "top": 3, "rear": 1 },
+        "style": "mid-tower"
       }
     },
     {

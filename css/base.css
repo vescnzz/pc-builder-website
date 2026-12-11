@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base & Layout Styles: PartCraft (v2.1)
+   Base & Layout Styles: aPart City (v3.0)
    Mobile-first, zero raw hex, zero horizontal overflow di 375px, aksesibel (R-32/R-39).
    ========================================================================== */
 
@@ -138,22 +138,23 @@ code {
   border-radius: var(--radius-control);
 }
 
-/* Rel Dekoratif Hardware Kiri & Kanan (Hanya tampil pada layar lebar >= 1440px, 0 overflow) */
+/* Rel Dekoratif Blueprint Ruler Kiri & Kanan (Hanya tampil pada layar lebar >= 1280px, 0 overflow) */
 .side-rail {
   display: none;
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1280px) {
   .side-rail {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     position: fixed;
     top: 0;
     bottom: 0;
-    width: 48px;
+    width: 44px;
     padding: 5.5rem 0 2.5rem;
+    opacity: 0.45;
     pointer-events: none;
     user-select: none;
     z-index: var(--z-rail);
@@ -168,6 +169,10 @@ code {
   .side-rail--right {
     right: 0;
     border-left: 1px solid var(--border-subtle);
+  }
+
+  .container {
+    max-width: min(var(--container-max), calc(100% - 96px));
   }
 }
 
@@ -187,9 +192,11 @@ code {
   padding-inline: var(--space-4);
 }
 
-/* Jendela Header Atas Besar & Lega */
+/* Jendela Header Atas (faint dot grid + bottom circuit trace) */
 .site-header {
   background-color: var(--bg-surface);
+  background-image: radial-gradient(var(--header-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
   border-bottom: 1px solid var(--border-subtle);
   position: relative;
   z-index: var(--z-header);
@@ -198,8 +205,16 @@ code {
 .header-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding-block: var(--space-5);
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+
+/* Bar Status Rakitan Aktif Terpisah (#active-build-window) */
+.active-build-bar {
+  position: relative;
+  z-index: var(--z-active-bar);
+  background-color: var(--active-bar-bg);
+  border-bottom: 1px solid var(--active-bar-border);
 }
 
 /* Banner */
@@ -272,6 +287,9 @@ code {
 .footer-inner {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: var(--space-2);
 }
 
@@ -318,13 +336,13 @@ code {
   }
 
   .header-inner {
-    padding-block: var(--space-6);
+    padding-block: var(--space-5);
   }
 
   .footer-inner {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: var(--space-4);
   }
 }

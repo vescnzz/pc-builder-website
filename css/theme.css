@@ -1,15 +1,17 @@
 /* ==========================================================================
-   Theme Tokens: PC Builder Indonesia (v2.0 Studio & Interactive 3D Workbench)
-   Mendukung data-theme="dark|light", data-accent="cyan|crimson|emerald|amber",
-   dan data-density="comfortable|compact".
-   Seluruh warna komponen di base.css & components.css merujuk pada token ini.
+   Theme Tokens: aPart City (v2.1 Dark & Light Palette)
+   Default theme: Dark (:root, [data-theme="dark"]) + Cyan accent
+   Optional theme: Light ([data-theme="light"])
+   Supports data-accent="cyan|crimson|emerald|amber" and
+   data-density="comfortable|compact".
+   All colors in css/base.css and css/components.css reference these tokens.
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Permukaan utama (Option C Dark Canvas / Deck / Elevated / Recessed Slot) */
+  /* Surfaces: v2.1 Cool Slate Dark */
   --bg-page: #0D1016;
   --bg-surface: #151A23;
   --bg-surface-elevated: #1C2330;
@@ -19,33 +21,42 @@
   --bg-row-hover: #19202D;
   --bg-backdrop: rgba(6, 9, 14, 0.72);
 
-  /* Garis, batas & motif corner bracket arsitektural */
+  /* Borders & architectural corner brackets */
   --border-subtle: #262E3D;
   --border-default: #313C50;
   --border-strong: #3E4B63;
   --bracket-color: #465570;
 
-  /* Teks (WCAG AA/AAA terhadap semua permukaan gelap) */
+  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all dark surfaces) */
   --text-primary: #F3F6FA;
   --text-secondary: #A1AEBF;
-  --text-muted: #8492A6;
-  --text-muted-elevated: #96A4B8;
+  --text-muted: #8E9CB0;
+  --text-muted-elevated: #9AA8BC;
 
-  /* Interactive PC Chassis Cutaway Schematic tokens */
+  /* Header decoration: faint dot grid & single circuit trace line */
+  --header-dot: rgba(161, 174, 191, 0.14);
+  --header-trace: rgba(148, 163, 184, 0.34);
+  --header-trace-node: var(--accent);
+
+  /* 2D Interactive PC Chassis Cutaway Schematic tokens */
   --chassis-bg: #0A0D13;
   --chassis-frame: #3D4A62;
   --chassis-wire: #323D52;
   --chassis-fill-empty: #111620;
-  --chassis-label: #96A4B8;
+  --chassis-label: #9AA8BC;
   --chassis-label-active: #F3F6FA;
 
-  /* Pure CSS 3D PC Model tokens (Dark) */
+  /* Tier 04 Pure CSS 3D PC Model tokens (Dark) */
   --pc3d-stage-bg: #090C11;
   --pc3d-case-metal: #1B2230;
   --pc3d-case-metal-dark: #111620;
   --pc3d-case-edge: #3B4962;
   --pc3d-glass-bg: rgba(148, 197, 255, 0.08);
   --pc3d-glass-border: rgba(186, 224, 255, 0.36);
+  --pc3d-mesh-bg: #161D29;
+  --pc3d-wood-slat: #7C5233;
+  --pc3d-wood-trim: #4D311C;
+  --pc3d-fan-blade: #313C50;
   --pc3d-pcb: #141B26;
   --pc3d-heatsink: #384459;
   --pc3d-gpu-body: #202938;
@@ -53,11 +64,54 @@
   --pc3d-part-text: #F8FAFC;
   --pc3d-shadow: rgba(0, 0, 0, 0.55);
 
-  /* Side Rails dekoratif hardware (>= 1440px) */
-  --rail-tick: #2C3649;
-  --rail-text: #5F6E85;
+  /* Tier 04 Airflow paths & semantic ratings (Dark) */
+  --airflow-intake: #38BDF8;
+  --airflow-intake-soft: rgba(56, 189, 248, 0.20);
+  --airflow-intake-text: #7DD3FC;
+  --airflow-exhaust: #FB923C;
+  --airflow-exhaust-soft: rgba(251, 146, 60, 0.20);
+  --airflow-exhaust-text: #FDBA74;
 
-  /* Identitas Marketplace Indonesia (WCAG AAA > 7:1 di Dark Mode) */
+  --airflow-great: #22C55E;
+  --airflow-great-soft: rgba(34, 197, 94, 0.16);
+  --airflow-great-text: #86EFAC;
+  --airflow-okay: #F59E0B;
+  --airflow-okay-soft: rgba(245, 158, 11, 0.16);
+  --airflow-okay-text: #FDE08A;
+  --airflow-tight: #F43F5E;
+  --airflow-tight-soft: rgba(244, 63, 94, 0.16);
+  --airflow-tight-text: #FDA4AF;
+
+  /* Bespoke offline SVG hardware art (Dark) */
+  --art-bg: #10151E;
+  --art-border: #262E3D;
+  --art-pcb: #161E2B;
+  --art-pcb-trace: #3B4962;
+  --art-metal: #2C374A;
+  --art-metal-highlight: #475670;
+  --art-metal-dark: #1A2230;
+  --art-copper: #C87D4B;
+  --art-glass: rgba(186, 224, 255, 0.14);
+  --art-ink: #E2E8F0;
+  --art-accent: var(--accent);
+
+  /* Separate Active Build Strip (#active-build-window, Dark) */
+  --active-bar-bg: #11161F;
+  --active-bar-border: #262E3D;
+  --active-bar-badge-bg: #1C2330;
+  --active-bar-badge-text: #D6E0EE;
+  --active-bar-dirty-bg: #281E0E;
+  --active-bar-dirty-border: #8C5C14;
+  --active-bar-dirty-text: #FDE08A;
+  --active-bar-dirty-dot: #FBBF24;
+  --status-saved-dot: #34D399;
+  --status-edited-dot: #FBBF24;
+
+  /* Side Rails blueprint rulers (>= 1280px) */
+  --rail-tick: #313C50;
+  --rail-text: #8E9CB0;
+
+  /* Indonesian Marketplace buttons (WCAG AAA) */
   --shop-tokopedia-bg: #102B1C;
   --shop-tokopedia-bg-hover: #163C27;
   --shop-tokopedia-border: #22874C;
@@ -73,7 +127,7 @@
   --shop-blibli-border: #1D75B8;
   --shop-blibli-text: #8CD2FF;
 
-  /* Status semantik (selalu dipasangkan dengan teks + ikon SVG) */
+  /* Semantic statuses (always paired with text + SVG icon) */
   --status-error-bg: #29141A;
   --status-error-row: #1D1218;
   --status-error-border: #8E2C3A;
@@ -92,26 +146,37 @@
   --status-ok-text: #86EFAC;
   --status-ok-icon: #4ADE80;
 
-  /* Swatch preview untuk pemilih 4 aksen */
+  /* Accent picker swatch dots (Dark) */
   --swatch-cyan: #38BDF8;
   --swatch-crimson: #F43F5E;
   --swatch-emerald: #10B981;
   --swatch-amber: #F59E0B;
 
-  /* Elevasi selektif (hanya untuk Overlay, Drawer, Modal, Toast) */
+  /* Selective floating elevation (Overlay, Drawer, Modal, Toast only) */
   --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.48);
   --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.54);
   --shadow-modal: 0 18px 44px rgba(0, 0, 0, 0.62);
   --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.44);
 
-  /* Track bar telemetri PSU */
+  /* Telemetry & FPS meter bars (Dark) */
   --meter-track: #0B0E14;
   --meter-marker: #9CA8BC;
   --meter-ok: #10B981;
   --meter-warning: #F59E0B;
   --meter-error: #F43F5E;
 
-  /* Tipografi zero-CDN: Display tegas + Body bersih + Monospace teknis */
+  /* Default Dark Accent: Cyan */
+  --accent: #38BDF8;
+  --accent-cta: #38BDF8;
+  --accent-cta-hover: #5CC9FA;
+  --accent-text: #38BDF8;
+  --text-inverse: #07131B;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-strong: rgba(56, 189, 248, 0.24);
+  --accent-border: rgba(56, 189, 248, 0.50);
+  --accent-focus: #7DD3FC;
+
+  /* Zero-CDN Typography Stack */
   --font-display: "Segoe UI Variable Display", "Bahnschrift", "DIN Alternate", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
@@ -122,7 +187,7 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
 
-  /* Skala spasi */
+  /* Spacing Scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -131,13 +196,13 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* Radius arsitektural */
+  /* Architectural Radii */
   --radius-chip: 4px;
   --radius-control: 6px;
   --radius-slot: 10px;
   --radius-overlay: 12px;
 
-  /* Kepadatan default: comfortable */
+  /* Default Density: comfortable */
   --slot-pad-y: 0.95rem;
   --slot-pad-x: 1.1rem;
   --slot-gap: 0.75rem;
@@ -145,17 +210,18 @@
   --drawer-row-pad-x: 1.1rem;
   --panel-pad: 1.1rem;
 
-  /* Layout */
+  /* Layout Dimensions */
   --container-max: 1320px;
   --sidebar-width: 392px;
   --drawer-width: 680px;
 
-  /* Transisi terkendali (MOTION 2) */
+  /* Controlled Motion */
   --transition-fast: 150ms ease;
   --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Layer z-index */
+  /* Z-Index Stack */
   --z-rail: 5;
+  --z-active-bar: 25;
   --z-header: 30;
   --z-drawer: 90;
   --z-overlay-tab: 105;
@@ -164,30 +230,39 @@
 }
 
 /* ==========================================================================
-   Light Theme (data-theme="light")
+   Light Theme ([data-theme="light"]) - v2.1 Crisp Neutral Palette
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
+  /* Surfaces: v2.1 Light */
   --bg-page: #F4F6F9;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FAFC;
-  --bg-slot-empty: #EBEEF3;
+  --bg-surface-elevated: #EDF1F6;
+  --bg-slot-empty: #E8EDF4;
   --bg-surface-muted: #F1F5F9;
   --bg-input: #FFFFFF;
-  --bg-row-hover: #EFF3F8;
+  --bg-row-hover: #E3E9F1;
   --bg-backdrop: rgba(15, 23, 42, 0.44);
 
+  /* Borders & architectural corner brackets */
   --border-subtle: #D5DCE6;
   --border-default: #BCC7D6;
   --border-strong: #94A3B8;
   --bracket-color: #64748B;
 
+  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all light surfaces) */
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --text-muted: #526175;
+  --text-muted: #4E5D70;
   --text-muted-elevated: #475569;
 
+  /* Header decoration: faint dot grid & single circuit trace line */
+  --header-dot: rgba(71, 85, 105, 0.16);
+  --header-trace: rgba(100, 116, 139, 0.34);
+  --header-trace-node: var(--accent);
+
+  /* 2D Interactive PC Chassis Cutaway Schematic tokens */
   --chassis-bg: #E9EEF5;
   --chassis-frame: #64748B;
   --chassis-wire: #94A3B8;
@@ -195,13 +270,17 @@
   --chassis-label: #475569;
   --chassis-label-active: #0F172A;
 
-  /* Pure CSS 3D PC Model tokens (Light) */
+  /* Tier 04 Pure CSS 3D PC Model tokens (Light) */
   --pc3d-stage-bg: #E6ECF4;
   --pc3d-case-metal: #CBD5E1;
   --pc3d-case-metal-dark: #94A3B8;
   --pc3d-case-edge: #64748B;
   --pc3d-glass-bg: rgba(255, 255, 255, 0.34);
   --pc3d-glass-border: rgba(51, 65, 85, 0.45);
+  --pc3d-mesh-bg: #BFCAD8;
+  --pc3d-wood-slat: #8B5E3C;
+  --pc3d-wood-trim: #5C3B22;
+  --pc3d-fan-blade: #475569;
   --pc3d-pcb: #334155;
   --pc3d-heatsink: #475569;
   --pc3d-gpu-body: #1E293B;
@@ -209,11 +288,54 @@
   --pc3d-part-text: #F8FAFC;
   --pc3d-shadow: rgba(15, 23, 42, 0.24);
 
-  /* Side Rails */
+  /* Tier 04 Airflow paths & semantic ratings (Light) */
+  --airflow-intake: #0284C7;
+  --airflow-intake-soft: rgba(2, 132, 199, 0.16);
+  --airflow-intake-text: #075985;
+  --airflow-exhaust: #C2410C;
+  --airflow-exhaust-soft: rgba(194, 65, 12, 0.16);
+  --airflow-exhaust-text: #9A3412;
+
+  --airflow-great: #059669;
+  --airflow-great-soft: rgba(5, 150, 105, 0.12);
+  --airflow-great-text: #065F46;
+  --airflow-okay: #D97706;
+  --airflow-okay-soft: rgba(217, 119, 6, 0.13);
+  --airflow-okay-text: #92400E;
+  --airflow-tight: #DC2626;
+  --airflow-tight-soft: rgba(220, 38, 38, 0.12);
+  --airflow-tight-text: #991B1B;
+
+  /* Bespoke offline SVG hardware art (Light) */
+  --art-bg: #EDF1F6;
+  --art-border: #CBD5E1;
+  --art-pcb: #334155;
+  --art-pcb-trace: #64748B;
+  --art-metal: #CBD5E1;
+  --art-metal-highlight: #E2E8F0;
+  --art-metal-dark: #94A3B8;
+  --art-copper: #B86B35;
+  --art-glass: rgba(255, 255, 255, 0.48);
+  --art-ink: #1E293B;
+  --art-accent: var(--accent);
+
+  /* Separate Active Build Strip (#active-build-window, Light) */
+  --active-bar-bg: #EDF1F6;
+  --active-bar-border: #D5DCE6;
+  --active-bar-badge-bg: #E2E8F0;
+  --active-bar-badge-text: #1E293B;
+  --active-bar-dirty-bg: #FFFBEB;
+  --active-bar-dirty-border: #D97706;
+  --active-bar-dirty-text: #92400E;
+  --active-bar-dirty-dot: #B45309;
+  --status-saved-dot: #059669;
+  --status-edited-dot: #D97706;
+
+  /* Side Rails blueprint rulers (>= 1280px) */
   --rail-tick: #CBD5E1;
   --rail-text: #64748B;
 
-  /* Identitas Marketplace Indonesia (WCAG AAA > 7:1 di Light Mode) */
+  /* Indonesian Marketplace buttons (WCAG AAA) */
   --shop-tokopedia-bg: #EAF8EF;
   --shop-tokopedia-bg-hover: #D5F2DF;
   --shop-tokopedia-border: #1A8A49;
@@ -229,6 +351,7 @@
   --shop-blibli-border: #0F75BC;
   --shop-blibli-text: #0A4D7D;
 
+  /* Semantic statuses (Light) */
   --status-error-bg: #FEF2F2;
   --status-error-row: #FFF5F5;
   --status-error-border: #DC2626;
@@ -247,28 +370,41 @@
   --status-ok-text: #065F46;
   --status-ok-icon: #047857;
 
+  /* Accent picker swatch dots (Light) */
   --swatch-cyan: #0284C7;
   --swatch-crimson: #E11D48;
   --swatch-emerald: #059669;
   --swatch-amber: #D97706;
 
+  /* Selective floating elevation (Light) */
   --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.14);
   --shadow-drawer: -12px 0 32px rgba(15, 23, 42, 0.18);
   --shadow-modal: 0 18px 44px rgba(15, 23, 42, 0.22);
   --shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.16);
 
+  /* Telemetry & FPS meter bars (Light) */
   --meter-track: #E2E8F0;
   --meter-marker: #475569;
   --meter-ok: #059669;
   --meter-warning: #D97706;
   --meter-error: #DC2626;
+
+  /* Default Light Accent: Cyan */
+  --accent: #0284C7;
+  --accent-cta: #0369A1;
+  --accent-cta-hover: #075985;
+  --accent-text: #075985;
+  --text-inverse: #FFFFFF;
+  --accent-soft: rgba(2, 132, 199, 0.11);
+  --accent-soft-strong: rgba(2, 132, 199, 0.19);
+  --accent-border: rgba(2, 132, 199, 0.48);
+  --accent-focus: #0284C7;
 }
 
 /* ==========================================================================
-   4 Pilihan Warna Aksen Tunggal (Dark Mode): terverifikasi WCAG AA >= 4.5:1
+   4 Single-Accent Palettes: Dark Theme (WCAG 2.1 AA >= 4.5:1)
    ========================================================================== */
-[data-theme="dark"][data-accent="cyan"],
-:root {
+[data-theme="dark"][data-accent="cyan"] {
   --accent: #38BDF8;
   --accent-cta: #38BDF8;
   --accent-cta-hover: #5CC9FA;
@@ -276,7 +412,7 @@
   --text-inverse: #07131B;
   --accent-soft: rgba(56, 189, 248, 0.14);
   --accent-soft-strong: rgba(56, 189, 248, 0.24);
-  --accent-border: rgba(56, 189, 248, 0.5);
+  --accent-border: rgba(56, 189, 248, 0.50);
   --accent-focus: #7DD3FC;
 }
 
@@ -317,7 +453,7 @@
 }
 
 /* ==========================================================================
-   4 Pilihan Warna Aksen Tunggal (Light Mode): terverifikasi WCAG AA >= 4.5:1
+   4 Single-Accent Palettes: Light Theme (WCAG 2.1 AA >= 4.5:1)
    ========================================================================== */
 [data-theme="light"][data-accent="cyan"] {
   --accent: #0284C7;
@@ -337,7 +473,7 @@
   --accent-cta-hover: #9F1239;
   --accent-text: #9F1239;
   --text-inverse: #FFFFFF;
-  --accent-soft: rgba(225, 29, 72, 0.1);
+  --accent-soft: rgba(225, 29, 72, 0.10);
   --accent-soft-strong: rgba(225, 29, 72, 0.18);
   --accent-border: rgba(225, 29, 72, 0.46);
   --accent-focus: #E11D48;
@@ -362,13 +498,13 @@
   --accent-text: #9A3412;
   --text-inverse: #FFFFFF;
   --accent-soft: rgba(217, 119, 6, 0.12);
-  --accent-soft-strong: rgba(217, 119, 6, 0.2);
-  --accent-border: rgba(217, 119, 6, 0.5);
+  --accent-soft-strong: rgba(217, 119, 6, 0.20);
+  --accent-border: rgba(217, 119, 6, 0.50);
   --accent-focus: #B45309;
 }
 
 /* ==========================================================================
-   Kepadatan Tata Letak (data-density="comfortable|compact")
+   Layout Density (data-density="comfortable|compact")
    ========================================================================== */
 [data-density="compact"] {
   --slot-pad-y: 0.65rem;
@@ -380,7 +516,7 @@
 }
 
 /* ==========================================================================
-   Hormati preferensi pengurangan gerak (WCAG / R-39)
+   Respect prefers-reduced-motion: reduce (WCAG / R-39)
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   :root {

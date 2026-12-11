@@ -1,10 +1,51 @@
 /**
- * Rel Dekoratif Hardware Kiri & Kanan (.side-rail--left & .side-rail--right).
- * Hanya tampil pada layar lebar >= 1440px, non-interaktif (pointer-events: none, aria-hidden="true").
- * Memberi nuansa studio hardware presisi (penggaris mm & spek vertikal) yang mengikuti aksen & tema.
+ * Quiet millimeter blueprint side rails (.side-rail--left & .side-rail--right).
+ * Visible only at >= 1280px, non-interactive (pointer-events: none, aria-hidden="true"),
+ * rendered at low opacity with millimeter ticks only (000..400mm), no text slogans,
+ * no accent bars, no blobs, and zero animations.
  */
 
 import { el, clearEl } from './dom.js';
+
+const RULER_TICKS = [
+  { label: '000', major: true },
+  { label: null, major: false },
+  { label: null, major: false },
+  { label: '080', major: true },
+  { label: null, major: false },
+  { label: null, major: false },
+  { label: '160', major: true },
+  { label: null, major: false },
+  { label: null, major: false },
+  { label: '240', major: true },
+  { label: null, major: false },
+  { label: null, major: false },
+  { label: '320', major: true },
+  { label: null, major: false },
+  { label: null, major: false },
+  { label: '400mm', major: true },
+];
+
+function createMillimeterRuler(side) {
+  return el(
+    'div',
+    { className: `rail-ruler rail-ruler--${side}` },
+    RULER_TICKS.map((tick) => {
+      const bar = el('span', {
+        className: tick.major ? 'rail-tick rail-tick--major' : 'rail-tick rail-tick--minor',
+      });
+      const label = tick.label
+        ? el('span', { className: 'rail-mm-label' }, tick.label)
+        : null;
+
+      return el(
+        'div',
+        { className: tick.major ? 'rail-tick-row rail-tick-row--major' : 'rail-tick-row' },
+        side === 'left' ? [bar, label] : [label, bar],
+      );
+    }),
+  );
+}
 
 export function renderSideRails() {
   const left = document.querySelector('.side-rail--left');
@@ -12,42 +53,11 @@ export function renderSideRails() {
 
   if (left) {
     clearEl(left);
-    const marks = ['000', '080', '160', '240', '320', '400mm'];
-    left.appendChild(el('span', { className: 'rail-accent-bar' }));
-    left.appendChild(
-      el(
-        'div',
-        { className: 'rail-ruler' },
-        marks.map((label, idx) =>
-          el(
-            'div',
-            { className: 'rail-tick-row' },
-            el('span', { className: idx % 2 === 0 ? 'rail-tick rail-tick--major' : 'rail-tick' }),
-            el('span', {}, label),
-          ),
-        ),
-      ),
-    );
-    left.appendChild(el('span', { className: 'rail-vertical-label' }, 'ATX / mATX / ITX · PCIe x16'));
+    left.appendChild(createMillimeterRuler('left'));
   }
 
   if (right) {
     clearEl(right);
-    right.appendChild(el('span', { className: 'rail-vertical-label' }, 'DDR4 / DDR5 · NVMe M.2 · TDP / TGP'));
-    right.appendChild(
-      el(
-        'div',
-        { className: 'rail-ruler' },
-        ['01', '02', '03', '04', '05', '06', '07', '08'].map((slot) =>
-          el(
-            'div',
-            { className: 'rail-tick-row' },
-            el('span', {}, slot),
-            el('span', { className: 'rail-tick rail-tick--major' }),
-          ),
-        ),
-      ),
-    );
-    right.appendChild(el('span', { className: 'rail-accent-bar' }));
+    right.appendChild(createMillimeterRuler('right'));
   }
 }

@@ -1,20 +1,21 @@
 /**
- * Unified Single-Window Long-Scroll Hardware Workbench (v2.0):
- * - Hero Workbench Masthead (estimasi referensi Tokopedia ID + Starter Presets 1-Klik).
- * - Tier 1: CORE ENGINE (01 CPU & 02 GPU)
- * - Tier 2: PLATFORM & MEMORY (03 Motherboard, 04 RAM, 05 Storage 0/3)
- * - Tier 3: FOUNDATION: POWER, CHASSIS & THERMAL (06 PSU, 07 Case, 08 Cooler)
- *
- * Pembaruan v2.0:
- * - Mematuhi toggle `prefs.showComponentDescriptions` untuk menampilkan/menyembunyikan
- *   deskripsi edukatif pemula ("Apa itu CPU?", "Apa itu GPU?", dst.) pada tiap slot.
- * - Tombol toko online besar & mudah dilihat (Tokopedia, Shopee, Blibli) dengan ikon toko
- *   dan token warna identitas marketplace yang lulus WCAG AA/AAA di Dark & Light.
+ * Unified Single-Window Long-Scroll Hardware Workbench (aPart City v3.0):
+ * - Calm unified .build-hero at the top combining the interactive live PC cutaway,
+ *   focal total price readout, slot count pill, compatibility tag, and compact starter presets.
+ * - Tier 1 (CPU & GPU): 2-column featured visual cards with full-width xl hardware banners.
+ * - Tier 2 (Motherboard, RAM, Storage): open borderless hairline list with 120x80 lg visuals.
+ * - Tier 3 (PSU & Cooler): 2-column compact soft-tinted tiles with 120x80 lg visuals.
+ * - Tier 4 (Your Case): full-width showcase card with case details + embedded 3D model and airflow.
+ * - Honors prefs.showComponentDescriptions when toggled on in Settings.
  */
 
 import { CATEGORIES, MAX_STORAGE_ITEMS } from '../logic/constants.js';
 import { filterCompatibleOptions } from '../logic/compatibility.js';
+import { calculateCaseVolumeLiters } from '../logic/airflow.js';
 import { el, createIcon } from './dom.js';
+import { createPartVisual } from './partArt.js';
+import { createChassisPreview } from './chassisPreview.js';
+import { createPcModel3d } from './pcModel3d.js';
 import { getStrings } from './i18n.js';
 import { STARTER_PRESETS } from './presets.js';
 import {
@@ -45,6 +46,22 @@ function createSlotStatusTag(severity, lang) {
   }
   if (severity === 'warning') {
     return el('span', { className: 'status-tag status-tag--warning' }, createIcon('warning', 13), s.statusWarning);
+  }
+  return el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 13), s.statusCompatible);
+}
+
+function createHeroStatusTag(totalItems, issues, lang) {
+  const s = getStrings(lang);
+  if (totalItems === 0) {
+    return el('span', { className: 'status-tag' }, createIcon('info', 13), s.statusEmpty);
+  }
+  const errorCount = Array.isArray(issues) ? issues.filter((i) => i.severity === 'error').length : 0;
+  const warningCount = Array.isArray(issues) ? issues.filter((i) => i.severity === 'warning').length : 0;
+  if (errorCount > 0) {
+    return el('span', { className: 'status-tag status-tag--error' }, createIcon('error', 13), `${errorCount} ${s.statusError}`);
+  }
+  if (warningCount > 0) {
+    return el('span', { className: 'status-tag status-tag--warning' }, createIcon('warning', 13), `${warningCount} ${s.statusWarning}`);
   }
   return el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 13), s.statusCompatible);
 }
@@ -92,98 +109,130 @@ function createShopButtonsBar(comp, lang) {
   );
 }
 
-function createWorkbenchMasthead({ build, componentsById, prefs, onApplyPreset }) {
+function getShortPresetSubtitle(preset, lang) {
+  const raw = preset?.desc?.[lang] || preset?.desc?.id || '';
+  return String(raw).split('|')[0].trim();
+}
+
+function isCategoryJustAdded(category, lastChangedCategory, filled) {
+  if (!filled || !lastChangedCategory) return false;
+  return lastChangedCategory === category || lastChangedCategory === 'all';
+}
+
+/**
+ * Unified top Hero combining live interactive PC cutaway, focal total price,
+ * slot count pill, compatibility tag, and compact starter preset chips.
+ */
+function createBuildHero({
+  build,
+  componentsById,
+  issues,
+  activeDrawerCategory,
+  lastChangedCategory,
+  prefs,
+  onApplyPreset,
+  onOpenDrawer,
+  onOpen3dViewer,
+}) {
   const s = getStrings(prefs.lang);
   const { filledCategories, totalItems } = countBuildSelection(build);
   const priceStats = calculateBuildPriceStats(build, componentsById, prefs.priceMode, prefs.lang);
 
-  const kpiBlock = priceStats.visible
+  const cutawayStage = createChassisPreview({
+    build,
+    componentsById,
+    issues,
+    activeDrawerCategory,
+    lastChangedCategory,
+    variant: 'hero',
+    lang: prefs.lang,
+    onOpenDrawer,
+    onOpen3dViewer,
+  });
+
+  const priceBlock = priceStats.visible
     ? el(
         'div',
-        { className: 'masthead-kpi-panel' },
+        { className: 'build-hero-price-block' },
+        el('h2', { id: 'hero-title', className: 'hero-price-label' }, s.priceTotalLabel),
         el(
           'div',
-          { className: 'masthead-kpi-label-row' },
-          el('span', {}, s.priceTotalLabel),
-          el('span', { className: 'mono' }, `${filledCategories}/${CATEGORIES.length} slot`),
+          { className: 'hero-price-value tabular-nums' },
+          priceStats.hasPrices ? priceStats.formattedTotal : '-',
         ),
-        el('div', { className: 'masthead-price-value' }, priceStats.hasPrices ? priceStats.formattedTotal : '-'),
         priceStats.formattedRange
-          ? el('div', { className: 'masthead-price-range' }, priceStats.formattedRange)
-          : el('div', { className: 'masthead-price-note' }, s.priceEmptyHint),
-        el('div', { className: 'masthead-price-note' }, s.priceRefDisclaimer),
+          ? el('div', { className: 'hero-price-range' }, priceStats.formattedRange)
+          : el('p', { className: 'hero-empty-cue' }, s.priceEmptyHint),
       )
     : el(
         'div',
-        { className: 'masthead-kpi-panel' },
-        el('div', { className: 'masthead-kpi-label-row' }, el('span', {}, s.summaryTitle)),
-        el('div', { className: 'masthead-price-value' }, `${filledCategories}/${CATEGORIES.length}`),
-        el('div', { className: 'masthead-price-note' }, s.summarySubtitle(filledCategories, CATEGORIES.length, totalItems)),
+        { className: 'build-hero-price-block' },
+        el('h2', { id: 'hero-title', className: 'hero-price-label' }, s.heroTitle),
+        el('div', { className: 'hero-price-value tabular-nums' }, `${filledCategories}/${CATEGORIES.length}`),
+        el('p', { className: 'hero-empty-cue' }, s.summarySubtitle(filledCategories, CATEGORIES.length, totalItems)),
       );
 
-  return el(
-    'section',
-    { className: 'workbench-masthead corner-frame', 'aria-labelledby': 'masthead-title' },
+  const readoutCol = el(
+    'div',
+    { className: 'build-hero-readout' },
     el(
       'div',
-      { className: 'masthead-top' },
-      el(
-        'div',
-        { className: 'masthead-heading-block' },
-        el('span', { className: 'masthead-kicker' }, s.mastheadKicker),
-        el('h2', { id: 'masthead-title', className: 'masthead-title' }, s.mastheadTitle),
-        el('p', { className: 'masthead-desc' }, s.mastheadDesc),
-      ),
-      kpiBlock,
+      { className: 'build-hero-meta' },
+      el('span', { className: 'hero-slots-pill mono' }, s.heroSlotsPill(filledCategories, CATEGORIES.length)),
+      createHeroStatusTag(totalItems, issues, prefs.lang),
     ),
+    priceBlock,
+  );
+
+  const presetsBar = el(
+    'div',
+    { className: 'build-hero-presets' },
+    el('span', { className: 'presets-heading' }, s.presetsHeading),
     el(
       'div',
-      { className: 'masthead-presets' },
-      el(
-        'div',
-        { className: 'presets-head-row' },
-        el('h3', { className: 'presets-heading' }, s.presetsHeading),
-        el('span', { className: 'tier-sub' }, s.presetsHint),
-      ),
-      el(
-        'div',
-        { className: 'presets-grid' },
-        STARTER_PRESETS.map((preset) =>
-          el(
-            'button',
-            {
-              id: `preset-btn-${preset.id}`,
-              type: 'button',
-              className: 'preset-btn',
-              onClick: () => onApplyPreset(preset),
-            },
-            el('span', { className: 'preset-btn-title' }, preset.title[prefs.lang] || preset.title.id),
-            el('span', { className: 'preset-btn-desc' }, preset.desc[prefs.lang] || preset.desc.id),
-          ),
+      { className: 'presets-grid' },
+      STARTER_PRESETS.map((preset) =>
+        el(
+          'button',
+          {
+            id: `preset-btn-${preset.id}`,
+            type: 'button',
+            className: 'preset-btn',
+            onClick: () => onApplyPreset(preset),
+          },
+          el('span', { className: 'preset-btn-title' }, preset.title[prefs.lang] || preset.title.id),
+          el('span', { className: 'preset-btn-desc' }, getShortPresetSubtitle(preset, prefs.lang)),
         ),
       ),
     ),
   );
+
+  return el(
+    'section',
+    { className: 'build-hero', 'aria-labelledby': 'hero-title' },
+    el('div', { className: 'build-hero-stage' }, cutawayStage, readoutCol),
+    presetsBar,
+  );
 }
 
-/** TIER 1: CORE ENGINE (01 CPU & 02 GPU) */
+/** TIER 1: Featured 2-col visual showcase cards (CPU & GPU) */
 function createCoreEngineSlot({
   category,
-  slotNum,
   build,
   db,
   componentsById,
   issues,
   activeDrawerCategory,
+  lastChangedCategory,
   prefs,
   onOpenDrawer,
   onRemoveComponent,
 }) {
   const s = getStrings(prefs.lang);
-  const catInfo = s.categories[category] || { label: category, short: category, desc: '' };
+  const catInfo = s.categories[category] || { label: category, short: category, pickPrompt: s.slotChooseCta(category), desc: '' };
+  const promptText = catInfo.pickPrompt || s.slotChooseCta(catInfo.short);
   const triggerId = `slot-trigger-${category}`;
   const isActive = activeDrawerCategory === category;
-  const iconName = category === 'cpu' ? 'cpuChip' : 'gpuCard';
 
   const evaluated = filterCompatibleOptions(category, build, db);
   const compatCount = evaluated.filter((o) => o.compatible).length;
@@ -204,30 +253,26 @@ function createCoreEngineSlot({
           className: `core-slot-empty${isActive ? ' core-slot-empty--active' : ''}`,
           onClick: () => onOpenDrawer(category, null, triggerId),
         },
+        createPartVisual(null, { size: 'xl', category, empty: true }),
         el(
           'div',
-          { className: 'core-slot-head' },
+          { className: 'core-empty-body' },
           el(
             'div',
-            { className: 'slot-filled-label' },
-            el('span', { className: 'slot-number' }, slotNum),
-            el('span', { className: 'slot-category-name' }, catInfo.label),
+            { className: 'slot-empty-copy' },
+            el('span', { className: 'slot-category-name' }, promptText),
+            el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
           ),
-          el('span', { className: 'core-hardware-icon', 'aria-hidden': 'true' }, createIcon(iconName, 22)),
+          el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.drawerPickBtn),
         ),
-        el(
-          'div',
-          { className: 'slot-empty-copy' },
-          createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
-          el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
-        ),
-        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
+        createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       ),
     );
   }
 
   const severity = getPartIssueSeverity(comp.id, issues);
   const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
+  const snapIn = isCategoryJustAdded(category, lastChangedCategory, true);
 
   const kpis =
     category === 'cpu'
@@ -245,9 +290,9 @@ function createCoreEngineSlot({
   const cardClass = [
     'core-slot-card',
     'core-slot-card--filled',
-    'corner-frame',
     isActive ? 'core-slot-card--active' : '',
     severity ? `core-slot-card--${severity}` : '',
+    snapIn ? 'slot-snap-in' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -261,24 +306,15 @@ function createCoreEngineSlot({
       el(
         'div',
         { className: 'core-slot-head' },
-        el(
-          'div',
-          { className: 'slot-filled-label' },
-          el('span', { className: 'slot-number' }, slotNum),
-          el('span', { className: 'slot-category-name' }, catInfo.short),
-        ),
+        el('span', { className: 'slot-cat-label' }, catInfo.short),
         createSlotStatusTag(severity, prefs.lang),
       ),
+      createPartVisual(comp, { size: 'xl', category }),
       el(
         'div',
-        { className: 'core-slot-head' },
-        el(
-          'div',
-          { className: 'slot-filled-info' },
-          el('span', { className: 'slot-part-brand' }, comp.brand),
-          el('h3', { className: 'core-part-title' }, comp.name),
-        ),
-        el('span', { className: 'core-hardware-icon', 'aria-hidden': 'true' }, createIcon(iconName, 22)),
+        { className: 'slot-filled-info' },
+        el('span', { className: 'slot-part-brand' }, comp.brand),
+        el('h3', { className: 'core-part-title' }, comp.name),
       ),
       createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
@@ -333,22 +369,23 @@ function createCoreEngineSlot({
   );
 }
 
-/** TIER 2: PLATFORM & MEMORY (03 Motherboard, 04 RAM, 05 Storage 0/3) */
+/** TIER 2: Open borderless hairline rows (Motherboard, RAM, Storage 0/3) */
 function createPlatformRackSlot({
   category,
-  slotNum,
   build,
   db,
   componentsById,
   issues,
   activeDrawerCategory,
+  lastChangedCategory,
   prefs,
   onOpenDrawer,
   onRemoveComponent,
   onRemoveStorage,
 }) {
   const s = getStrings(prefs.lang);
-  const catInfo = s.categories[category] || { label: category, short: category, desc: '' };
+  const catInfo = s.categories[category] || { label: category, short: category, pickPrompt: s.slotChooseCta(category), desc: '' };
+  const promptText = catInfo.pickPrompt || s.slotChooseCta(catInfo.short);
   const isActive = activeDrawerCategory === category;
 
   const evaluated = filterCompatibleOptions(category, build, db);
@@ -360,7 +397,7 @@ function createPlatformRackSlot({
     if (storageIds.length === 0) {
       return el(
         'li',
-        { dataset: { slot: category } },
+        { className: 'rack-row-item', dataset: { slot: category } },
         el(
           'button',
           {
@@ -372,20 +409,21 @@ function createPlatformRackSlot({
           el(
             'div',
             { className: 'slot-empty-main' },
-            el('span', { className: 'slot-number' }, slotNum),
+            createPartVisual(null, { size: 'lg', category: 'storage', empty: true }),
             el(
               'div',
               { className: 'slot-empty-copy' },
               el(
                 'div',
                 { className: 'slot-category-row' },
-                el('span', { className: 'slot-category-name' }, `${catInfo.label} (0/${MAX_STORAGE_ITEMS})`),
-                el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
+                el('span', { className: 'slot-category-name' }, promptText),
+                el('span', { className: 'slot-compat-count' }, `0/${MAX_STORAGE_ITEMS}`),
               ),
+              el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
               createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
             ),
           ),
-          el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
+          el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.drawerAddBtn),
         ),
       );
     }
@@ -393,32 +431,36 @@ function createPlatformRackSlot({
     let worstSeverity = null;
     for (const sid of storageIds) {
       const sev = getPartIssueSeverity(sid, issues);
-      if (sev === 'error') { worstSeverity = 'error'; break; }
+      if (sev === 'error') {
+        worstSeverity = 'error';
+        break;
+      }
       if (sev === 'warning') worstSeverity = 'warning';
     }
 
-    const cardClass = [
-      'slot-filled-card',
-      isActive ? 'slot-filled-card--active' : '',
-      worstSeverity ? `slot-filled-card--${worstSeverity}` : '',
+    const snapIn = isCategoryJustAdded('storage', lastChangedCategory, true);
+    const rowClass = [
+      'slot-filled-row',
+      isActive ? 'slot-filled-row--active' : '',
+      worstSeverity ? `slot-filled-row--${worstSeverity}` : '',
+      snapIn ? 'slot-snap-in' : '',
     ]
       .filter(Boolean)
       .join(' ');
 
     return el(
       'li',
-      { dataset: { slot: category } },
+      { className: 'rack-row-item', dataset: { slot: category } },
       el(
         'article',
-        { className: cardClass, 'aria-label': catInfo.label },
+        { className: rowClass, 'aria-label': catInfo.label },
         el(
           'div',
           { className: 'slot-filled-head' },
           el(
             'div',
             { className: 'slot-filled-label' },
-            el('span', { className: 'slot-number' }, slotNum),
-            el('span', { className: 'slot-category-name' }, `${catInfo.label} (${storageIds.length}/${MAX_STORAGE_ITEMS})`),
+            el('span', { className: 'slot-cat-label' }, `${catInfo.short} (${storageIds.length}/${MAX_STORAGE_ITEMS})`),
           ),
           createSlotStatusTag(worstSeverity, prefs.lang),
         ),
@@ -438,43 +480,54 @@ function createPlatformRackSlot({
               { className: 'storage-slot-item' },
               el(
                 'div',
-                { className: 'slot-filled-info' },
+                { className: 'storage-slot-top' },
                 el(
                   'div',
-                  { className: 'slot-category-row' },
-                  el('span', { className: 'status-tag status-tag--accent mono' }, `#${stoIdx + 1}`),
-                  el('span', { className: 'slot-part-title' }, title),
-                  priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
-                ),
-                specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
-                comp ? createShopButtonsBar(comp, prefs.lang) : null,
-              ),
-              el(
-                'div',
-                { className: 'slot-card-actions' },
-                el(
-                  'button',
-                  {
-                    id: triggerId,
-                    type: 'button',
-                    className: 'btn btn-sm',
-                    'aria-label': `${s.slotReplace} ${catInfo.short} #${stoIdx + 1}: ${title}`,
-                    onClick: () => onOpenDrawer('storage', stoIdx, triggerId),
-                  },
-                  s.slotReplace,
+                  { className: 'slot-filled-main' },
+                  comp
+                    ? createPartVisual(comp, { size: 'lg', category: 'storage' })
+                    : createPartVisual(null, { size: 'lg', category: 'storage', empty: true }),
+                  el(
+                    'div',
+                    { className: 'slot-filled-info' },
+                    el(
+                      'div',
+                      { className: 'slot-category-row' },
+                      el('span', { className: 'status-tag status-tag--accent mono' }, `#${stoIdx + 1}`),
+                      el('span', { className: 'slot-part-title' }, title),
+                      priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
+                    ),
+                    specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
+                  ),
                 ),
                 el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'btn btn-danger btn-icon btn-sm',
-                    'aria-label': `${s.slotRemove} ${catInfo.short} #${stoIdx + 1}: ${title}`,
-                    title: s.slotRemove,
-                    onClick: () => onRemoveStorage(stoIdx),
-                  },
-                  createIcon('trash', 14),
+                  'div',
+                  { className: 'slot-card-actions' },
+                  el(
+                    'button',
+                    {
+                      id: triggerId,
+                      type: 'button',
+                      className: 'btn btn-sm',
+                      'aria-label': `${s.slotReplace} ${catInfo.short} #${stoIdx + 1}: ${title}`,
+                      onClick: () => onOpenDrawer('storage', stoIdx, triggerId),
+                    },
+                    s.slotReplace,
+                  ),
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'btn btn-danger btn-icon btn-sm',
+                      'aria-label': `${s.slotRemove} ${catInfo.short} #${stoIdx + 1}: ${title}`,
+                      title: s.slotRemove,
+                      onClick: () => onRemoveStorage(stoIdx),
+                    },
+                    createIcon('trash', 14),
+                  ),
                 ),
               ),
+              comp ? createShopButtonsBar(comp, prefs.lang) : null,
             );
           }),
         ),
@@ -502,7 +555,7 @@ function createPlatformRackSlot({
   if (!comp) {
     return el(
       'li',
-      { dataset: { slot: category } },
+      { className: 'rack-row-item', dataset: { slot: category } },
       el(
         'button',
         {
@@ -514,20 +567,16 @@ function createPlatformRackSlot({
         el(
           'div',
           { className: 'slot-empty-main' },
-          el('span', { className: 'slot-number' }, slotNum),
+          createPartVisual(null, { size: 'lg', category, empty: true }),
           el(
             'div',
             { className: 'slot-empty-copy' },
-            el(
-              'div',
-              { className: 'slot-category-row' },
-              el('span', { className: 'slot-category-name' }, catInfo.label),
-              el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
-            ),
+            el('span', { className: 'slot-category-name' }, promptText),
+            el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
             createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
           ),
         ),
-        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
+        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.drawerPickBtn),
       ),
     );
   }
@@ -535,30 +584,27 @@ function createPlatformRackSlot({
   const severity = getPartIssueSeverity(comp.id, issues);
   const specLine = formatSummarySpecLine(comp, prefs.lang);
   const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
+  const snapIn = isCategoryJustAdded(category, lastChangedCategory, true);
 
-  const cardClass = [
-    'slot-filled-card',
-    isActive ? 'slot-filled-card--active' : '',
-    severity ? `slot-filled-card--${severity}` : '',
+  const rowClass = [
+    'slot-filled-row',
+    isActive ? 'slot-filled-row--active' : '',
+    severity ? `slot-filled-row--${severity}` : '',
+    snapIn ? 'slot-snap-in' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   return el(
     'li',
-    { dataset: { slot: category } },
+    { className: 'rack-row-item', dataset: { slot: category } },
     el(
       'article',
-      { className: cardClass, 'aria-label': `${catInfo.label}: ${formatComponentTitle(comp)}` },
+      { className: rowClass, 'aria-label': `${catInfo.label}: ${formatComponentTitle(comp)}` },
       el(
         'div',
         { className: 'slot-filled-head' },
-        el(
-          'div',
-          { className: 'slot-filled-label' },
-          el('span', { className: 'slot-number' }, slotNum),
-          el('span', { className: 'slot-category-name' }, catInfo.label),
-        ),
+        el('span', { className: 'slot-cat-label' }, catInfo.short),
         createSlotStatusTag(severity, prefs.lang),
       ),
       createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
@@ -567,12 +613,16 @@ function createPlatformRackSlot({
         { className: 'slot-filled-body' },
         el(
           'div',
-          { className: 'slot-filled-info' },
-          el('span', { className: 'slot-part-brand' }, comp.brand),
-          el('h3', { className: 'slot-part-title' }, comp.name),
-          specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
-          priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
-          createShopButtonsBar(comp, prefs.lang),
+          { className: 'slot-filled-main' },
+          createPartVisual(comp, { size: 'lg', category }),
+          el(
+            'div',
+            { className: 'slot-filled-info' },
+            el('span', { className: 'slot-part-brand' }, comp.brand),
+            el('h3', { className: 'slot-part-title' }, comp.name),
+            specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
+            priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
+          ),
         ),
         el(
           'div',
@@ -601,25 +651,27 @@ function createPlatformRackSlot({
           ),
         ),
       ),
+      createShopButtonsBar(comp, prefs.lang),
     ),
   );
 }
 
-/** TIER 3: FOUNDATION (06 PSU, 07 Case, 08 Cooler) */
+/** TIER 3: Compact soft-tinted tiles (PSU & Cooler) */
 function createFoundationSlot({
   category,
-  slotNum,
   build,
   db,
   componentsById,
   issues,
   activeDrawerCategory,
+  lastChangedCategory,
   prefs,
   onOpenDrawer,
   onRemoveComponent,
 }) {
   const s = getStrings(prefs.lang);
-  const catInfo = s.categories[category] || { label: category, short: category, desc: '' };
+  const catInfo = s.categories[category] || { label: category, short: category, pickPrompt: s.slotChooseCta(category), desc: '' };
+  const promptText = catInfo.pickPrompt || s.slotChooseCta(catInfo.short);
   const triggerId = `slot-trigger-${category}`;
   const isActive = activeDrawerCategory === category;
 
@@ -644,17 +696,17 @@ function createFoundationSlot({
         },
         el(
           'div',
-          { className: 'slot-filled-label' },
-          el('span', { className: 'slot-number' }, slotNum),
-          el('span', { className: 'slot-category-name' }, catInfo.short),
+          { className: 'foundation-empty-top' },
+          createPartVisual(null, { size: 'lg', category, empty: true }),
+          el(
+            'div',
+            { className: 'slot-empty-copy' },
+            el('span', { className: 'slot-category-name' }, promptText),
+            el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
+          ),
         ),
-        el(
-          'div',
-          { className: 'slot-empty-copy' },
-          createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
-          el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
-        ),
-        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.slotChooseCta(catInfo.short)),
+        createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
+        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.drawerPickBtn),
       ),
     );
   }
@@ -662,11 +714,13 @@ function createFoundationSlot({
   const severity = getPartIssueSeverity(comp.id, issues);
   const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
   const metricText = formatSummarySpecLine(comp, prefs.lang);
+  const snapIn = isCategoryJustAdded(category, lastChangedCategory, true);
 
   const cardClass = [
     'foundation-card',
     isActive ? 'foundation-card--active' : '',
     severity ? `foundation-card--${severity}` : '',
+    snapIn ? 'slot-snap-in' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -680,22 +734,22 @@ function createFoundationSlot({
       el(
         'div',
         { className: 'slot-filled-head' },
-        el(
-          'div',
-          { className: 'slot-filled-label' },
-          el('span', { className: 'slot-number' }, slotNum),
-          el('span', { className: 'slot-category-name' }, catInfo.short),
-        ),
+        el('span', { className: 'slot-cat-label' }, catInfo.short),
         createSlotStatusTag(severity, prefs.lang),
       ),
       createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
         'div',
-        { className: 'slot-filled-info' },
-        el('span', { className: 'slot-part-brand' }, comp.brand),
-        el('h3', { className: 'slot-part-title' }, comp.name),
-        metricText ? el('div', { className: 'foundation-metric-chip' }, metricText) : null,
+        { className: 'foundation-identity' },
+        createPartVisual(comp, { size: 'lg', category }),
+        el(
+          'div',
+          { className: 'slot-filled-info' },
+          el('span', { className: 'slot-part-brand' }, comp.brand),
+          el('h3', { className: 'slot-part-title' }, comp.name),
+        ),
       ),
+      metricText ? el('div', { className: 'foundation-metric-chip' }, metricText) : null,
       el(
         'div',
         { className: 'core-slot-footer' },
@@ -736,22 +790,248 @@ function createFoundationSlot({
   );
 }
 
+/** TIER 4: Full-width Case showcase with embedded real-dimension 3D model and airflow */
+function createCaseFinalTier({
+  build,
+  db,
+  componentsById,
+  issues,
+  activeDrawerCategory,
+  lastChangedCategory,
+  prefs,
+  onOpenDrawer,
+  onRemoveComponent,
+}) {
+  const s = getStrings(prefs.lang);
+  const catInfo = s.categories.case || {
+    label: 'Case',
+    short: 'Case',
+    pickPrompt: s.slotChooseCta('Case'),
+    desc: '',
+  };
+  const promptText = catInfo.pickPrompt || s.slotChooseCta(catInfo.short);
+  const triggerId = 'slot-trigger-case';
+  const isActive = activeDrawerCategory === 'case';
+
+  const evaluated = filterCompatibleOptions('case', build, db);
+  const compatCount = evaluated.filter((o) => o.compatible).length;
+  const totalCount = evaluated.length;
+
+  const selectedId = build.case;
+  const comp = selectedId ? componentsById.get(selectedId) : null;
+  const severity = comp ? getPartIssueSeverity(comp.id, issues) : null;
+  const snapIn = isCategoryJustAdded('case', lastChangedCategory, Boolean(comp));
+
+  const cardClass = [
+    'tier-case-card',
+    comp ? 'tier-case-card--filled' : 'tier-case-card--empty',
+    isActive ? 'tier-case-card--active' : '',
+    severity ? `tier-case-card--${severity}` : '',
+    snapIn ? 'slot-snap-in' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const cardChildren = [];
+
+  if (!comp) {
+    cardChildren.push(
+      el(
+        'button',
+        {
+          id: triggerId,
+          type: 'button',
+          className: `tier-case-empty-btn${isActive ? ' tier-case-empty-btn--active' : ''}`,
+          onClick: () => onOpenDrawer('case', null, triggerId),
+        },
+        el(
+          'div',
+          { className: 'slot-empty-main' },
+          createPartVisual(null, { size: 'lg', category: 'case', empty: true }),
+          el(
+            'div',
+            { className: 'slot-empty-copy' },
+            el('span', { className: 'slot-category-name' }, promptText),
+            el('span', { className: 'slot-compat-count' }, s.slotCompatibleCount(compatCount, totalCount)),
+          ),
+        ),
+        el('span', { className: 'slot-empty-cta' }, createIcon('plus', 14), s.drawerPickBtn),
+      ),
+    );
+    const eduBox = createEduDescriptionBox(catInfo, prefs.showComponentDescriptions);
+    if (eduBox) cardChildren.push(eduBox);
+  } else {
+    const specs = comp.specs || {};
+    const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
+    const chips = [];
+
+    const hasDims =
+      typeof specs.height_mm === 'number' &&
+      Number.isFinite(specs.height_mm) &&
+      specs.height_mm > 0 &&
+      typeof specs.width_mm === 'number' &&
+      Number.isFinite(specs.width_mm) &&
+      specs.width_mm > 0 &&
+      typeof specs.depth_mm === 'number' &&
+      Number.isFinite(specs.depth_mm) &&
+      specs.depth_mm > 0;
+
+    if (hasDims) {
+      chips.push(s.caseDimensions(specs.height_mm, specs.width_mm, specs.depth_mm));
+      const vol = calculateCaseVolumeLiters(comp);
+      if (typeof vol === 'number') {
+        chips.push(s.caseVolumeLiters(vol));
+      }
+    }
+
+    if (specs.front_panel && s.caseFrontPanels?.[specs.front_panel]) {
+      chips.push(s.caseFrontPanels[specs.front_panel]);
+    }
+
+    if (Array.isArray(specs.form_factors_supported) && specs.form_factors_supported.length > 0) {
+      chips.push(specs.form_factors_supported.join('/'));
+    }
+
+    if (typeof specs.max_gpu_length_mm === 'number') {
+      chips.push(s.pc3dClearanceGpu(specs.max_gpu_length_mm));
+    }
+
+    if (typeof specs.max_cooler_height_mm === 'number') {
+      chips.push(s.pc3dClearanceCooler(specs.max_cooler_height_mm));
+    }
+
+    cardChildren.push(
+      el(
+        'div',
+        { className: 'slot-filled-head' },
+        el('span', { className: 'slot-cat-label' }, catInfo.short),
+        createSlotStatusTag(severity, prefs.lang),
+      ),
+      el(
+        'div',
+        { className: 'tier-case-filled-body' },
+        el(
+          'div',
+          { className: 'tier-case-identity' },
+          createPartVisual(comp, { size: 'lg', category: 'case' }),
+          el(
+            'div',
+            { className: 'slot-filled-info' },
+            el('span', { className: 'slot-part-brand' }, comp.brand),
+            el('h3', { className: 'tier-case-title' }, comp.name),
+            chips.length > 0
+              ? el(
+                  'div',
+                  { className: 'tier-case-chips' },
+                  chips.map((txt) => el('span', { className: 'tier-case-chip' }, txt)),
+                )
+              : null,
+            priceText ? el('div', { className: 'slot-price-strong' }, priceText) : null,
+          ),
+        ),
+        el(
+          'div',
+          { className: 'slot-card-actions' },
+          el(
+            'button',
+            {
+              id: triggerId,
+              type: 'button',
+              className: 'btn btn-sm',
+              'aria-label': `${s.slotReplace} ${catInfo.label}`,
+              onClick: () => onOpenDrawer('case', null, triggerId),
+            },
+            s.slotReplace,
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-danger btn-icon btn-sm',
+              'aria-label': `${s.slotRemove} ${catInfo.label}: ${formatComponentTitle(comp)}`,
+              title: s.slotRemove,
+              onClick: () => onRemoveComponent('case'),
+            },
+            createIcon('trash', 14),
+          ),
+        ),
+      ),
+    );
+
+    const eduBox = createEduDescriptionBox(catInfo, prefs.showComponentDescriptions);
+    if (eduBox) cardChildren.push(eduBox);
+
+    const shopBar = createShopButtonsBar(comp, prefs.lang);
+    if (shopBar) cardChildren.push(shopBar);
+  }
+
+  cardChildren.push(
+    el(
+      'div',
+      { className: 'tier-case-3d-wrap' },
+      createPcModel3d({
+        build,
+        db,
+        componentsById,
+        lang: prefs.lang,
+        embedded: true,
+      }),
+    ),
+  );
+
+  return el(
+    'section',
+    {
+      className: 'hardware-tier hardware-tier--case',
+      'aria-labelledby': 'tier-4-heading',
+      dataset: { slot: 'case' },
+    },
+    el(
+      'div',
+      { className: 'tier-header' },
+      el('h2', { id: 'tier-4-heading', className: 'tier-title' }, s.tier4Title),
+    ),
+    el(
+      'article',
+      {
+        className: cardClass,
+        'aria-label': comp ? `${catInfo.label}: ${formatComponentTitle(comp)}` : catInfo.label,
+      },
+      ...cardChildren,
+    ),
+  );
+}
+
 export function createBuildSheet({
   build,
   db,
   componentsById,
   issues,
   activeDrawerCategory,
+  lastChangedCategory = null,
   prefs,
   onApplyPreset,
   onOpenDrawer,
+  onOpen3dViewer,
   onRemoveComponent,
   onRemoveStorage,
 }) {
   const s = getStrings(prefs.lang);
   const fragment = document.createDocumentFragment();
 
-  fragment.appendChild(createWorkbenchMasthead({ build, componentsById, prefs, onApplyPreset }));
+  fragment.appendChild(
+    createBuildHero({
+      build,
+      componentsById,
+      issues,
+      activeDrawerCategory,
+      lastChangedCategory,
+      prefs,
+      onApplyPreset,
+      onOpenDrawer,
+      onOpen3dViewer,
+    }),
+  );
 
   const common = {
     build,
@@ -759,6 +1039,7 @@ export function createBuildSheet({
     componentsById,
     issues,
     activeDrawerCategory,
+    lastChangedCategory,
     prefs,
     onOpenDrawer,
     onRemoveComponent,
@@ -767,52 +1048,55 @@ export function createBuildSheet({
 
   const tier1 = el(
     'section',
-    { className: 'hardware-tier', 'aria-labelledby': 'tier-1-heading' },
+    { className: 'hardware-tier hardware-tier--core', 'aria-labelledby': 'tier-1-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 01'), el('h2', { id: 'tier-1-heading', className: 'tier-title' }, s.tier1Title)),
-      el('span', { className: 'tier-sub' }, s.tier1Sub),
+      el('h2', { id: 'tier-1-heading', className: 'tier-title' }, s.tier1Title),
     ),
-    el('ol', { className: 'tier-core-grid' }, createCoreEngineSlot({ ...common, category: 'cpu', slotNum: '01' }), createCoreEngineSlot({ ...common, category: 'gpu', slotNum: '02' })),
+    el(
+      'ol',
+      { className: 'tier-core-grid' },
+      createCoreEngineSlot({ ...common, category: 'cpu' }),
+      createCoreEngineSlot({ ...common, category: 'gpu' }),
+    ),
   );
 
   const tier2 = el(
     'section',
-    { className: 'hardware-tier', 'aria-labelledby': 'tier-2-heading' },
+    { className: 'hardware-tier hardware-tier--rack', 'aria-labelledby': 'tier-2-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 02'), el('h2', { id: 'tier-2-heading', className: 'tier-title' }, s.tier2Title)),
-      el('span', { className: 'tier-sub' }, s.tier2Sub),
+      el('h2', { id: 'tier-2-heading', className: 'tier-title' }, s.tier2Title),
     ),
     el(
       'ol',
       { className: 'tier-rack-list' },
-      createPlatformRackSlot({ ...common, category: 'motherboard', slotNum: '03' }),
-      createPlatformRackSlot({ ...common, category: 'ram', slotNum: '04' }),
-      createPlatformRackSlot({ ...common, category: 'storage', slotNum: '05' }),
+      createPlatformRackSlot({ ...common, category: 'motherboard' }),
+      createPlatformRackSlot({ ...common, category: 'ram' }),
+      createPlatformRackSlot({ ...common, category: 'storage' }),
     ),
   );
 
   const tier3 = el(
     'section',
-    { className: 'hardware-tier', 'aria-labelledby': 'tier-3-heading' },
+    { className: 'hardware-tier hardware-tier--foundation', 'aria-labelledby': 'tier-3-heading' },
     el(
       'div',
       { className: 'tier-header' },
-      el('div', { className: 'tier-title-wrap' }, el('span', { className: 'tier-index' }, 'TIER 03'), el('h2', { id: 'tier-3-heading', className: 'tier-title' }, s.tier3Title)),
-      el('span', { className: 'tier-sub' }, s.tier3Sub),
+      el('h2', { id: 'tier-3-heading', className: 'tier-title' }, s.tier3Title),
     ),
     el(
       'ol',
       { className: 'tier-foundation-grid' },
-      createFoundationSlot({ ...common, category: 'psu', slotNum: '06' }),
-      createFoundationSlot({ ...common, category: 'case', slotNum: '07' }),
-      createFoundationSlot({ ...common, category: 'cooler', slotNum: '08' }),
+      createFoundationSlot({ ...common, category: 'psu' }),
+      createFoundationSlot({ ...common, category: 'cooler' }),
     ),
   );
 
-  fragment.appendChild(el('div', { className: 'build-tiers' }, tier1, tier2, tier3));
+  const tier4 = createCaseFinalTier(common);
+
+  fragment.appendChild(el('div', { className: 'build-tiers' }, tier1, tier2, tier3, tier4));
   return fragment;
 }

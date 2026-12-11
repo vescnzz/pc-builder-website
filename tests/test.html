@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul — PC Builder Indonesia (Cadangan Browser)</title>
+  <title>Pengujian Modul - aPart City v3.1 (Cadangan Browser)</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,9 +84,9 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser — Website PC Builder Indonesia (v1)</h1>
+    <h1>Suite Pengujian Browser - aPart City (v3.1)</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis jika <code>node --test tests/</code> tidak tersedia. Jalankan halaman ini lewat static server lokal (bukan <code>file://</code>).</p>
-    <div id="summary" class="summary" role="status">Menjalankan pengujian…</div>
+    <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
   </main>
 
@@ -111,6 +111,11 @@
       estimateFps
     } from "../js/logic/fps.js";
     import {
+      AIRFLOW_RATINGS,
+      calculateCaseVolumeLiters,
+      estimateAirflow
+    } from "../js/logic/airflow.js";
+    import {
       encodeBuild,
       decodeBuild,
       buildToHash,
@@ -122,6 +127,16 @@
       loadBuilds,
       deleteBuild
     } from "../js/share/storage.js";
+    import {
+      PREFS_KEY,
+      DEFAULT_PREFS,
+      sanitizePrefs
+    } from "../js/ui/prefs.js";
+    import {
+      createEmptyActiveBuildMeta,
+      resolveActiveBuildViewModel
+    } from "../js/ui/activeBuildBar.js";
+    import * as partArt from "../js/ui/partArt.js";
 
     // Mini assertion helpers
     const assert = {
@@ -438,20 +453,718 @@
         assert.equal(igpuCheck.mode, "igpu");
       });
 
-      test("estimateFps menghitung 8 game dan memenuhi monotonisitas resolusi serta kualitas", () => {
+      test("estimateFps menghitung 16 game (8 esports + 8 AAA) dan memenuhi monotonisitas resolusi serta kualitas", () => {
         const rig = { ...createEmptyBuild(), cpu: "cpu-am5-hot", gpu: "gpu-long", ram: "ram-ddr5-2x16" };
         assert.equal(FPS_RESOLUTIONS.length, 3);
         assert.equal(FPS_QUALITIES.length, 4);
-        assert.equal(FPS_GAMES.length, 8);
+        assert.equal(FPS_GAMES.length, 16);
+        assert.deepEqual(
+          FPS_GAMES.map((g) => g.id),
+          [
+            "valorant",
+            "cs2",
+            "fortnite",
+            "apex-legends",
+            "rainbow-six-siege-x",
+            "dota-2",
+            "overwatch-2",
+            "pubg",
+            "gta-v",
+            "rdr2",
+            "cyberpunk-2077",
+            "black-myth-wukong",
+            "forza-horizon-5",
+            "elden-ring",
+            "monster-hunter-wilds",
+            "alan-wake-2"
+          ]
+        );
+        assert.equal(FPS_GAMES.filter((g) => g.genre === "esports").length, 8);
+        assert.equal(FPS_GAMES.filter((g) => g.genre === "aaa").length, 8);
+        assert.deepEqual(
+          FPS_GAMES.find((g) => g.id === "rainbow-six-siege-x"),
+          { id: "rainbow-six-siege-x", title: "Rainbow Six Siege X", genre: "esports" }
+        );
+
         const f1080Low = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "low" });
+        const f1080Med = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "medium" });
         const f1080High = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "high" });
+        const f1080Ultra = estimateFps(rig, FIXTURE_DB, { resolution: "1080p", quality: "ultra" });
         const f1440High = estimateFps(rig, FIXTURE_DB, { resolution: "1440p", quality: "high" });
+        const f4kHigh = estimateFps(rig, FIXTURE_DB, { resolution: "4k", quality: "high" });
         const f4kUltra = estimateFps(rig, FIXTURE_DB, { resolution: "4k", quality: "ultra" });
+
         assert.equal(f1080High.ready, true);
-        assert.equal(f1080High.games.length, 8);
-        assert.ok(f1080Low.averageFps >= f1080High.averageFps, "Low >= High");
+        assert.equal(f1080High.games.length, 16);
+        const r6x = f1080High.games.find((g) => g.id === "rainbow-six-siege-x");
+        assert.ok(r6x && r6x.avgFps >= 240 && r6x.low1Fps >= 1 && r6x.low1Fps <= r6x.avgFps, "Rainbow Six Siege X");
+
+        assert.ok(f1080Low.averageFps >= f1080Med.averageFps, "Low >= Medium");
+        assert.ok(f1080Med.averageFps >= f1080High.averageFps, "Medium >= High");
+        assert.ok(f1080High.averageFps >= f1080Ultra.averageFps, "High >= Ultra");
         assert.ok(f1080High.averageFps >= f1440High.averageFps, "1080p >= 1440p");
-        assert.ok(f1440High.averageFps >= f4kUltra.averageFps, "1440p >= 4K Ultra");
+        assert.ok(f1440High.averageFps >= f4kHigh.averageFps, "1440p >= 4K");
+        assert.ok(f4kHigh.averageFps >= f4kUltra.averageFps, "4K High >= 4K Ultra");
+
+        for (let i = 0; i < 16; i++) {
+          assert.ok(f1080Low.games[i].avgFps >= f1080Med.games[i].avgFps);
+          assert.ok(f1080Med.games[i].avgFps >= f1080High.games[i].avgFps);
+          assert.ok(f1080High.games[i].avgFps >= f1080Ultra.games[i].avgFps);
+          assert.ok(f1080High.games[i].avgFps >= f1440High.games[i].avgFps);
+          assert.ok(f1440High.games[i].avgFps >= f4kHigh.games[i].avgFps);
+          assert.ok(f1080High.games[i].low1Fps >= 1 && f1080High.games[i].low1Fps <= f1080High.games[i].avgFps);
+        }
+      });
+    });
+
+    suite("6. Modul v3.0 aPart City (Prefs, Active Build Bar, Part Art & Manifest)", () => {
+      test("DEFAULT_PREFS default tema v2.1 Dark ('dark') + Cyan dan mempertahankan PREFS_KEY", () => {
+        assert.equal(PREFS_KEY, "pcbuilder_id_prefs_v1");
+        assert.equal(DEFAULT_PREFS.theme, "dark");
+        assert.equal(DEFAULT_PREFS.accent, "cyan");
+        assert.equal(DEFAULT_PREFS.density, "comfortable");
+        assert.equal(DEFAULT_PREFS.lang, "id");
+        assert.equal(DEFAULT_PREFS.priceMode, "idr");
+
+        const fallback = sanitizePrefs({});
+        assert.equal(fallback.theme, "dark");
+        assert.equal(fallback.accent, "cyan");
+
+        const lightValid = sanitizePrefs({ theme: "light", accent: "emerald", density: "compact", lang: "en" });
+        assert.equal(lightValid.theme, "light");
+        assert.equal(lightValid.accent, "emerald");
+        assert.equal(lightValid.density, "compact");
+        assert.equal(lightValid.lang, "en");
+
+        const invalid = sanitizePrefs({ theme: "neon", accent: "purple", density: "huge", lang: "jp" });
+        assert.equal(invalid.theme, "dark");
+        assert.equal(invalid.accent, "cyan");
+        assert.equal(invalid.density, "comfortable");
+        assert.equal(invalid.lang, "id");
+      });
+
+      test("resolveActiveBuildViewModel menangani seluruh 5 state #active-build-window (empty, preset, saved, shared, dirty)", () => {
+        const emptyVm0 = resolveActiveBuildViewModel({
+          build: createEmptyBuild(),
+          activeBuildMeta: createEmptyActiveBuildMeta(),
+          savedCount: 0,
+          lang: "id"
+        });
+        assert.equal(emptyVm0.stateKey, "empty");
+        assert.equal(emptyVm0.isEmpty, true);
+        assert.equal(emptyVm0.isDirty, false);
+        assert.equal(emptyVm0.filledCategories, 0);
+        assert.equal(emptyVm0.totalCategories, 8);
+        assert.equal(emptyVm0.showSave, false);
+        assert.equal(emptyVm0.showSwitch, false);
+
+        const emptyVmSaved = resolveActiveBuildViewModel({
+          build: createEmptyBuild(),
+          activeBuildMeta: createEmptyActiveBuildMeta(),
+          savedCount: 2,
+          lang: "en"
+        });
+        assert.equal(emptyVmSaved.stateKey, "empty");
+        assert.equal(emptyVmSaved.showSwitch, true);
+        assert.equal(emptyVmSaved.switchTarget, "__first_saved__");
+
+        const sampleBuild = { ...createEmptyBuild(), cpu: "cpu-am4-noigpu", gpu: "gpu-short" };
+        const baselineEncoded = encodeBuild(sampleBuild);
+
+        const presetVm = resolveActiveBuildViewModel({
+          build: sampleBuild,
+          activeBuildMeta: {
+            source: "preset",
+            sourceId: "esports-1080p",
+            name: "Esports 1080p",
+            baselineEncoded,
+            detachedFrom: null
+          },
+          savedCount: 0,
+          lang: "id"
+        });
+        assert.equal(presetVm.stateKey, "preset");
+        assert.equal(presetVm.isDirty, false);
+        assert.equal(presetVm.displayName, "Esports 1080p");
+        assert.equal(presetVm.filledCategories, 2);
+        assert.equal(presetVm.showSave, true);
+        assert.equal(presetVm.showSwitch, true);
+
+        const savedMeta = {
+          source: "saved",
+          sourceId: "Rakitan Utama",
+          name: "Rakitan Utama",
+          baselineEncoded,
+          detachedFrom: null
+        };
+        const savedCleanVm = resolveActiveBuildViewModel({
+          build: sampleBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "id"
+        });
+        assert.equal(savedCleanVm.stateKey, "saved");
+        assert.equal(savedCleanVm.isDirty, false);
+        assert.equal(savedCleanVm.displayName, "Rakitan Utama");
+        assert.equal(savedCleanVm.showSave, false);
+        assert.equal(savedCleanVm.showSwitch, true);
+        assert.equal(savedCleanVm.switchTarget, "Rakitan Utama");
+
+        const sharedVm = resolveActiveBuildViewModel({
+          build: sampleBuild,
+          activeBuildMeta: {
+            source: "shared",
+            sourceId: null,
+            name: null,
+            baselineEncoded,
+            detachedFrom: null
+          },
+          savedCount: 0,
+          lang: "en"
+        });
+        assert.equal(sharedVm.stateKey, "shared");
+        assert.equal(sharedVm.isDirty, false);
+        assert.equal(sharedVm.showSave, true);
+        assert.equal(sharedVm.showSwitch, false);
+
+        const editedBuild = { ...sampleBuild, ram: "ram-ddr4-2x8" };
+        const dirtyVm = resolveActiveBuildViewModel({
+          build: editedBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "id"
+        });
+        assert.equal(dirtyVm.stateKey, "dirty");
+        assert.equal(dirtyVm.isDirty, true);
+        assert.equal(dirtyVm.showSave, true);
+        assert.equal(dirtyVm.savePrefillName, "Rakitan Utama");
+
+        const revertedVm = resolveActiveBuildViewModel({
+          build: sampleBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "id"
+        });
+        assert.equal(revertedVm.stateKey, "saved");
+        assert.equal(revertedVm.isDirty, false);
+      });
+
+      test("sanitizeLocalPartPhotoPath dan resolveLocalPartPhoto (js/ui/partArt.js) memvalidasi path lokal aman secara ketat", () => {
+        assert.ok(
+          typeof partArt.sanitizeLocalPartPhotoPath === 'function',
+          "sanitizeLocalPartPhotoPath harus diekspor oleh js/ui/partArt.js"
+        );
+
+        assert.equal(
+          partArt.sanitizeLocalPartPhotoPath("assets/parts/gpu-rtx-4070.webp"),
+          "assets/parts/gpu-rtx-4070.webp"
+        );
+        assert.equal(
+          partArt.sanitizeLocalPartPhotoPath("./assets/parts/case-fractal-design-north.png"),
+          "assets/parts/case-fractal-design-north.png"
+        );
+        assert.equal(
+          partArt.sanitizeLocalPartPhotoPath("assets/parts/cpu-ryzen-5-5600.jpg"),
+          "assets/parts/cpu-ryzen-5-5600.jpg"
+        );
+        assert.equal(
+          partArt.sanitizeLocalPartPhotoPath("assets/parts/ram/kit-32gb.jpeg"),
+          "assets/parts/ram/kit-32gb.jpeg"
+        );
+
+        const blockedPaths = [
+          "https://cdn.example.com/gpu.webp",
+          "http://example.com/part.png",
+          "//cdn.example.com/part.webp",
+          "data:image/png;base64,iVBORw0KGgo=",
+          "javascript:alert(1)",
+          "assets/parts/../secret.png",
+          "../assets/parts/gpu.webp",
+          "assets\\parts\\gpu.webp",
+          "assets/parts/gpu.webp?cache=1",
+          "assets/parts/gpu.webp#frag",
+          "assets/parts/gpu%20pic.webp",
+          "assets/parts/gpu pic.webp",
+          "assets/parts/vector.svg",
+          "",
+          null
+        ];
+        for (const bad of blockedPaths) {
+          assert.equal(
+            partArt.sanitizeLocalPartPhotoPath(bad),
+            null,
+            `Path tidak aman harus ditolak: ${String(bad)}`
+          );
+        }
+
+        const customManifest = {
+          "gpu-test": "assets/parts/gpu-test.webp",
+          "gpu-bad": "https://evil.example/x.webp"
+        };
+        assert.equal(
+          partArt.resolveLocalPartPhoto({ id: "gpu-test", image: null }, customManifest),
+          "assets/parts/gpu-test.webp"
+        );
+        assert.equal(
+          partArt.resolveLocalPartPhoto(
+            { id: "gpu-test", image: "assets/parts/gpu-override.png" },
+            customManifest
+          ),
+          "assets/parts/gpu-override.png"
+        );
+        assert.equal(
+          partArt.resolveLocalPartPhoto(
+            { id: "gpu-test", image: "https://cdn.example.com/override.png" },
+            customManifest
+          ),
+          "assets/parts/gpu-test.webp"
+        );
+        assert.equal(
+          partArt.resolveLocalPartPhoto({ id: "gpu-bad", image: null }, customManifest),
+          null
+        );
+
+        try {
+          partArt.setPartPhotoManifest({
+            "case-fractal-design-north": "./assets/parts/case-fractal-design-north.webp",
+            "case-bad": "https://cdn.example.com/bad.webp"
+          });
+          assert.equal(
+            partArt.resolveLocalPartPhoto({ id: "case-fractal-design-north", image: null }),
+            "assets/parts/case-fractal-design-north.webp"
+          );
+          assert.equal(
+            partArt.resolveLocalPartPhoto({ id: "case-bad", image: null }),
+            null
+          );
+        } finally {
+          partArt.setPartPhotoManifest({});
+        }
+      });
+
+      test("assets/parts/manifest.json valid JSON objek dan seluruh entri (jika ada) memakai path lokal aman", async () => {
+        const resp = await fetch("../assets/parts/manifest.json");
+        assert.equal(resp.ok, true, "Gagal memuat ../assets/parts/manifest.json");
+        const manifest = await resp.json();
+        assert.ok(
+          manifest !== null && typeof manifest === "object" && !Array.isArray(manifest),
+          "manifest.json harus berupa objek JSON key-value"
+        );
+        for (const [id, rawPath] of Object.entries(manifest)) {
+          assert.ok(typeof id === "string" && id.trim().length > 0, `ID manifest tidak valid: ${id}`);
+          assert.ok(
+            partArt.sanitizeLocalPartPhotoPath(rawPath) !== null,
+            `Path manifest tidak aman untuk ${id}: ${rawPath}`
+          );
+          assert.ok(
+            partArt.resolveLocalPartPhoto({ id, image: rawPath }, {}) !== null,
+            `Path manifest gagal di-resolve untuk ${id}: ${rawPath}`
+          );
+        }
+      });
+    });
+
+    suite("7. Make It Feel Alive v3.1 (Airflow, 26 Casing Real Specs & Inline Rename)", () => {
+      const AIRFLOW_FIXTURE_DB = {
+        schema_version: 1,
+        currency: "IDR",
+        components: [
+          {
+            id: "af-case-mesh",
+            category: "case",
+            brand: "Lian Li",
+            name: "Airflow Mesh Mid-Tower",
+            price_idr: 1650000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: {
+              form_factors_supported: ["ATX", "mATX", "ITX"],
+              max_gpu_length_mm: 360,
+              max_cooler_height_mm: 170,
+              height_mm: 490,
+              width_mm: 235,
+              depth_mm: 480,
+              front_panel: "mesh",
+              fan_slots: { front: 3, top: 3, rear: 1 },
+              style: "mid-tower"
+            }
+          },
+          {
+            id: "af-case-glass",
+            category: "case",
+            brand: "Thermaltake",
+            name: "Showcase Glass Cube",
+            price_idr: 1450000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: {
+              form_factors_supported: ["ITX"],
+              max_gpu_length_mm: 330,
+              max_cooler_height_mm: 190,
+              height_mm: 463,
+              width_mm: 266,
+              depth_mm: 266,
+              front_panel: "glass",
+              fan_slots: { front: 0, top: 1, rear: 1 },
+              style: "cube"
+            }
+          },
+          {
+            id: "af-case-solid-mini",
+            category: "case",
+            brand: "Fractal Design",
+            name: "Compact Solid Mini",
+            price_idr: 2750000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: {
+              form_factors_supported: ["ITX"],
+              max_gpu_length_mm: 322,
+              max_cooler_height_mm: 77,
+              height_mm: 218,
+              width_mm: 153,
+              depth_mm: 343,
+              front_panel: "solid",
+              fan_slots: { front: 0, top: 0, rear: 1 },
+              style: "mini"
+            }
+          },
+          {
+            id: "af-gpu-comfort",
+            category: "gpu",
+            brand: "ASUS",
+            name: "Dual RTX 4060",
+            price_idr: 4800000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: { chipset: "RTX 4060", vram_gb: 8, tgp_w: 115, length_mm: 260 }
+          },
+          {
+            id: "af-gpu-overlength",
+            category: "gpu",
+            brand: "MSI",
+            name: "Suprim Long GPU",
+            price_idr: 19000000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: { chipset: "RTX 4090", vram_gb: 24, tgp_w: 450, length_mm: 365 }
+          },
+          {
+            id: "af-cool-tall-air",
+            category: "cooler",
+            brand: "DeepCool",
+            name: "AK620 Tower",
+            price_idr: 950000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: { type: "air", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: 165 }
+          },
+          {
+            id: "af-cool-aio",
+            category: "cooler",
+            brand: "Arctic",
+            name: "Liquid Freezer III 240",
+            price_idr: 1650000,
+            buy_url: null,
+            image: null,
+            data_status: "sample",
+            specs: { type: "aio", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: null }
+          }
+        ]
+      };
+
+      test("calculateCaseVolumeLiters dan estimateAirflow menangani build kosong, fixture mesh tinggi, dan fixture solid/over-length", () => {
+        assert.deepEqual(AIRFLOW_RATINGS, ["great", "okay", "tight"]);
+        assert.equal(Object.isFrozen(AIRFLOW_RATINGS), true);
+
+        assert.equal(calculateCaseVolumeLiters({ specs: { height_mm: 381, width_mm: 230, depth_mm: 387 } }), 33.9);
+        assert.equal(calculateCaseVolumeLiters({ specs: { height_mm: 350, width_mm: 205, depth_mm: 460 } }), 33);
+        assert.equal(calculateCaseVolumeLiters(null), null);
+        assert.equal(calculateCaseVolumeLiters({}), null);
+        assert.equal(calculateCaseVolumeLiters({ specs: { height_mm: 0, width_mm: 200, depth_mm: 400 } }), null);
+
+        const emptyAf = estimateAirflow(createEmptyBuild(), AIRFLOW_FIXTURE_DB);
+        assert.deepEqual(emptyAf, {
+          hasCase: false,
+          score: null,
+          rating: null,
+          frontPanel: null,
+          fanSlots: null,
+          totalFanSlots: 0,
+          volumeLiters: null,
+          gpuMarginMm: null,
+          coolerMarginMm: null,
+          factors: { panelScore: 0, fanScore: 0, volumeScore: 0, clearancePenalty: 0 }
+        });
+
+        const wrongCatAf = estimateAirflow({ ...createEmptyBuild(), case: "af-gpu-comfort" }, AIRFLOW_FIXTURE_DB);
+        assert.equal(wrongCatAf.hasCase, false);
+        assert.equal(wrongCatAf.rating, null);
+
+        const meshGreat = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-mesh", gpu: "af-gpu-comfort" },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(meshGreat.hasCase, true);
+        assert.equal(meshGreat.score, 100);
+        assert.equal(meshGreat.rating, "great");
+        assert.equal(meshGreat.frontPanel, "mesh");
+        assert.equal(meshGreat.totalFanSlots, 7);
+        assert.equal(meshGreat.volumeLiters, 55.3);
+        assert.equal(meshGreat.gpuMarginMm, 100);
+        assert.deepEqual(meshGreat.factors, {
+          panelScore: 42,
+          fanScore: 34,
+          volumeScore: 24,
+          clearancePenalty: 0
+        });
+
+        const glassOkay = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-glass" },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(glassOkay.rating, "okay");
+        assert.equal(glassOkay.score, 53);
+
+        const solidBare = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-solid-mini" },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(solidBare.rating, "tight");
+        assert.equal(solidBare.score, 28);
+
+        const solidOverLength = estimateAirflow(
+          {
+            ...createEmptyBuild(),
+            case: "af-case-solid-mini",
+            gpu: "af-gpu-overlength",
+            cooler: "af-cool-tall-air"
+          },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(solidOverLength.gpuMarginMm, -43);
+        assert.equal(solidOverLength.coolerMarginMm, -88);
+        assert.equal(solidOverLength.factors.clearancePenalty, 32);
+        assert.equal(solidOverLength.score, 0);
+        assert.equal(solidOverLength.rating, "tight");
+
+        const meshOverGpu = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-mesh", gpu: "af-gpu-overlength" },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(meshOverGpu.gpuMarginMm, -5);
+        assert.equal(meshOverGpu.factors.clearancePenalty, 18);
+        assert.equal(meshOverGpu.score, 82);
+        assert.ok(meshGreat.score > meshOverGpu.score && meshOverGpu.score > glassOkay.score && glassOkay.score > solidBare.score);
+
+        const aioCramped = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-solid-mini", cooler: "af-cool-aio" },
+          AIRFLOW_FIXTURE_DB
+        );
+        assert.equal(aioCramped.coolerMarginMm, null);
+        assert.equal(aioCramped.factors.clearancePenalty, 6);
+        assert.equal(aioCramped.score, 22);
+        assert.equal(aioCramped.rating, "tight");
+
+        const fromArray = estimateAirflow(
+          { ...createEmptyBuild(), case: "af-case-mesh", gpu: "af-gpu-comfort" },
+          AIRFLOW_FIXTURE_DB.components
+        );
+        assert.deepEqual(fromArray, meshGreat);
+      });
+
+      test("Seluruh 26 casing di data/components.json memiliki dimensi, front_panel, fan_slots, style valid dan skor airflow deterministik", async () => {
+        const resp = await fetch("../data/components.json");
+        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
+        const db = await resp.json();
+        assert.equal(db.components.length, 303);
+
+        const cases = db.components.filter((item) => item.category === "case");
+        assert.equal(cases.length, 26);
+
+        const validPanels = new Set(["mesh", "glass", "solid"]);
+        const validStyles = new Set(["mid-tower", "cube", "mini"]);
+
+        for (const c of cases) {
+          const sp = c.specs || {};
+          for (const key of ["height_mm", "width_mm", "depth_mm"]) {
+            assert.ok(
+              Number.isInteger(sp[key]) && sp[key] > 0,
+              `${c.id} wajib memiliki ${key} bilangan bulat positif`
+            );
+          }
+          assert.ok(validPanels.has(sp.front_panel), `${c.id} front_panel tidak valid: ${sp.front_panel}`);
+          assert.ok(validStyles.has(sp.style), `${c.id} style tidak valid: ${sp.style}`);
+          assert.ok(sp.fan_slots && typeof sp.fan_slots === "object", `${c.id} fan_slots wajib ada`);
+          for (const zone of ["front", "top", "rear"]) {
+            assert.ok(
+              Number.isInteger(sp.fan_slots[zone]) && sp.fan_slots[zone] >= 0,
+              `${c.id} fan_slots.${zone} tidak valid`
+            );
+          }
+
+          const vol = calculateCaseVolumeLiters(c);
+          assert.ok(typeof vol === "number" && vol > 5 && vol < 120, `${c.id} volume tidak wajar: ${vol}`);
+
+          const firstRun = estimateAirflow({ ...createEmptyBuild(), case: c.id }, db);
+          const secondRun = estimateAirflow({ ...createEmptyBuild(), case: c.id }, db);
+          assert.deepEqual(secondRun, firstRun, `${c.id} estimateAirflow harus deterministik`);
+          assert.equal(firstRun.hasCase, true);
+          assert.ok(
+            Number.isInteger(firstRun.score) && firstRun.score >= 0 && firstRun.score <= 100,
+            `${c.id} score di luar 0..100: ${firstRun.score}`
+          );
+          assert.ok(
+            AIRFLOW_RATINGS.includes(firstRun.rating),
+            `${c.id} rating tidak valid: ${firstRun.rating}`
+          );
+        }
+
+        const lancool = estimateAirflow({ ...createEmptyBuild(), case: "case-lian-li-lancool-216" }, db);
+        const tower100 = estimateAirflow({ ...createEmptyBuild(), case: "case-thermaltake-the-tower-100" }, db);
+        const terra = estimateAirflow({ ...createEmptyBuild(), case: "case-fractal-design-terra" }, db);
+        assert.equal(lancool.rating, "great");
+        assert.equal(tower100.rating, "okay");
+        assert.equal(terra.rating, "tight");
+        assert.ok(lancool.score > tower100.score && tower100.score > terra.score);
+      });
+
+      test("resolveActiveBuildViewModel menangani Untitled build (isUnnamed), statusKind saved/edited, dan inline rename (isRenamed)", () => {
+        const emptyEn = resolveActiveBuildViewModel({
+          build: createEmptyBuild(),
+          activeBuildMeta: createEmptyActiveBuildMeta(),
+          savedCount: 0,
+          lang: "en"
+        });
+        assert.equal(emptyEn.isUnnamed, true);
+        assert.equal(emptyEn.displayName, "Untitled build");
+        assert.equal(emptyEn.renameInitialValue, "");
+        assert.equal(emptyEn.statusKind, "none");
+        assert.equal(emptyEn.statusLabel, "");
+
+        const emptyId = resolveActiveBuildViewModel({
+          build: createEmptyBuild(),
+          activeBuildMeta: createEmptyActiveBuildMeta(),
+          savedCount: 0,
+          lang: "id"
+        });
+        assert.equal(emptyId.isUnnamed, true);
+        assert.equal(emptyId.displayName, "Rakitan baru");
+        assert.equal(emptyId.statusKind, "none");
+
+        const baseBuild = { ...createEmptyBuild(), cpu: "cpu-am4-noigpu", gpu: "gpu-short" };
+        const baselineEncoded = encodeBuild(baseBuild);
+        const savedMeta = {
+          source: "saved",
+          sourceId: "Main Gaming Rig",
+          name: "Main Gaming Rig",
+          isRenamed: false,
+          baselineEncoded,
+          detachedFrom: null
+        };
+
+        const savedCleanEn = resolveActiveBuildViewModel({
+          build: baseBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "en"
+        });
+        assert.equal(savedCleanEn.isUnnamed, false);
+        assert.equal(savedCleanEn.statusKind, "saved");
+        assert.equal(savedCleanEn.statusLabel, "Saved");
+        assert.equal(savedCleanEn.displayName, "Main Gaming Rig");
+
+        const savedCleanId = resolveActiveBuildViewModel({
+          build: baseBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "id"
+        });
+        assert.equal(savedCleanId.statusKind, "saved");
+        assert.equal(savedCleanId.statusLabel, "Tersimpan");
+
+        const editedBuild = { ...baseBuild, ram: "ram-ddr4-2x8" };
+        const editedEn = resolveActiveBuildViewModel({
+          build: editedBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "en"
+        });
+        assert.equal(editedEn.statusKind, "edited");
+        assert.equal(editedEn.statusLabel, "Edited");
+        assert.equal(editedEn.isDirty, true);
+
+        const editedId = resolveActiveBuildViewModel({
+          build: editedBuild,
+          activeBuildMeta: savedMeta,
+          savedCount: 1,
+          lang: "id"
+        });
+        assert.equal(editedId.statusKind, "edited");
+        assert.equal(editedId.statusLabel, "Diubah");
+
+        const renamedEmptyVm = resolveActiveBuildViewModel({
+          build: createEmptyBuild(),
+          activeBuildMeta: {
+            source: "empty",
+            sourceId: null,
+            name: "Project Nova",
+            isRenamed: true,
+            baselineEncoded: "",
+            detachedFrom: null
+          },
+          savedCount: 0,
+          lang: "en"
+        });
+        assert.equal(renamedEmptyVm.isUnnamed, false);
+        assert.equal(renamedEmptyVm.displayName, "Project Nova");
+        assert.equal(renamedEmptyVm.renameInitialValue, "Project Nova");
+        assert.equal(renamedEmptyVm.savePrefillName, "Project Nova");
+        assert.equal(renamedEmptyVm.statusKind, "none");
+
+        const renamedPresetVm = resolveActiveBuildViewModel({
+          build: baseBuild,
+          activeBuildMeta: {
+            source: "preset",
+            sourceId: "esports-1080p",
+            name: "Custom Esports Rig",
+            isRenamed: true,
+            baselineEncoded,
+            detachedFrom: null
+          },
+          savedCount: 0,
+          lang: "en"
+        });
+        assert.equal(renamedPresetVm.isUnnamed, false);
+        assert.equal(renamedPresetVm.displayName, "Custom Esports Rig");
+        assert.equal(renamedPresetVm.renameInitialValue, "Custom Esports Rig");
+        assert.equal(renamedPresetVm.savePrefillName, "Custom Esports Rig");
+        assert.equal(renamedPresetVm.statusKind, "edited");
+
+        const renamedCustomVm = resolveActiveBuildViewModel({
+          build: baseBuild,
+          activeBuildMeta: {
+            source: "custom",
+            sourceId: null,
+            name: "Desk Studio",
+            isRenamed: true,
+            baselineEncoded: "",
+            detachedFrom: null
+          },
+          savedCount: 0,
+          lang: "id"
+        });
+        assert.equal(renamedCustomVm.isUnnamed, false);
+        assert.equal(renamedCustomVm.displayName, "Desk Studio");
+        assert.equal(renamedCustomVm.savePrefillName, "Desk Studio");
+        assert.equal(renamedCustomVm.statusKind, "edited");
+        assert.equal(renamedCustomVm.statusLabel, "Diubah");
       });
     });
 

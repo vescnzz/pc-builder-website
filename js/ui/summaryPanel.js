@@ -73,6 +73,8 @@ export function createSummaryPanel({
   power,
   savedCount,
   prefs,
+  prevPsuLoadPct = null,
+  reducedMotion = false,
   onOpenSaveModal,
   onCopyLink,
   onOpenResetModal,
@@ -100,7 +102,7 @@ export function createSummaryPanel({
     headerStatusTag = el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 13), s.statusCompatible);
   }
 
-  // Blok Estimasi Total Harga Pasar Indonesia (tampil bila priceMode !== 'off')
+  // Blok Estimasi Total Harga (tampil bila priceMode !== 'off', tanpa teks disclaimer panjang)
   const priceSection = priceStats.visible
     ? el(
         'section',
@@ -112,13 +114,12 @@ export function createSummaryPanel({
         ),
         el(
           'div',
-          { className: 'summary-price-total' },
+          { className: 'summary-price-total tabular-nums' },
           priceStats.hasPrices ? priceStats.formattedTotal : priceStats.formattedTotal || '-',
         ),
         priceStats.formattedRange
           ? el('div', { className: 'summary-price-range' }, priceStats.formattedRange)
-          : el('div', { className: 'summary-price-disclaimer' }, s.priceEmptyHint),
-        el('div', { className: 'summary-price-disclaimer' }, s.priceRefDisclaimer),
+          : null,
       )
     : null;
 
@@ -142,7 +143,19 @@ export function createSummaryPanel({
   else if (selectedPsuWatts > 0 && power.estimated_w > 0) fillClass = 'telemetry-bar-fill telemetry-bar-fill--ok';
 
   const barFill = el('div', { className: fillClass });
-  barFill.style.width = `${clampedWidth}%`;
+  const hasPrevLoad =
+    typeof prevPsuLoadPct === 'number' && Number.isFinite(prevPsuLoadPct);
+  const startWidth = hasPrevLoad ? Math.min(100, Math.max(0, prevPsuLoadPct)) : clampedWidth;
+  if (!reducedMotion && hasPrevLoad && startWidth !== clampedWidth && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    barFill.style.width = `${startWidth}%`;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        barFill.style.width = `${clampedWidth}%`;
+      });
+    });
+  } else {
+    barFill.style.width = `${clampedWidth}%`;
+  }
 
   const telemetrySection = el(
     'section',
@@ -315,6 +328,5 @@ export function createSummaryPanel({
     telemetrySection,
     issuesSection,
     actionsBar,
-    el('p', { className: 'sample-disclaimer' }, s.summaryDisclaimer),
   );
 }

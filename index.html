@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PartCraft: rakit PC lebih mudah dengan cek kompatibilitas otomatis, estimasi daya & PSU, referensi harga Tokopedia, visualisasi 3D PC, dan kalkulator estimasi FPS.">
-  <title>PartCraft | PC Builder &amp; FPS Calculator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1016'/%3E%3Crect x='7' y='7' width='18' height='18' rx='3' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <meta name="description" content="aPart City: konfigurator rakitan PC, cek kompatibilitas otomatis, estimasi daya &amp; PSU, referensi harga Tokopedia, model 3D casing, dan kalkulator estimasi FPS.">
+  <title>aPart City | PC Builder &amp; FPS Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='6' fill='%23151A23' stroke='%2338BDF8' stroke-width='2.2'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='system-ui,Segoe UI,sans-serif' font-size='14.5' font-weight='800' letter-spacing='-0.5' fill='%23F3F6FA'%3EaP%3C/text%3E%3C/svg%3E">
   <script>
     (function () {
       try {
@@ -20,9 +20,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/base.css?v=2.1">
-  <link rel="stylesheet" href="./css/theme.css?v=2.1">
-  <link rel="stylesheet" href="./css/components.css?v=2.1">
+  <link rel="stylesheet" href="./css/base.css?v=3.1">
+  <link rel="stylesheet" href="./css/theme.css?v=3.1">
+  <link rel="stylesheet" href="./css/components.css?v=3.1">
 </head>
 <body>
   <a class="skip-link" href="#app-main">Lewati ke konten utama</a>
@@ -33,23 +33,29 @@
   <div class="app-shell">
     <header id="app-header" class="site-header" role="banner">
       <div class="container header-inner">
-        <div class="brand">
-          <span class="brand-title">PartCraft</span>
+        <div class="brand-copy">
+          <div class="brand-title-line">
+            <span class="brand-title"><span class="brand-word-light">aPart</span> <span class="brand-word-heavy">City</span></span>
+            <span class="brand-version">v3.0</span>
+          </div>
         </div>
       </div>
+      <div class="header-circuit-trace" aria-hidden="true"></div>
     </header>
+
+    <section id="active-build-window" class="active-build-bar" aria-label="Status rakitan aktif" aria-live="polite"></section>
 
     <div id="app-banner" class="site-banner" role="region" aria-label="Pemberitahuan aplikasi"></div>
 
     <main id="app-main" class="app-main" tabindex="-1">
       <div class="container loading-state">
-        <p>Memuat PartCraft...</p>
+        <p>Memuat aPart City...</p>
       </div>
     </main>
 
     <footer id="app-footer" class="site-footer" role="contentinfo">
       <div class="container footer-inner">
-        <p>PartCraft: estimasi daya, harga referensi Tokopedia, dan FPS bersifat perkiraan kasar untuk panduan perakitan PC.</p>
+        <p class="footer-note">Harga dan FPS hanya perkiraan. Selamat merakit!</p>
       </div>
     </footer>
   </div>
@@ -63,10 +69,10 @@
 
   <noscript>
     <div class="noscript-notice" role="alert">
-      <p>PartCraft membutuhkan JavaScript aktif dan dijalankan melalui server statis lokal (misalnya <code>python3 -m http.server 8000</code>).</p>
+      <p>aPart City membutuhkan JavaScript aktif dan dijalankan melalui server statis lokal (misalnya <code>python3 -m http.server 8000</code>).</p>
     </div>
   </noscript>
 
-  <script type="module" src="./js/main.js?v=2.1"></script>
+  <script type="module" src="./js/main.js?v=3.1"></script>
 </body>
 </html>

@@ -67,6 +67,8 @@ export function createChassisPreview({
   componentsById,
   issues,
   activeDrawerCategory,
+  lastChangedCategory = null,
+  variant = 'card',
   lang,
   onOpenDrawer,
   onOpen3dViewer,
@@ -102,11 +104,12 @@ export function createChassisPreview({
     hoverTooltip.setAttribute('aria-hidden', 'true');
   };
 
-  // Panjang GPU dinamis berdasarkan gpu.specs.length_mm
+  // Panjang & jumlah kipas GPU dinamis berdasarkan gpu.specs.length_mm
   const gpuComp = build.gpu ? componentsById.get(build.gpu) : null;
   const gpuLengthMm = gpuComp && typeof gpuComp.specs?.length_mm === 'number' ? gpuComp.specs.length_mm : 240;
   const clampedMm = Math.min(360, Math.max(170, gpuLengthMm));
   const gpuWidthPx = Math.round(92 + ((clampedMm - 170) / 190) * 86);
+  const gpuFans = gpuComp ? (gpuLengthMm > 290 ? 3 : gpuLengthMm < 175 ? 1 : 2) : 2;
 
   const psuComp = build.psu ? componentsById.get(build.psu) : null;
   const psuLabel = psuComp && psuComp.specs?.wattage ? `PSU ${psuComp.specs.wattage}W` : 'PSU';
@@ -118,6 +121,7 @@ export function createChassisPreview({
   const cpuLabel = cpuComp && cpuComp.specs?.socket ? cpuComp.specs.socket : 'CPU';
   const ramComp = build.ram ? componentsById.get(build.ram) : null;
   const ramLabel = ramComp && ramComp.specs?.type ? ramComp.specs.type : 'RAM';
+  const ramModules = ramComp ? Math.min(4, Math.max(1, Number(ramComp.specs?.modules) || 2)) : 0;
   const mbComp = build.motherboard ? componentsById.get(build.motherboard) : null;
   const mbLabel = mbComp && mbComp.specs?.form_factor ? mbComp.specs.form_factor : 'MB';
   const caseComp = build.case ? componentsById.get(build.case) : null;
@@ -135,6 +139,8 @@ export function createChassisPreview({
     const filled = Boolean(partName);
     const severity = getZoneSeverity(category, build, issues);
     const isActive = activeDrawerCategory === category;
+    const isJustAdded =
+      filled && (lastChangedCategory === category || lastChangedCategory === 'all');
     const catInfo = s.categories[category] || { label: category };
     const zoneId = `chassis-zone-${category}`;
 
@@ -143,6 +149,7 @@ export function createChassisPreview({
       filled ? 'chassis-zone--filled' : '',
       severity ? `chassis-zone--${severity}` : '',
       isActive ? 'chassis-zone--active' : '',
+      isJustAdded ? 'chassis-zone--just-added' : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -204,15 +211,26 @@ export function createChassisPreview({
     ),
   );
 
+  const coolerShapes =
+    coolerComp && coolerComp.specs?.type !== 'aio'
+      ? [
+          svgEl('rect', { class: 'zone-shape', x: 96, y: 19, width: 122, height: 25, rx: 4 }),
+          svgEl('line', { class: 'zone-shape', x1: 112, y1: 23, x2: 112, y2: 40 }),
+          svgEl('line', { class: 'zone-shape', x1: 128, y1: 23, x2: 128, y2: 40 }),
+          svgEl('line', { class: 'zone-shape', x1: 186, y1: 23, x2: 186, y2: 40 }),
+          svgEl('line', { class: 'zone-shape', x1: 202, y1: 23, x2: 202, y2: 40 }),
+        ]
+      : [
+          svgEl('rect', { class: 'zone-shape', x: 52, y: 20, width: 210, height: 24, rx: 4 }),
+          svgEl('circle', { class: 'zone-shape', cx: 92, cy: 32, r: 7 }),
+          svgEl('circle', { class: 'zone-shape', cx: 157, cy: 32, r: 7 }),
+          svgEl('circle', { class: 'zone-shape', cx: 222, cy: 32, r: 7 }),
+        ];
+
   svg.appendChild(
     makeZone(
       'cooler',
-      [
-        svgEl('rect', { class: 'zone-shape', x: 52, y: 20, width: 210, height: 24, rx: 4 }),
-        svgEl('circle', { class: 'zone-shape', cx: 92, cy: 32, r: 7 }),
-        svgEl('circle', { class: 'zone-shape', cx: 157, cy: 32, r: 7 }),
-        svgEl('circle', { class: 'zone-shape', cx: 222, cy: 32, r: 7 }),
-      ],
+      coolerShapes,
       { x: 157, y: 35, anchor: 'middle' },
       coolerLabel,
     ),
@@ -239,41 +257,88 @@ export function createChassisPreview({
     ),
   );
 
+  const ramStickXs = [152, 166, 180, 194];
+  const ramActiveIndices =
+    ramModules === 4 ? [0, 1, 2, 3] : ramModules === 2 ? [1, 3] : ramModules === 1 ? [1] : [];
+  const ramShapes = ramStickXs.map((xPos, idx) =>
+    svgEl('rect', {
+      class:
+        ramModules > 0 && !ramActiveIndices.includes(idx)
+          ? 'zone-shape zone-shape--idle'
+          : 'zone-shape',
+      x: xPos,
+      y: 70,
+      width: 10,
+      height: 56,
+      rx: 2,
+    }),
+  );
+
   svg.appendChild(
     makeZone(
       'ram',
-      [
-        svgEl('rect', { class: 'zone-shape', x: 152, y: 70, width: 10, height: 56, rx: 2 }),
-        svgEl('rect', { class: 'zone-shape', x: 166, y: 70, width: 10, height: 56, rx: 2 }),
-        svgEl('rect', { class: 'zone-shape', x: 180, y: 70, width: 10, height: 56, rx: 2 }),
-        svgEl('rect', { class: 'zone-shape', x: 194, y: 70, width: 10, height: 56, rx: 2 }),
-      ],
+      ramShapes,
       { x: 178, y: 66, anchor: 'middle' },
       ramLabel,
     ),
   );
 
+  const gpuShapes = [
+    svgEl('rect', { class: 'zone-shape', x: 38, y: 138, width: gpuWidthPx, height: 32, rx: 4 }),
+  ];
+  for (let i = 0; i < gpuFans; i += 1) {
+    const fanCx = Math.round(38 + ((i + 0.5) / gpuFans) * gpuWidthPx);
+    gpuShapes.push(
+      svgEl('circle', {
+        class: 'zone-shape',
+        cx: fanCx,
+        cy: 154,
+        r: gpuFans === 3 ? 7.5 : 9,
+      }),
+    );
+  }
+
   svg.appendChild(
     makeZone(
       'gpu',
-      [
-        svgEl('rect', { class: 'zone-shape', x: 38, y: 138, width: gpuWidthPx, height: 32, rx: 4 }),
-        svgEl('circle', { class: 'zone-shape', cx: 64, cy: 154, r: 9 }),
-        svgEl('circle', { class: 'zone-shape', cx: 38 + Math.max(54, Math.round(gpuWidthPx * 0.65)), cy: 154, r: 9 }),
-      ],
+      gpuShapes,
       { x: 38 + Math.round(gpuWidthPx / 2), y: 157, anchor: 'middle' },
       gpuComp ? `GPU ${gpuLengthMm}mm` : 'GPU',
     ),
   );
 
+  const storageShapes = [
+    svgEl('rect', { class: 'zone-shape', x: 248, y: 78, width: 54, height: 86, rx: 4 }),
+    svgEl('rect', {
+      class: storageCount >= 1 ? 'zone-shape' : 'zone-shape zone-shape--idle',
+      x: 254,
+      y: 85,
+      width: 42,
+      height: 18,
+      rx: 2,
+    }),
+    svgEl('rect', {
+      class: storageCount >= 2 ? 'zone-shape' : 'zone-shape zone-shape--idle',
+      x: 254,
+      y: 112,
+      width: 42,
+      height: 18,
+      rx: 2,
+    }),
+    svgEl('rect', {
+      class: storageCount >= 3 ? 'zone-shape' : 'zone-shape zone-shape--idle',
+      x: 254,
+      y: 139,
+      width: 42,
+      height: 18,
+      rx: 2,
+    }),
+  ];
+
   svg.appendChild(
     makeZone(
       'storage',
-      [
-        svgEl('rect', { class: 'zone-shape', x: 248, y: 78, width: 54, height: 86, rx: 4 }),
-        svgEl('line', { class: 'zone-shape', x1: 254, y1: 106, x2: 296, y2: 106 }),
-        svgEl('line', { class: 'zone-shape', x1: 254, y1: 134, x2: 296, y2: 134 }),
-      ],
+      storageShapes,
       { x: 275, y: 72, anchor: 'middle' },
       storageLabel,
     ),
@@ -291,27 +356,43 @@ export function createChassisPreview({
     ),
   );
 
+  const open3dBtn = onOpen3dViewer
+    ? el(
+        'button',
+        {
+          id: 'btn-open-3d-viewer',
+          type: 'button',
+          className: 'btn btn-accent-outline btn-sm',
+          'aria-haspopup': 'dialog',
+          onClick: () => onOpen3dViewer(build, null, 'btn-open-3d-viewer'),
+        },
+        createIcon('cube3d', 15),
+        s.model3dBtn,
+      )
+    : null;
+
+  if (variant === 'hero') {
+    return el(
+      'div',
+      { className: 'chassis-stage chassis-stage--hero' },
+      el(
+        'div',
+        { className: 'chassis-stage-bar' },
+        el('span', { id: 'chassis-preview-title', className: 'chassis-card-title' }, s.chassisTitle),
+        open3dBtn,
+      ),
+      el('div', { className: 'chassis-svg-wrap chassis-svg-wrap--hero' }, svg, hoverTooltip),
+    );
+  }
+
   return el(
     'section',
-    { className: 'chassis-card corner-frame', 'aria-labelledby': 'chassis-preview-title' },
+    { className: 'chassis-card', 'aria-labelledby': 'chassis-preview-title' },
     el(
       'div',
       { className: 'chassis-card-head' },
       el('h2', { id: 'chassis-preview-title', className: 'chassis-card-title' }, s.chassisTitle),
-      onOpen3dViewer
-        ? el(
-            'button',
-            {
-              id: 'btn-open-3d-viewer',
-              type: 'button',
-              className: 'btn btn-accent-outline btn-sm',
-              'aria-haspopup': 'dialog',
-              onClick: () => onOpen3dViewer(build, null, 'btn-open-3d-viewer'),
-            },
-            createIcon('cube3d', 15),
-            s.model3dBtn,
-          )
-        : null,
+      open3dBtn,
     ),
     el('div', { className: 'chassis-svg-wrap' }, svg, hoverTooltip),
   );

@@ -1,7 +1,7 @@
 {
-  "name": "website-pc-builder-id",
-  "version": "1.0.0",
-  "description": "Website PC Builder berbahasa Indonesia (v1) dengan pengecekan kompatibilitas, estimasi daya, dan berbagi build via URL hash.",
+  "name": "apart-city",
+  "version": "3.0.0",
+  "description": "aPart City: PC Builder & FPS Calculator (vanilla HTML5/CSS3/ES modules, zero frameworks/CDN) with v2.1 Dark & Light themes + 4 accents, pictures-first live PC hero, bespoke SVG hardware art, 16-game FPS estimator, and embedded Tier 04 3D chassis & airflow rating.",
   "type": "module",
   "private": true,
   "scripts": {

@@ -27,7 +27,7 @@ function getFocusableElements(container) {
   );
 }
 
-export function renderModel3dOverlay(root, model3dState, { componentsById, lang, onClose }) {
+export function renderModel3dOverlay(root, model3dState, { db = null, componentsById, lang, onClose }) {
   if (!root) return;
   detachListeners();
 
@@ -73,8 +73,10 @@ export function renderModel3dOverlay(root, model3dState, { componentsById, lang,
 
   const pc3d = createPcModel3d({
     build: model3dState.build,
+    db,
     componentsById,
     lang,
+    embedded: false,
   });
 
   const sheet = el(
@@ -94,7 +96,7 @@ export function renderModel3dOverlay(root, model3dState, { componentsById, lang,
         createIcon('cube3d', 22),
         el(
           'div',
-          {},
+          { className: 'overlay-tab-title-copy' },
           el('h2', { id: 'model3d-overlay-title', className: 'overlay-tab-title' }, titleLabel),
           el('p', { className: 'overlay-tab-sub' }, s.model3dTabSub),
         ),

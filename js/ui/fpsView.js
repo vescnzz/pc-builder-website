@@ -44,12 +44,15 @@ export function createFpsView({
   prefs,
   resolution,
   quality,
+  genre = 'all',
   onChangeResolution,
   onChangeQuality,
+  onChangeGenre,
   onBackToBuilder,
 }) {
   const s = getStrings(prefs.lang);
   const result = estimateFps(build, db, { resolution, quality });
+  const activeGenre = genre === 'esports' || genre === 'aaa' ? genre : 'all';
 
   // Header & tombol kembali ke PC Builder
   const heroHeader = el(
@@ -61,7 +64,7 @@ export function createFpsView({
       el(
         'div',
         { className: 'fps-masthead-copy' },
-        el('span', { className: 'masthead-kicker' }, 'PARTCRAFT | BENCHMARK ESTIMATOR'),
+        el('span', { className: 'masthead-kicker' }, 'APART CITY | BENCHMARK ESTIMATOR'),
         el('h2', { id: 'fps-view-title', className: 'masthead-title' }, s.fpsTitle),
         el('p', { className: 'masthead-desc' }, s.fpsSubtitle),
       ),
@@ -199,8 +202,18 @@ export function createFpsView({
     ),
   );
 
-  // Daftar 8 Game Populer
+  // Daftar 16 Game Populer (skala bar & hero KPI tetap berpatokan ke seluruh 16 game)
   const maxGameFps = Math.max(144, ...result.games.map((g) => g.avgFps || 0));
+  const visibleGames =
+    activeGenre === 'all'
+      ? result.games
+      : result.games.filter((g) => g.genre === activeGenre);
+
+  const genreFilters = [
+    { key: 'all', id: 'fps-genre-all', label: s.fpsGenreAll },
+    { key: 'esports', id: 'fps-genre-esports', label: s.fpsGenreEsportsCount },
+    { key: 'aaa', id: 'fps-genre-aaa', label: s.fpsGenreAaaCount },
+  ];
 
   const gamesList = el(
     'section',
@@ -210,15 +223,42 @@ export function createFpsView({
       { className: 'fps-games-head' },
       el('h3', { id: 'fps-games-heading', className: 'tier-title' }, s.fpsGamesHeading),
       el(
-        'span',
-        { className: 'slot-compat-count mono' },
-        `${s.fpsResLabels[result.resolution] || result.resolution} · ${s.fpsQualLabels[result.quality] || result.quality}`,
+        'div',
+        { className: 'fps-games-head-right' },
+        el(
+          'div',
+          {
+            className: 'fps-genre-filter',
+            role: 'group',
+            'aria-label': s.fpsGenreFilterLabel,
+          },
+          genreFilters.map((gf) =>
+            el(
+              'button',
+              {
+                id: gf.id,
+                type: 'button',
+                className: 'prefs-choice-btn fps-genre-btn',
+                'aria-pressed': String(activeGenre === gf.key),
+                onClick: () => {
+                  if (typeof onChangeGenre === 'function') onChangeGenre(gf.key);
+                },
+              },
+              gf.label,
+            ),
+          ),
+        ),
+        el(
+          'span',
+          { className: 'slot-compat-count mono' },
+          `${s.fpsResLabels[result.resolution] || result.resolution} | ${s.fpsQualLabels[result.quality] || result.quality}`,
+        ),
       ),
     ),
     el(
       'ul',
       { className: 'fps-games-list' },
-      result.games.map((game) => {
+      visibleGames.map((game) => {
         const pct = Math.min(100, Math.max(4, Math.round((game.avgFps / maxGameFps) * 100)));
         const barFill = el('div', { className: getBarFillClass(game.rating) });
         barFill.style.width = `${pct}%`;

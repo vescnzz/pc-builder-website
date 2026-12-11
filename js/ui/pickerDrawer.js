@@ -12,6 +12,7 @@
 import { MAX_STORAGE_ITEMS } from '../logic/constants.js';
 import { filterCompatibleOptions } from '../logic/compatibility.js';
 import { el, clearEl, createIcon } from './dom.js';
+import { createPartVisual } from './partArt.js';
 import { getStrings } from './i18n.js';
 import {
   formatComponentTitle,
@@ -272,16 +273,25 @@ function renderCatalogRows(listMount, countEl, props) {
           { className: 'catalog-row-main' },
           el(
             'div',
-            { className: 'catalog-row-head' },
-            el('span', { className: 'catalog-brand' }, component.brand),
-            el('h3', { className: 'catalog-name' }, component.name),
+            { className: 'catalog-row-identity' },
+            createPartVisual(component, { size: 'md', category, className: 'catalog-part-visual' }),
+            el(
+              'div',
+              { className: 'catalog-row-summary' },
+              el(
+                'div',
+                { className: 'catalog-row-head' },
+                el('span', { className: 'catalog-brand' }, component.brand),
+                el('h3', { className: 'catalog-name' }, component.name),
+              ),
+              el(
+                'ul',
+                { className: 'spec-chips' },
+                chips.map((c) => el('li', { className: 'spec-chip' }, c)),
+              ),
+              priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
+            ),
           ),
-          el(
-            'ul',
-            { className: 'spec-chips' },
-            chips.map((c) => el('li', { className: 'spec-chip' }, c)),
-          ),
-          priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
           el(
             'div',
             { className: 'shop-links-bar' },

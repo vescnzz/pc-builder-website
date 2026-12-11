@@ -1,10 +1,11 @@
 /**
- * Tab Pengaturan Penuh dengan Ikon Gear di #settings-root (v2.0).
+ * Tab Pengaturan Penuh dengan Ikon Gear di #settings-root (aPart City v3.0).
  * Latar belakang buram (backdrop-filter: blur(8px)), fokus terperangkap,
  * dan tombol Escape / tutup mengembalikan fokus ke #btn-open-settings.
  *
  * Mencakup:
- * - Tema Gelap/Terang, 4 Aksen, Kepadatan, Bahasa ID/EN, Tampilan Harga (default IDR Ref. Tokopedia)
+ * - Tema Gelap / Terang (v2.1 default Dark), 4 Aksen, Kepadatan,
+ *   Bahasa ID/EN, Tampilan Harga (default IDR Ref. Tokopedia)
  * - Toggle showIgpuWarning (peringatan CPU tanpa iGPU)
  * - Toggle showComponentDescriptions (deskripsi pengenalan tiap komponen untuk pemula)
  */
@@ -84,7 +85,7 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
     el(
       'div',
       { className: 'settings-grid' },
-      // Tema
+      // Tema (Dark default pertama, Light kedua)
       el(
         'div',
         { className: 'prefs-group' },
@@ -101,7 +102,7 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
               'aria-pressed': String(prefs.theme === 'dark'),
               onClick: () => onUpdatePrefs({ theme: 'dark' }),
             },
-            createIcon('moon', 14),
+            createIcon('moon', 15),
             s.themeDark,
           ),
           el(
@@ -113,7 +114,7 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
               'aria-pressed': String(prefs.theme === 'light'),
               onClick: () => onUpdatePrefs({ theme: 'light' }),
             },
-            createIcon('sun', 14),
+            createIcon('sun', 15),
             s.themeLight,
           ),
         ),

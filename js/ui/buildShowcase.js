@@ -12,6 +12,7 @@ import { CATEGORIES } from '../logic/constants.js';
 import { checkCompatibility } from '../logic/compatibility.js';
 import { estimatePower } from '../logic/power.js';
 import { el, clearEl, createIcon } from './dom.js';
+import { createPartVisual } from './partArt.js';
 import { getStrings } from './i18n.js';
 import {
   formatComponentTitle,
@@ -46,7 +47,7 @@ function getFocusableElements(container) {
 export function buildShoppingListText({ name, build, componentsById, power, priceStats, lang }) {
   const s = getStrings(lang);
   const lines = [];
-  lines.push(`=== ${name || s.showcaseActiveBuild} (PartCraft) ===`);
+  lines.push(`=== ${name || s.showcaseActiveBuild} (aPart City) ===`);
 
   for (const cat of CATEGORIES) {
     const catLabel = s.categories[cat]?.short || cat;
@@ -242,16 +243,25 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
           { className: 'showcase-part-item' },
           el(
             'div',
-            { className: 'showcase-part-top' },
+            { className: 'showcase-part-head-row' },
+            createPartVisual(comp, { size: 'lg', category: cat }),
             el(
               'div',
-              { className: 'slot-category-row' },
-              el('span', { className: 'status-tag status-tag--accent mono' }, cat === 'storage' ? `${catInfo.short} #${idx + 1}` : catInfo.short),
-              el('span', { className: 'slot-part-title' }, title),
+              { className: 'showcase-part-details' },
+              el(
+                'div',
+                { className: 'showcase-part-top' },
+                el(
+                  'div',
+                  { className: 'slot-category-row' },
+                  el('span', { className: 'status-tag status-tag--accent mono' }, cat === 'storage' ? `${catInfo.short} #${idx + 1}` : catInfo.short),
+                  el('span', { className: 'slot-part-title' }, title),
+                ),
+                priceText ? el('span', { className: 'slot-price-strong' }, priceText) : null,
+              ),
+              specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
             ),
-            priceText ? el('span', { className: 'slot-price-strong' }, priceText) : null,
           ),
-          specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
           el(
             'div',
             { className: 'shop-links-bar' },

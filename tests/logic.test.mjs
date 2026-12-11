@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   BASE_SYSTEM_WATTS,
@@ -23,6 +24,11 @@ import {
   canCalculateFps,
   estimateFps
 } from "../js/logic/fps.js";
+import {
+  AIRFLOW_RATINGS,
+  calculateCaseVolumeLiters,
+  estimateAirflow
+} from "../js/logic/airflow.js";
 
 /**
  * Fixture data mandiri (tidak bergantung pada data/components.json)
@@ -671,7 +677,7 @@ describe("estimatePower()", () => {
   });
 });
 
-describe("checkCompatibility() — build kosong, parsial, dan valid penuh", () => {
+describe("checkCompatibility() - build kosong, parsial, dan valid penuh", () => {
   it("mengembalikan issues kosong untuk build kosong", () => {
     const { issues } = checkCompatibility(createEmptyBuild(), FIXTURE_DB);
     assert.deepEqual(issues, []);
@@ -724,7 +730,7 @@ describe("checkCompatibility() — build kosong, parsial, dan valid penuh", () =
   });
 });
 
-describe("checkCompatibility() — seluruh 10 aturan kompatibilitas (lulus & gagal)", () => {
+describe("checkCompatibility() - seluruh 10 aturan kompatibilitas (lulus & gagal)", () => {
   it("Aturan 1: cpu-motherboard-socket (lulus vs gagal)", () => {
     const pass = checkCompatibility(
       {
@@ -1318,10 +1324,10 @@ const FPS_TEST_DB = {
 };
 
 describe("fps.js - canCalculateFps() & estimateFps()", () => {
-  it("mengekspor konstanta resolusi, kualitas, dan 8 game populer sesuai kontrak", () => {
+  it("mengekspor konstanta resolusi, kualitas, dan 16 game populer sesuai kontrak", () => {
     assert.deepEqual(FPS_RESOLUTIONS, ["1080p", "1440p", "4k"]);
     assert.deepEqual(FPS_QUALITIES, ["low", "medium", "high", "ultra"]);
-    assert.equal(FPS_GAMES.length, 8);
+    assert.equal(FPS_GAMES.length, 16);
     assert.deepEqual(
       FPS_GAMES.map((g) => g.id),
       [
@@ -1329,11 +1335,35 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
         "cs2",
         "fortnite",
         "apex-legends",
+        "rainbow-six-siege-x",
+        "dota-2",
+        "overwatch-2",
+        "pubg",
         "gta-v",
         "rdr2",
         "cyberpunk-2077",
-        "black-myth-wukong"
+        "black-myth-wukong",
+        "forza-horizon-5",
+        "elden-ring",
+        "monster-hunter-wilds",
+        "alan-wake-2"
       ]
+    );
+    assert.equal(
+      FPS_GAMES.filter((g) => g.genre === "esports").length,
+      8
+    );
+    assert.equal(
+      FPS_GAMES.filter((g) => g.genre === "aaa").length,
+      8
+    );
+    assert.deepEqual(
+      FPS_GAMES.find((g) => g.id === "rainbow-six-siege-x"),
+      {
+        id: "rainbow-six-siege-x",
+        title: "Rainbow Six Siege X",
+        genre: "esports"
+      }
     );
   });
 
@@ -1375,14 +1405,19 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
     assert.equal(est.ready, true);
     assert.equal(est.mode, "igpu");
     assert.ok(est.gpuScore >= 18 && est.gpuScore <= 24);
-    assert.equal(est.games.length, 8);
+    assert.equal(est.games.length, 16);
     assert.equal(est.bottleneck, "gpu-bound");
 
     const valorant = est.games.find((g) => g.id === "valorant");
+    const r6x = est.games.find((g) => g.id === "rainbow-six-siege-x");
     const wukong = est.games.find((g) => g.id === "black-myth-wukong");
     assert.ok(valorant.avgFps > wukong.avgFps);
+    assert.ok(r6x && r6x.avgFps > wukong.avgFps);
     assert.ok(valorant.low1Fps >= Math.floor(valorant.avgFps * 0.65));
     assert.ok(valorant.low1Fps <= valorant.avgFps);
+    for (const g of est.games) {
+      assert.ok(g.low1Fps >= 1 && g.low1Fps <= g.avgFps);
+    }
   });
 
   it("rakitan mid-range (Ryzen 5 5600 + RTX 4060) 1080p High menghasilkan baseline seimbang & akurat", () => {
@@ -1403,13 +1438,19 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
     assert.equal(est.bottleneck, "balanced");
     assert.equal(est.vramWarning, false);
     assert.equal(est.ramSummary, "16GB DDR4-3200");
-    assert.equal(est.games.length, 8);
+    assert.equal(est.games.length, 16);
 
     const cyberpunk = est.games.find((g) => g.id === "cyberpunk-2077");
     const valorant = est.games.find((g) => g.id === "valorant");
+    const r6x = est.games.find((g) => g.id === "rainbow-six-siege-x");
+    const forza = est.games.find((g) => g.id === "forza-horizon-5");
+    const alanWake = est.games.find((g) => g.id === "alan-wake-2");
     assert.ok(cyberpunk.avgFps >= 60 && cyberpunk.avgFps <= 95);
     assert.ok(valorant.avgFps >= 240);
     assert.equal(valorant.rating, "competitive");
+    assert.ok(r6x && r6x.avgFps >= 200 && r6x.avgFps <= 260);
+    assert.equal(r6x.rating, "ultra-smooth");
+    assert.ok(forza && alanWake && forza.avgFps > alanWake.avgFps);
   });
 
   it("rakitan flagship (Ryzen 7 9800X3D + RTX 5090) 4K Ultra tetap lancar tinggi tanpa vramWarning", () => {
@@ -1427,11 +1468,16 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
     assert.equal(est.gpuScore, 365);
     assert.equal(est.cpuScore, 190);
     assert.equal(est.vramWarning, false);
+    assert.equal(est.games.length, 16);
     assert.ok(est.averageFps >= 144);
     assert.equal(est.tierId, "ultra-smooth");
 
+    const r6x = est.games.find((g) => g.id === "rainbow-six-siege-x");
     const wukong = est.games.find((g) => g.id === "black-myth-wukong");
+    const alanWake = est.games.find((g) => g.id === "alan-wake-2");
+    assert.ok(r6x && r6x.avgFps >= 240);
     assert.ok(wukong.avgFps >= 60);
+    assert.ok(alanWake && alanWake.avgFps >= 60);
   });
 
   it("menjamin monotonisitas ketat: 1080p >= 1440p >= 4k dan low >= medium >= high >= ultra", () => {
@@ -1461,12 +1507,21 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
           quality
         });
 
+        assert.equal(r1080.games.length, 16);
         assert.ok(r1080.averageFps >= r1440.averageFps);
         assert.ok(r1440.averageFps >= r4k.averageFps);
 
         for (let i = 0; i < r1080.games.length; i++) {
           assert.ok(r1080.games[i].avgFps >= r1440.games[i].avgFps);
           assert.ok(r1440.games[i].avgFps >= r4k.games[i].avgFps);
+          assert.ok(
+            r1080.games[i].low1Fps >= 1 &&
+              r1080.games[i].low1Fps <= r1080.games[i].avgFps
+          );
+          assert.ok(
+            r4k.games[i].low1Fps >= 1 &&
+              r4k.games[i].low1Fps <= r4k.games[i].avgFps
+          );
         }
       }
 
@@ -1489,6 +1544,7 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
           quality: "ultra"
         });
 
+        assert.equal(qLow.games.length, 16);
         assert.ok(qLow.averageFps >= qMed.averageFps);
         assert.ok(qMed.averageFps >= qHigh.averageFps);
         assert.ok(qHigh.averageFps >= qUltra.averageFps);
@@ -1584,5 +1640,548 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
       }).vramWarning,
       false
     );
+  });
+});
+
+const CATALOG_DB = JSON.parse(
+  readFileSync(new URL("../data/components.json", import.meta.url), "utf8")
+);
+
+const AIRFLOW_TEST_COMPONENTS = [
+  {
+    id: "case-af-mesh-mid",
+    category: "case",
+    brand: "Test",
+    name: "Mesh Mid Tower",
+    price_idr: 1500000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["ATX", "mATX", "ITX"],
+      max_gpu_length_mm: 360,
+      max_cooler_height_mm: 170,
+      height_mm: 490,
+      width_mm: 235,
+      depth_mm: 480,
+      front_panel: "mesh",
+      fan_slots: { front: 3, top: 3, rear: 1 },
+      style: "mid-tower"
+    }
+  },
+  {
+    id: "case-af-glass-cube",
+    category: "case",
+    brand: "Test",
+    name: "Glass Cube",
+    price_idr: 1300000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["ITX"],
+      max_gpu_length_mm: 330,
+      max_cooler_height_mm: 180,
+      height_mm: 460,
+      width_mm: 265,
+      depth_mm: 265,
+      front_panel: "glass",
+      fan_slots: { front: 0, top: 1, rear: 1 },
+      style: "cube"
+    }
+  },
+  {
+    id: "case-af-solid-mini",
+    category: "case",
+    brand: "Test",
+    name: "Solid Mini",
+    price_idr: 900000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["ITX"],
+      max_gpu_length_mm: 280,
+      max_cooler_height_mm: 140,
+      height_mm: 240,
+      width_mm: 160,
+      depth_mm: 320,
+      front_panel: "solid",
+      fan_slots: { front: 0, top: 0, rear: 1 },
+      style: "mini"
+    }
+  },
+  {
+    id: "case-af-aio-top",
+    category: "case",
+    brand: "Test",
+    name: "Solid Mini AIO",
+    price_idr: 1900000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["ITX"],
+      max_gpu_length_mm: 320,
+      max_cooler_height_mm: 55,
+      height_mm: 244,
+      width_mm: 140,
+      depth_mm: 326,
+      front_panel: "solid",
+      fan_slots: { front: 0, top: 2, rear: 0 },
+      style: "mini"
+    }
+  },
+  {
+    id: "case-af-boundary-70",
+    category: "case",
+    brand: "Test",
+    name: "Boundary 70",
+    price_idr: 800000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      form_factors_supported: ["mATX", "ITX"],
+      max_gpu_length_mm: 360,
+      max_cooler_height_mm: 170,
+      height_mm: 350,
+      width_mm: 220,
+      depth_mm: 300,
+      front_panel: "mesh",
+      fan_slots: { front: 1, top: 1, rear: 1 },
+      style: "mini"
+    }
+  },
+  {
+    id: "gpu-af-320",
+    category: "gpu",
+    brand: "Test",
+    name: "GPU 320mm",
+    price_idr: 5000000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { chipset: "RTX 4070", vram_gb: 12, tgp_w: 200, length_mm: 320 }
+  },
+  {
+    id: "gpu-af-321",
+    category: "gpu",
+    brand: "Test",
+    name: "GPU 321mm",
+    price_idr: 5100000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { chipset: "RTX 4070", vram_gb: 12, tgp_w: 200, length_mm: 321 }
+  },
+  {
+    id: "gpu-af-341",
+    category: "gpu",
+    brand: "Test",
+    name: "GPU 341mm",
+    price_idr: 5200000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { chipset: "RTX 4080", vram_gb: 16, tgp_w: 320, length_mm: 341 }
+  },
+  {
+    id: "gpu-af-365",
+    category: "gpu",
+    brand: "Test",
+    name: "GPU 365mm",
+    price_idr: 5300000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { chipset: "RTX 5090", vram_gb: 32, tgp_w: 575, length_mm: 365 }
+  },
+  {
+    id: "cool-af-154",
+    category: "cooler",
+    brand: "Test",
+    name: "Air 154mm",
+    price_idr: 400000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { type: "air", sockets_supported: ["AM5"], height_mm: 154 }
+  },
+  {
+    id: "cool-af-155",
+    category: "cooler",
+    brand: "Test",
+    name: "Air 155mm",
+    price_idr: 450000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { type: "air", sockets_supported: ["AM5"], height_mm: 155 }
+  },
+  {
+    id: "cool-af-163",
+    category: "cooler",
+    brand: "Test",
+    name: "Air 163mm",
+    price_idr: 650000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { type: "air", sockets_supported: ["AM5"], height_mm: 163 }
+  },
+  {
+    id: "cool-af-175",
+    category: "cooler",
+    brand: "Test",
+    name: "Air 175mm",
+    price_idr: 950000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { type: "air", sockets_supported: ["AM5"], height_mm: 175 }
+  },
+  {
+    id: "cool-af-aio",
+    category: "cooler",
+    brand: "Test",
+    name: "AIO 240",
+    price_idr: 1400000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: { type: "aio", sockets_supported: ["AM5"], height_mm: null }
+  }
+];
+
+const AIRFLOW_TEST_DB = {
+  schema_version: 1,
+  currency: "IDR",
+  note: "Fixture uji airflow",
+  components: AIRFLOW_TEST_COMPONENTS
+};
+
+describe("data/components.json - spesifikasi fisik dan airflow 26 casing", () => {
+  it("mempertahankan 303 komponen dan melengkapi seluruh 26 casing dengan dimensi, panel, fan_slots, dan style valid", () => {
+    assert.equal(CATALOG_DB.components.length, 303);
+    const cases = CATALOG_DB.components.filter((c) => c.category === "case");
+    assert.equal(cases.length, 26);
+
+    const validPanels = new Set(["mesh", "glass", "solid"]);
+    const validStyles = new Set(["mid-tower", "cube", "mini"]);
+
+    for (const c of cases) {
+      const sp = c.specs;
+      assert.ok(Array.isArray(sp.form_factors_supported) && sp.form_factors_supported.length > 0, c.id);
+      assert.ok(Number.isInteger(sp.max_gpu_length_mm) && sp.max_gpu_length_mm > 0, c.id);
+      assert.ok(Number.isInteger(sp.max_cooler_height_mm) && sp.max_cooler_height_mm > 0, c.id);
+
+      for (const dimKey of ["height_mm", "width_mm", "depth_mm"]) {
+        assert.ok(
+          Number.isInteger(sp[dimKey]) && sp[dimKey] > 100 && sp[dimKey] <= 750,
+          `${c.id} invalid ${dimKey}`
+        );
+      }
+      assert.ok(validPanels.has(sp.front_panel), `${c.id} invalid front_panel`);
+      assert.ok(validStyles.has(sp.style), `${c.id} invalid style`);
+      assert.ok(sp.fan_slots && typeof sp.fan_slots === "object", `${c.id} missing fan_slots`);
+      for (const zone of ["front", "top", "rear"]) {
+        assert.ok(
+          Number.isInteger(sp.fan_slots[zone]) && sp.fan_slots[zone] >= 0 && sp.fan_slots[zone] <= 6,
+          `${c.id} invalid fan_slots.${zone}`
+        );
+      }
+
+      const vol = calculateCaseVolumeLiters(c);
+      assert.ok(typeof vol === "number" && vol > 5 && vol < 120, `${c.id} volume out of range`);
+
+      const airflow = estimateAirflow({ ...createEmptyBuild(), case: c.id }, CATALOG_DB);
+      assert.equal(airflow.hasCase, true);
+      assert.ok(Number.isInteger(airflow.score) && airflow.score >= 0 && airflow.score <= 100);
+      assert.ok(AIRFLOW_RATINGS.includes(airflow.rating));
+    }
+  });
+
+  it("memverifikasi dimensi dan profil airflow casing representatif di katalog nyata", () => {
+    const lancool = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-lian-li-lancool-216" },
+      CATALOG_DB
+    );
+    assert.equal(lancool.volumeLiters, 55.5);
+    assert.equal(lancool.frontPanel, "mesh");
+    assert.equal(lancool.rating, "great");
+    assert.equal(lancool.score, 100);
+
+    const q300l = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-cooler-master-masterbox-q300l" },
+      CATALOG_DB
+    );
+    assert.equal(q300l.volumeLiters, 33.9);
+    assert.equal(q300l.rating, "great");
+
+    const tower100 = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-thermaltake-the-tower-100" },
+      CATALOG_DB
+    );
+    assert.equal(tower100.volumeLiters, 32.8);
+    assert.equal(tower100.frontPanel, "glass");
+    assert.equal(tower100.rating, "okay");
+
+    const terra = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-fractal-design-terra" },
+      CATALOG_DB
+    );
+    assert.equal(terra.volumeLiters, 11.4);
+    assert.equal(terra.frontPanel, "solid");
+    assert.equal(terra.rating, "tight");
+    assert.ok(lancool.score > tower100.score && tower100.score > terra.score);
+  });
+});
+
+describe("airflow.js - calculateCaseVolumeLiters() & estimateAirflow()", () => {
+  it("mengekspor AIRFLOW_RATINGS beku dan menghitung volume liter 1 desimal dengan aman", () => {
+    assert.deepEqual(AIRFLOW_RATINGS, ["great", "okay", "tight"]);
+    assert.equal(Object.isFrozen(AIRFLOW_RATINGS), true);
+
+    assert.equal(
+      calculateCaseVolumeLiters({
+        specs: { height_mm: 381, width_mm: 230, depth_mm: 387 }
+      }),
+      33.9
+    );
+    assert.equal(
+      calculateCaseVolumeLiters({
+        specs: { height_mm: 350, width_mm: 205, depth_mm: 460 }
+      }),
+      33
+    );
+    assert.equal(calculateCaseVolumeLiters(null), null);
+    assert.equal(calculateCaseVolumeLiters(undefined), null);
+    assert.equal(calculateCaseVolumeLiters({}), null);
+    assert.equal(
+      calculateCaseVolumeLiters({
+        specs: { height_mm: 0, width_mm: 200, depth_mm: 400 }
+      }),
+      null
+    );
+    assert.equal(
+      calculateCaseVolumeLiters({
+        specs: { height_mm: -10, width_mm: 200, depth_mm: 400 }
+      }),
+      null
+    );
+    assert.equal(
+      calculateCaseVolumeLiters({
+        specs: { height_mm: Number.NaN, width_mm: 200, depth_mm: 400 }
+      }),
+      null
+    );
+  });
+
+  it("mengembalikan hasil kosong standar saat casing tidak dipilih, tidak dikenal, atau salah kategori", () => {
+    const expectedEmpty = {
+      hasCase: false,
+      score: null,
+      rating: null,
+      frontPanel: null,
+      fanSlots: null,
+      totalFanSlots: 0,
+      volumeLiters: null,
+      gpuMarginMm: null,
+      coolerMarginMm: null,
+      factors: {
+        panelScore: 0,
+        fanScore: 0,
+        volumeScore: 0,
+        clearancePenalty: 0
+      }
+    };
+
+    assert.deepEqual(estimateAirflow(createEmptyBuild(), AIRFLOW_TEST_DB), expectedEmpty);
+    assert.deepEqual(estimateAirflow(null, AIRFLOW_TEST_DB), expectedEmpty);
+    assert.deepEqual(
+      estimateAirflow({ ...createEmptyBuild(), case: "case-tidak-ada" }, AIRFLOW_TEST_DB),
+      expectedEmpty
+    );
+    assert.deepEqual(
+      estimateAirflow({ ...createEmptyBuild(), case: "gpu-af-320" }, AIRFLOW_TEST_DB),
+      expectedEmpty
+    );
+  });
+
+  it("memberi rating 'great' untuk mesh mid-tower lapang dan lebih rendah untuk casing kaca/solid ringkas", () => {
+    const meshMid = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-mesh-mid" },
+      AIRFLOW_TEST_DB
+    );
+    assert.deepEqual(meshMid, {
+      hasCase: true,
+      score: 100,
+      rating: "great",
+      frontPanel: "mesh",
+      fanSlots: { front: 3, top: 3, rear: 1 },
+      totalFanSlots: 7,
+      volumeLiters: 55.3,
+      gpuMarginMm: null,
+      coolerMarginMm: null,
+      factors: {
+        panelScore: 42,
+        fanScore: 34,
+        volumeScore: 24,
+        clearancePenalty: 0
+      }
+    });
+
+    const glassCube = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-glass-cube" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(glassCube.rating, "okay");
+    assert.equal(glassCube.score, 53);
+    assert.deepEqual(glassCube.factors, {
+      panelScore: 24,
+      fanScore: 10,
+      volumeScore: 19,
+      clearancePenalty: 0
+    });
+
+    const solidMini = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-solid-mini" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(solidMini.rating, "tight");
+    assert.equal(solidMini.score, 28);
+    assert.deepEqual(solidMini.factors, {
+      panelScore: 16,
+      fanScore: 5,
+      volumeScore: 7,
+      clearancePenalty: 0
+    });
+  });
+
+  it("menurunkan skor secara terukur saat margin GPU dan air cooler makin sempit, serta membatasi skor di 0..100", () => {
+    // Margin GPU >= 40mm -> penalti 0
+    const gpuComfort = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-mesh-mid", gpu: "gpu-af-320" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(gpuComfort.gpuMarginMm, 40);
+    assert.equal(gpuComfort.factors.clearancePenalty, 0);
+    assert.equal(gpuComfort.score, 100);
+
+    // Margin GPU 39mm (< 40) -> penalti +6
+    const gpuMedium = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-mesh-mid", gpu: "gpu-af-321" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(gpuMedium.gpuMarginMm, 39);
+    assert.equal(gpuMedium.factors.clearancePenalty, 6);
+    assert.equal(gpuMedium.score, 94);
+
+    // Margin GPU 19mm (< 20) -> penalti +12
+    const gpuTight = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-mesh-mid", gpu: "gpu-af-341" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(gpuTight.gpuMarginMm, 19);
+    assert.equal(gpuTight.factors.clearancePenalty, 12);
+    assert.equal(gpuTight.score, 88);
+
+    // Margin GPU -5mm (< 0) -> penalti +18
+    const gpuOver = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-mesh-mid", gpu: "gpu-af-365" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(gpuOver.gpuMarginMm, -5);
+    assert.equal(gpuOver.factors.clearancePenalty, 18);
+    assert.equal(gpuOver.score, 82);
+
+    assert.ok(
+      gpuComfort.score > gpuMedium.score &&
+        gpuMedium.score > gpuTight.score &&
+        gpuTight.score > gpuOver.score
+    );
+
+    // Air cooler margin: 16mm -> 0, 15mm -> +4, 7mm -> +9, -5mm -> +14
+    const coolComfort = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-boundary-70", cooler: "cool-af-154" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(coolComfort.coolerMarginMm, 16);
+    assert.equal(coolComfort.score, 70);
+    assert.equal(coolComfort.rating, "great");
+
+    const coolMild = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-boundary-70", cooler: "cool-af-155" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(coolMild.coolerMarginMm, 15);
+    assert.equal(coolMild.factors.clearancePenalty, 4);
+    assert.equal(coolMild.score, 66);
+    assert.equal(coolMild.rating, "okay");
+
+    const coolTight = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-boundary-70", cooler: "cool-af-163" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(coolTight.coolerMarginMm, 7);
+    assert.equal(coolTight.factors.clearancePenalty, 9);
+    assert.equal(coolTight.score, 61);
+
+    const coolOver = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-boundary-70", cooler: "cool-af-175" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(coolOver.coolerMarginMm, -5);
+    assert.equal(coolOver.factors.clearancePenalty, 14);
+    assert.equal(coolOver.score, 56);
+
+    // Penalti ekstrem menumpuk pada casing solid mini (28 - 18 - 14 = -4 -> clamp ke 0)
+    const clampedZero = estimateAirflow(
+      {
+        ...createEmptyBuild(),
+        case: "case-af-solid-mini",
+        gpu: "gpu-af-365",
+        cooler: "cool-af-175"
+      },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(clampedZero.factors.clearancePenalty, 32);
+    assert.equal(clampedZero.score, 0);
+    assert.equal(clampedZero.rating, "tight");
+  });
+
+  it("menangani AIO cooler (coolerMarginMm: null + penalti bila top < 2 && front < 2) dan menerima db array maupun objek", () => {
+    const aioCramped = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-solid-mini", cooler: "cool-af-aio" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(aioCramped.coolerMarginMm, null);
+    assert.equal(aioCramped.factors.clearancePenalty, 6);
+    assert.equal(aioCramped.score, 22);
+
+    const aioSupported = estimateAirflow(
+      { ...createEmptyBuild(), case: "case-af-aio-top", cooler: "cool-af-aio" },
+      AIRFLOW_TEST_DB
+    );
+    assert.equal(aioSupported.coolerMarginMm, null);
+    assert.equal(aioSupported.factors.clearancePenalty, 0);
+    assert.equal(aioSupported.score, 33);
+
+    // Paritas input db objek { components } vs array Component[] tanpa memutasi build
+    const build = {
+      ...createEmptyBuild(),
+      case: "case-af-mesh-mid",
+      gpu: "gpu-af-341",
+      cooler: "cool-af-163"
+    };
+    const snapshot = JSON.stringify(build);
+    const fromObj = estimateAirflow(build, AIRFLOW_TEST_DB);
+    const fromArr = estimateAirflow(build, AIRFLOW_TEST_COMPONENTS);
+    assert.deepEqual(fromArr, fromObj);
+    assert.equal(JSON.stringify(build), snapshot);
+    assert.equal(fromObj.factors.clearancePenalty, 21);
+    assert.equal(fromObj.score, 79);
+    assert.equal(fromObj.rating, "great");
   });
 });

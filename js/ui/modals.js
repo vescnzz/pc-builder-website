@@ -113,6 +113,7 @@ export function renderModal(root, modalState, callbacks) {
       type: 'text',
       id: 'save-build-name',
       className: 'input-control',
+      value: typeof modalState.initialName === 'string' ? modalState.initialName : '',
       placeholder: s.modalSavePlaceholder,
       maxlength: '80',
       required: true,
@@ -516,7 +517,12 @@ export function renderModal(root, modalState, callbacks) {
     const target = initialFocusEl || closeIconBtn;
     if (target && typeof target.focus === 'function') {
       target.focus({ preventScroll: true });
-      if (target instanceof HTMLInputElement && (target.readOnly || target.id === 'rename-build-input')) {
+      if (
+        target instanceof HTMLInputElement &&
+        (target.readOnly ||
+          target.id === 'rename-build-input' ||
+          (target.id === 'save-build-name' && target.value))
+      ) {
         target.select();
       }
     }

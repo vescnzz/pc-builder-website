@@ -1,13 +1,14 @@
 /**
- * Entry point utama PartCraft (v2.1: PC Builder, Model 3D Terpisah & FPS Calculator).
+ * Entry point utama aPart City (v3.0: PC Builder, Bar Rakitan Aktif, Model 3D Terpisah & FPS Calculator).
  *
- * Arsitektur v2.1:
+ * Arsitektur v3.0:
  * - Memuat katalog dari fetch('./data/components.json') dengan fallback stubData.js hanya jika gagal.
  * - Mengimpor seluruh aturan kompatibilitas, estimasi daya, estimasi FPS, codec URL, dan storage
  *   dari js/logic/* dan js/share/* sesuai docs/CONTRACT.md tanpa duplikasi logika.
- * - Mendukung 2 Jendela Utama (PC Builder & FPS Calculator), Tab Pengaturan Gear (#settings-root),
- *   Overlay Model 3D Terpisah (#model3d-root), Tab Build Tersimpan & Toko (#showcase-root),
- *   Slide-Over Catalog Drawer (#drawer-root), Side Rails 1440px, dan bubble toast pojok kanan bawah.
+ * - Mendukung 2 Jendela Utama (PC Builder & FPS Calculator), Bar Status Rakitan Aktif (#active-build-window),
+ *   Tab Pengaturan Gear (#settings-root), Overlay Model 3D Terpisah (#model3d-root),
+ *   Tab Build Tersimpan & Toko (#showcase-root), Slide-Over Catalog Drawer (#drawer-root),
+ *   Side Rails 1280px, dan bubble toast pojok kanan bawah.
  */
 
 import { CATEGORIES, MAX_STORAGE_ITEMS, createEmptyBuild } from './logic/constants.js';
@@ -26,11 +27,18 @@ import { STUB_DB } from './ui/stubData.js';
 import { el, clearEl } from './ui/dom.js';
 import { loadPrefs, savePrefs, applyPrefsToDocument } from './ui/prefs.js';
 import { getStrings } from './ui/i18n.js';
-import { formatComponentTitle } from './ui/format.js';
+import {
+  formatComponentTitle,
+  formatOptionalPrice,
+  calculateBuildPriceStats,
+} from './ui/format.js';
 import { renderHeader, renderBanner, renderFooter } from './ui/header.js';
+import {
+  renderActiveBuildBar,
+  createEmptyActiveBuildMeta,
+} from './ui/activeBuildBar.js';
 import { renderSideRails } from './ui/sideRails.js';
 import { createBuildSheet } from './ui/buildSheet.js';
-import { createChassisPreview } from './ui/chassisPreview.js';
 import { renderModel3dOverlay } from './ui/model3dOverlay.js';
 import { renderPickerDrawer } from './ui/pickerDrawer.js';
 import { renderSettingsTab } from './ui/settingsTab.js';
@@ -42,9 +50,11 @@ import {
   countBuildSelection,
 } from './ui/summaryPanel.js';
 import { renderModal } from './ui/modals.js';
+import { setPartPhotoManifest } from './ui/partArt.js';
 import { showToast } from './ui/toast.js';
 
 const DATA_URL = './data/components.json';
+const PART_PHOTO_MANIFEST_URL = './assets/parts/manifest.json';
 
 const state = {
   db: { schema_version: 1, currency: 'IDR', components: [] },
@@ -55,10 +65,12 @@ const state = {
   activeWindow: 'builder', // 'builder' | 'fps'
   fpsResolution: '1080p',
   fpsQuality: 'high',
+  fpsGenre: 'all', // 'all' | 'esports' | 'aaa'
   model3dOverlay: null, // null | { build, title: string | null, triggerId: string | null }
   settingsTab: null, // null | { triggerId: string | null }
   showcaseTab: null, // null | { selectedName: string, triggerId: string | null }
   build: createEmptyBuild(),
+  activeBuildMeta: createEmptyActiveBuildMeta(),
   drawer: null,
   drawerFilters: {
     query: '',
@@ -70,10 +82,111 @@ const state = {
   modal: null,
   savedBuilds: [],
   lastSyncedHash: '',
+  lastChangedCategory: null, // null | category string | 'all'
+  prevTotalIdr: 0,
+  prevPsuLoadPct: 0,
+  pendingFeedbackAnimation: false,
 };
+
+let activePriceAnimFrame = null;
+
+function prefersReducedMotion() {
+  return Boolean(
+    typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+}
+
+function computeCurrentBuildMetrics(build) {
+  const priceStats = calculateBuildPriceStats(
+    build,
+    state.componentsById,
+    'idr',
+    state.prefs.lang,
+  );
+  const power = estimatePower(build, state.db);
+  const selectedPsu = build.psu ? state.componentsById.get(build.psu) : null;
+  const selectedPsuWatts =
+    selectedPsu && typeof selectedPsu.specs?.wattage === 'number'
+      ? selectedPsu.specs.wattage
+      : 0;
+  const capacityBase = selectedPsuWatts > 0 ? selectedPsuWatts : power.recommended_psu_w;
+  const rawLoadPct =
+    power.estimated_w > 0 && capacityBase > 0
+      ? Math.round((power.estimated_w / capacityBase) * 100)
+      : 0;
+  return {
+    totalIdr: priceStats.hasPrices ? priceStats.totalIdr : 0,
+    psuLoadPct: Math.min(100, Math.max(0, rawLoadPct)),
+  };
+}
+
+function captureBuildFeedbackSnapshot(changedCategory = null) {
+  const metrics = computeCurrentBuildMetrics(state.build);
+  state.prevTotalIdr = metrics.totalIdr;
+  state.prevPsuLoadPct = metrics.psuLoadPct;
+  state.lastChangedCategory = changedCategory;
+  state.pendingFeedbackAnimation = true;
+}
+
+function cancelPriceCountUp() {
+  if (activePriceAnimFrame !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(activePriceAnimFrame);
+    activePriceAnimFrame = null;
+  }
+}
+
+function animatePriceCountUp(fromIdr, toIdr, priceMode, lang) {
+  cancelPriceCountUp();
+  if (!mounts.main || priceMode === 'off' || prefersReducedMotion()) return;
+  if (typeof toIdr !== 'number' || !Number.isFinite(toIdr) || toIdr <= 0) return;
+
+  const targets = Array.from(
+    mounts.main.querySelectorAll('.hero-price-value, .summary-price-total'),
+  );
+  if (targets.length === 0) return;
+
+  const finalText = formatOptionalPrice(toIdr, priceMode, lang);
+  if (!finalText) return;
+
+  const safeFrom =
+    typeof fromIdr === 'number' && Number.isFinite(fromIdr) && fromIdr > 0
+      ? fromIdr
+      : Math.round(toIdr * 0.25);
+
+  if (safeFrom === toIdr || typeof window.requestAnimationFrame !== 'function') {
+    for (const node of targets) node.textContent = finalText;
+    return;
+  }
+
+  const durationMs = 320;
+  const minDisplayIdr = priceMode === 'usd' ? 16000 : 1000;
+  const startTime = typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+
+  const step = (now) => {
+    const currentNow = typeof now === 'number' ? now : Date.now();
+    const progress = Math.min(1, Math.max(0, (currentNow - startTime) / durationMs));
+    const eased = 1 - Math.pow(1 - progress, 3);
+    if (progress >= 1) {
+      for (const node of targets) node.textContent = finalText;
+      activePriceAnimFrame = null;
+      return;
+    }
+    const interpolated = Math.max(minDisplayIdr, Math.round(safeFrom + (toIdr - safeFrom) * eased));
+    const formatted = formatOptionalPrice(interpolated, priceMode, lang) || finalText;
+    for (const node of targets) node.textContent = formatted;
+    activePriceAnimFrame = window.requestAnimationFrame(step);
+  };
+
+  activePriceAnimFrame = window.requestAnimationFrame(step);
+}
 
 const mounts = {
   header: document.getElementById('app-header'),
+  activeBuildBar: document.getElementById('active-build-window'),
   banner: document.getElementById('app-banner'),
   main: document.getElementById('app-main'),
   footer: document.getElementById('app-footer'),
@@ -131,6 +244,20 @@ async function loadComponentDatabase() {
   }
 }
 
+async function loadPartPhotoManifest() {
+  try {
+    const response = await fetch(PART_PHOTO_MANIFEST_URL, { cache: 'no-cache' });
+    if (!response.ok) {
+      setPartPhotoManifest({});
+      return;
+    }
+    const parsed = await response.json();
+    setPartPhotoManifest(parsed && typeof parsed === 'object' ? parsed : {});
+  } catch {
+    setPartPhotoManifest({});
+  }
+}
+
 function sanitizeBuildAgainstDb(rawBuild) {
   const encoded = encodeBuild(rawBuild || createEmptyBuild());
   return encoded ? decodeBuild(encoded, state.db) : createEmptyBuild();
@@ -140,6 +267,45 @@ function ensureValidActiveWindow() {
   if (state.activeWindow === 'fps' && !canCalculateFps(state.build, state.db).ready) {
     state.activeWindow = 'builder';
   }
+}
+
+function syncActiveBuildMetaAfterEdit() {
+  const { totalItems } = countBuildSelection(state.build);
+  if (totalItems === 0) {
+    state.activeBuildMeta = createEmptyActiveBuildMeta();
+    return;
+  }
+  if (state.activeBuildMeta.source === 'empty') {
+    const carriedName =
+      typeof state.activeBuildMeta.name === 'string' && state.activeBuildMeta.name.trim().length > 0
+        ? state.activeBuildMeta.name.trim()
+        : null;
+    state.activeBuildMeta = {
+      source: 'custom',
+      sourceId: null,
+      name: carriedName,
+      isRenamed: Boolean(carriedName),
+      baselineEncoded: '',
+      detachedFrom: null,
+    };
+  }
+}
+
+function getDefaultSaveModalName() {
+  const { totalItems } = countBuildSelection(state.build);
+  if (totalItems === 0) return '';
+  const meta = state.activeBuildMeta;
+  const explicitName = typeof meta.name === 'string' ? meta.name.trim() : '';
+  if (meta.source === 'saved' && explicitName) {
+    return explicitName;
+  }
+  if ((meta.isRenamed || meta.source === 'custom') && explicitName) {
+    return explicitName;
+  }
+  if (meta.source === 'custom' && meta.detachedFrom) {
+    return meta.detachedFrom;
+  }
+  return '';
 }
 
 function applyBuildFromHash(hash, { showFeedback = true } = {}) {
@@ -153,6 +319,13 @@ function applyBuildFromHash(hash, { showFeedback = true } = {}) {
   if (totalItems > 0) {
     state.build = decoded;
     state.lastSyncedHash = hash;
+    state.activeBuildMeta = {
+      source: 'shared',
+      sourceId: null,
+      name: null,
+      baselineEncoded: encodeBuild(decoded),
+      detachedFrom: null,
+    };
     ensureValidActiveWindow();
     if (showFeedback) {
       showToast(s.toastHashLoaded(totalItems), 'ok', state.prefs.lang);
@@ -161,6 +334,7 @@ function applyBuildFromHash(hash, { showFeedback = true } = {}) {
   }
 
   state.build = createEmptyBuild();
+  state.activeBuildMeta = createEmptyActiveBuildMeta();
   ensureValidActiveWindow();
   if (showFeedback) {
     showToast(s.toastHashInvalid, 'warning', state.prefs.lang);
@@ -255,7 +429,7 @@ function updatePrefs(patch) {
   state.prefs = savePrefs({ ...state.prefs, ...patch });
   applyPrefsToDocument(state.prefs);
 
-  document.title = 'PartCraft | PC Builder & FPS Calculator';
+  document.title = 'aPart City | PC Builder & FPS Calculator';
 
   const needsFullRender =
     prev.lang !== state.prefs.lang ||
@@ -300,8 +474,13 @@ function closeSettingsTab() {
 
 function openShowcaseTab(selectedName = '__active__', triggerId = 'btn-open-showcase') {
   state.savedBuilds = loadBuilds();
-  state.showcaseTab = { selectedName, triggerId };
+  const resolvedSelected =
+    selectedName === '__first_saved__'
+      ? state.savedBuilds[0]?.name || '__active__'
+      : selectedName || '__active__';
+  state.showcaseTab = { selectedName: resolvedSelected, triggerId };
   renderHeaderOnly();
+  renderActiveBuildBarOnly();
   renderShowcaseOnly();
   syncBodyOverlayLock();
 }
@@ -345,18 +524,30 @@ function updateDrawerFilters(patch) {
 function applyPreset(preset) {
   if (!preset || !preset.build) return;
   const s = getStrings(state.prefs.lang);
-  state.build = sanitizeBuildAgainstDb(preset.build);
+  captureBuildFeedbackSnapshot('all');
+  const sanitized = sanitizeBuildAgainstDb(preset.build);
+  state.build = sanitized;
   state.drawer = null;
-  syncUrlHashWithBuild();
   const title = preset.title[state.prefs.lang] || preset.title.id;
+  state.activeBuildMeta = {
+    source: 'preset',
+    sourceId: preset.id || null,
+    name: preset.title?.id || title || null,
+    baselineEncoded: encodeBuild(sanitized),
+    detachedFrom: null,
+  };
+  syncUrlHashWithBuild();
   showToast(s.presetLoadedToast(title), 'ok', state.prefs.lang);
   renderAll();
 }
 
 function selectSingleComponent(cat, componentId) {
   if (!CATEGORIES.includes(cat) || cat === 'storage') return;
+  captureBuildFeedbackSnapshot(cat);
   state.build = { ...state.build, [cat]: componentId };
   state.drawer = null;
+  syncActiveBuildMetaAfterEdit();
+  renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   renderDrawerOnly();
   syncBodyOverlayLock();
@@ -364,9 +555,12 @@ function selectSingleComponent(cat, componentId) {
 
 function removeSingleComponent(cat) {
   if (!CATEGORIES.includes(cat) || cat === 'storage') return;
+  captureBuildFeedbackSnapshot(null);
   state.build = { ...state.build, [cat]: null };
+  syncActiveBuildMetaAfterEdit();
   ensureValidActiveWindow();
   renderHeaderOnly();
+  renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   if (state.drawer) renderDrawerOnly();
 }
@@ -377,9 +571,12 @@ function addOrReplaceStorage(componentId) {
   const replaceIdx = state.drawer ? state.drawer.storageReplaceIndex : null;
 
   if (replaceIdx !== null && replaceIdx >= 0 && replaceIdx < current.length) {
+    captureBuildFeedbackSnapshot('storage');
     current[replaceIdx] = componentId;
     state.build = { ...state.build, storage: current };
     state.drawer = null;
+    syncActiveBuildMetaAfterEdit();
+    renderActiveBuildBarOnly();
     renderWorkspaceOnly();
     renderDrawerOnly();
     syncBodyOverlayLock();
@@ -391,6 +588,7 @@ function addOrReplaceStorage(componentId) {
     return;
   }
 
+  captureBuildFeedbackSnapshot('storage');
   current.push(componentId);
   state.build = { ...state.build, storage: current };
   const comp = state.componentsById.get(componentId);
@@ -400,6 +598,8 @@ function addOrReplaceStorage(componentId) {
     state.prefs.lang,
   );
   state.drawer = null;
+  syncActiveBuildMetaAfterEdit();
+  renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   renderDrawerOnly();
   syncBodyOverlayLock();
@@ -414,8 +614,11 @@ function cancelReplaceStorageInDrawer() {
 function removeStorageAt(index) {
   const current = Array.isArray(state.build.storage) ? [...state.build.storage] : [];
   if (index < 0 || index >= current.length) return;
+  captureBuildFeedbackSnapshot(null);
   current.splice(index, 1);
   state.build = { ...state.build, storage: current };
+  syncActiveBuildMetaAfterEdit();
+  renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   if (state.drawer && state.drawer.category === 'storage') {
     state.drawer = { ...state.drawer, storageReplaceIndex: null };
@@ -454,11 +657,14 @@ async function handleCopyShoppingList(text) {
   }
 }
 
-function openSaveModal() {
+function openSaveModal(prefillName = null) {
   state.savedBuilds = loadBuilds();
+  const initialName =
+    typeof prefillName === 'string' ? prefillName : getDefaultSaveModalName();
   state.modal = {
     type: 'save',
     error: null,
+    initialName,
     renamingName: null,
     importOpen: false,
     importError: null,
@@ -488,6 +694,7 @@ function handleSaveBuildSubmit(name) {
     state.modal = {
       ...state.modal,
       type: 'save',
+      initialName: typeof name === 'string' ? name : '',
       error: result.error || 'Nama build tidak boleh kosong.',
     };
     renderModalOnly();
@@ -495,8 +702,22 @@ function handleSaveBuildSubmit(name) {
   }
 
   const savedName = name.trim();
+  const { totalItems } = countBuildSelection(state.build);
+  state.activeBuildMeta =
+    totalItems > 0
+      ? {
+          source: 'saved',
+          sourceId: null,
+          name: savedName,
+          baselineEncoded: encodeBuild(state.build),
+          detachedFrom: null,
+        }
+      : createEmptyActiveBuildMeta();
   state.modal = null;
-  state.showcaseTab = { selectedName: savedName, triggerId: 'btn-open-save-modal' };
+  state.showcaseTab = {
+    selectedName: savedName,
+    triggerId: state.activeWindow === 'fps' ? 'btn-active-bar-switch' : 'btn-open-save-modal',
+  };
   showToast(s.toastSaved(savedName), 'ok', state.prefs.lang);
   renderAll();
 }
@@ -504,7 +725,20 @@ function handleSaveBuildSubmit(name) {
 function handleLoadSavedBuild(entry) {
   if (!entry || !entry.build) return;
   const s = getStrings(state.prefs.lang);
-  state.build = sanitizeBuildAgainstDb(entry.build);
+  captureBuildFeedbackSnapshot('all');
+  const sanitized = sanitizeBuildAgainstDb(entry.build);
+  const { totalItems } = countBuildSelection(sanitized);
+  state.build = sanitized;
+  state.activeBuildMeta =
+    totalItems > 0
+      ? {
+          source: 'saved',
+          sourceId: null,
+          name: entry.name,
+          baselineEncoded: encodeBuild(sanitized),
+          detachedFrom: null,
+        }
+      : createEmptyActiveBuildMeta();
   state.drawer = null;
   state.modal = null;
   state.showcaseTab = null;
@@ -522,12 +756,118 @@ function handleDeleteSavedBuild(name) {
   if (state.showcaseTab && state.showcaseTab.selectedName === name) {
     state.showcaseTab = { ...state.showcaseTab, selectedName: '__active__' };
   }
+  if (
+    result.ok &&
+    state.activeBuildMeta.source === 'saved' &&
+    state.activeBuildMeta.name === name
+  ) {
+    const { totalItems } = countBuildSelection(state.build);
+    state.activeBuildMeta =
+      totalItems > 0
+        ? {
+            source: 'custom',
+            sourceId: null,
+            name: null,
+            baselineEncoded: '',
+            detachedFrom: name,
+          }
+        : createEmptyActiveBuildMeta();
+    if (state.modal && state.modal.type === 'save' && !state.modal.initialName) {
+      state.modal = { ...state.modal, initialName: name };
+    }
+  }
   if (result.ok) {
     showToast(s.toastDeleted(name), 'info', state.prefs.lang);
   } else {
     showToast(result.error || 'Error', 'error', state.prefs.lang);
   }
   renderAll();
+}
+
+function handleRenameActiveBuild(rawNewName) {
+  const s = getStrings(state.prefs.lang);
+  const trimmed = typeof rawNewName === 'string' ? rawNewName.trim() : '';
+  const meta = state.activeBuildMeta || createEmptyActiveBuildMeta();
+
+  const restoreRenameButtonFocus = () => {
+    const btn = document.getElementById('btn-active-bar-rename');
+    if (btn && typeof btn.focus === 'function') {
+      btn.focus({ preventScroll: true });
+    }
+  };
+
+  if (meta.source === 'saved' && meta.name) {
+    const oldName = meta.name;
+    if (!trimmed) {
+      showToast(s.toastRenameEmpty, 'warning', state.prefs.lang);
+      return { ok: false };
+    }
+    if (trimmed === oldName) {
+      renderActiveBuildBarOnly();
+      restoreRenameButtonFocus();
+      return { ok: true };
+    }
+
+    state.savedBuilds = loadBuilds();
+    const collision = state.savedBuilds.some((b) => b.name === trimmed && b.name !== oldName);
+    if (collision) {
+      showToast(s.toastRenameConflict(trimmed), 'error', state.prefs.lang);
+      return { ok: false };
+    }
+
+    const target = state.savedBuilds.find((b) => b.name === oldName);
+    if (target) {
+      const saveRes = saveBuild(trimmed, target.build);
+      if (!saveRes.ok) {
+        showToast(saveRes.error || 'Error', 'error', state.prefs.lang);
+        return { ok: false };
+      }
+      const delRes = deleteBuild(oldName);
+      state.savedBuilds = Array.isArray(delRes.builds) ? delRes.builds : loadBuilds();
+    }
+
+    state.activeBuildMeta = {
+      ...meta,
+      name: trimmed,
+      isRenamed: true,
+    };
+    if (state.showcaseTab && state.showcaseTab.selectedName === oldName) {
+      state.showcaseTab = { ...state.showcaseTab, selectedName: trimmed };
+    }
+    if (state.modal && state.modal.type === 'save' && state.modal.initialName === oldName) {
+      state.modal = { ...state.modal, initialName: trimmed };
+    }
+
+    showToast(s.toastRenamed(oldName, trimmed), 'ok', state.prefs.lang);
+    renderHeaderOnly();
+    renderActiveBuildBarOnly();
+    if (state.showcaseTab) renderShowcaseOnly();
+    if (state.modal) renderModalOnly();
+    restoreRenameButtonFocus();
+    return { ok: true };
+  }
+
+  if (!trimmed) {
+    state.activeBuildMeta = {
+      ...meta,
+      name: null,
+      isRenamed: false,
+    };
+    renderActiveBuildBarOnly();
+    restoreRenameButtonFocus();
+    return { ok: true };
+  }
+
+  state.activeBuildMeta = {
+    ...meta,
+    name: trimmed,
+    isRenamed: true,
+    detachedFrom: null,
+  };
+  showToast(s.toastBuildNamed(trimmed), 'ok', state.prefs.lang);
+  renderActiveBuildBarOnly();
+  restoreRenameButtonFocus();
+  return { ok: true };
 }
 
 function handleStartRenameBuild(name) {
@@ -564,7 +904,20 @@ function handleCommitRenameBuild(oldName, rawNewName) {
   }
   const delRes = deleteBuild(oldName);
   state.savedBuilds = Array.isArray(delRes.builds) ? delRes.builds : loadBuilds();
-  state.modal = { ...state.modal, renamingName: null, error: null };
+  if (state.activeBuildMeta.source === 'saved' && state.activeBuildMeta.name === oldName) {
+    state.activeBuildMeta = { ...state.activeBuildMeta, name: newName };
+  }
+  if (state.showcaseTab && state.showcaseTab.selectedName === oldName) {
+    state.showcaseTab = { ...state.showcaseTab, selectedName: newName };
+  }
+  const nextInitialName =
+    state.modal && state.modal.initialName === oldName ? newName : state.modal?.initialName;
+  state.modal = {
+    ...state.modal,
+    initialName: nextInitialName,
+    renamingName: null,
+    error: null,
+  };
   showToast(s.toastRenamed(oldName, newName), 'ok', state.prefs.lang);
   renderAll();
 }
@@ -602,7 +955,7 @@ function handleExportBuildsJson() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'partcraft-builds.json';
+    a.download = 'apart-city-builds.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -668,7 +1021,9 @@ function handleImportBuildsJson(rawText) {
 
 function handleConfirmReset() {
   const s = getStrings(state.prefs.lang);
+  captureBuildFeedbackSnapshot(null);
   state.build = createEmptyBuild();
+  state.activeBuildMeta = createEmptyActiveBuildMeta();
   state.drawer = null;
   state.modal = null;
   state.model3dOverlay = null;
@@ -709,6 +1064,46 @@ function renderHeaderOnly() {
   }
 }
 
+function renderActiveBuildBarOnly() {
+  if (!mounts.activeBuildBar) return;
+
+  const prevScrollX = window.scrollX;
+  const prevScrollY = window.scrollY;
+  const activeInBarId =
+    document.activeElement instanceof HTMLElement &&
+    mounts.activeBuildBar.contains(document.activeElement) &&
+    document.activeElement.id
+      ? document.activeElement.id
+      : null;
+
+  renderActiveBuildBar(mounts.activeBuildBar, {
+    build: state.build,
+    activeBuildMeta: state.activeBuildMeta,
+    savedCount: state.savedBuilds.length,
+    lang: state.prefs.lang,
+    onOpenSaveModal: (prefillName) => openSaveModal(prefillName),
+    onRenameActiveBuild: handleRenameActiveBuild,
+    onOpenShowcase: (targetName, triggerId) => {
+      const resolvedTarget =
+        targetName === '__first_saved__' && state.savedBuilds.length > 0
+          ? state.savedBuilds[0].name
+          : targetName || '__active__';
+      openShowcaseTab(resolvedTarget, triggerId || 'btn-active-bar-switch');
+    },
+  });
+
+  if (activeInBarId) {
+    const restored = document.getElementById(activeInBarId);
+    if (restored && typeof restored.focus === 'function') {
+      restored.focus({ preventScroll: true });
+    }
+  }
+
+  if (window.scrollX !== prevScrollX || window.scrollY !== prevScrollY) {
+    window.scrollTo(prevScrollX, prevScrollY);
+  }
+}
+
 function renderBannerAndFooter() {
   renderBanner(mounts.banner, {
     lang: state.prefs.lang,
@@ -730,11 +1125,21 @@ function renderWorkspaceOnly() {
 
   const prevScrollX = window.scrollX;
   const prevScrollY = window.scrollY;
+  const activeInMainId =
+    state.activeWindow === 'fps' &&
+    document.activeElement instanceof HTMLElement &&
+    mounts.main.contains(document.activeElement) &&
+    document.activeElement.id
+      ? document.activeElement.id
+      : null;
 
   clearEl(mounts.main);
 
   // Jendela 2: FPS Calculator
   if (state.activeWindow === 'fps') {
+    cancelPriceCountUp();
+    state.lastChangedCategory = null;
+    state.pendingFeedbackAnimation = false;
     mounts.main.appendChild(
       createFpsView({
         build: state.build,
@@ -742,6 +1147,7 @@ function renderWorkspaceOnly() {
         prefs: state.prefs,
         resolution: state.fpsResolution,
         quality: state.fpsQuality,
+        genre: state.fpsGenre,
         onChangeResolution: (nextRes) => {
           if (state.fpsResolution === nextRes) return;
           state.fpsResolution = nextRes;
@@ -752,9 +1158,23 @@ function renderWorkspaceOnly() {
           state.fpsQuality = nextQual;
           renderWorkspaceOnly();
         },
+        onChangeGenre: (nextGenre) => {
+          const safeGenre =
+            nextGenre === 'esports' || nextGenre === 'aaa' ? nextGenre : 'all';
+          if (state.fpsGenre === safeGenre) return;
+          state.fpsGenre = safeGenre;
+          renderWorkspaceOnly();
+        },
         onBackToBuilder: () => switchWindow('builder'),
       }),
     );
+
+    if (activeInMainId) {
+      const restored = document.getElementById(activeInMainId);
+      if (restored && typeof restored.focus === 'function') {
+        restored.focus({ preventScroll: true });
+      }
+    }
 
     if (window.scrollX !== prevScrollX || window.scrollY !== prevScrollY) {
       window.scrollTo(prevScrollX, prevScrollY);
@@ -763,8 +1183,15 @@ function renderWorkspaceOnly() {
   }
 
   // Jendela 1: PC Builder
+  cancelPriceCountUp();
   const issues = getVisibleCompatibilityIssues(state.build);
   const power = estimatePower(state.build, state.db);
+  const nextMetrics = computeCurrentBuildMetrics(state.build);
+  const reducedMotion = prefersReducedMotion();
+  const shouldAnimate = state.pendingFeedbackAnimation && !reducedMotion;
+  const activeChangedCategory = shouldAnimate ? state.lastChangedCategory : null;
+  const fromTotalIdr = state.prevTotalIdr;
+  const fromPsuLoadPct = shouldAnimate ? state.prevPsuLoadPct : null;
 
   const builderCol = el('div', { className: 'builder-column' });
   builderCol.appendChild(
@@ -783,9 +1210,11 @@ function renderWorkspaceOnly() {
       componentsById: state.componentsById,
       issues,
       activeDrawerCategory: state.drawer ? state.drawer.category : null,
+      lastChangedCategory: activeChangedCategory,
       prefs: state.prefs,
       onApplyPreset: applyPreset,
       onOpenDrawer: openDrawer,
+      onOpen3dViewer: openModel3dViewer,
       onRemoveComponent: removeSingleComponent,
       onRemoveStorage: removeStorageAt,
     }),
@@ -794,15 +1223,6 @@ function renderWorkspaceOnly() {
   const summaryCol = el(
     'div',
     { className: 'summary-column' },
-    createChassisPreview({
-      build: state.build,
-      componentsById: state.componentsById,
-      issues,
-      activeDrawerCategory: state.drawer ? state.drawer.category : null,
-      lang: state.prefs.lang,
-      onOpenDrawer: openDrawer,
-      onOpen3dViewer: openModel3dViewer,
-    }),
     createSummaryPanel({
       build: state.build,
       componentsById: state.componentsById,
@@ -810,6 +1230,8 @@ function renderWorkspaceOnly() {
       power,
       savedCount: state.savedBuilds.length,
       prefs: state.prefs,
+      prevPsuLoadPct: fromPsuLoadPct,
+      reducedMotion,
       onOpenSaveModal: openSaveModal,
       onCopyLink: () => handleCopyLink(state.build),
       onOpenResetModal: openResetModal,
@@ -819,6 +1241,20 @@ function renderWorkspaceOnly() {
   mounts.main.appendChild(
     el('div', { className: 'container workspace-grid' }, builderCol, summaryCol),
   );
+
+  if (
+    shouldAnimate &&
+    state.prefs.priceMode !== 'off' &&
+    nextMetrics.totalIdr > 0 &&
+    nextMetrics.totalIdr !== fromTotalIdr
+  ) {
+    animatePriceCountUp(fromTotalIdr, nextMetrics.totalIdr, state.prefs.priceMode, state.prefs.lang);
+  }
+
+  state.prevTotalIdr = nextMetrics.totalIdr;
+  state.prevPsuLoadPct = nextMetrics.psuLoadPct;
+  state.lastChangedCategory = null;
+  state.pendingFeedbackAnimation = false;
 
   if (window.scrollX !== prevScrollX || window.scrollY !== prevScrollY) {
     window.scrollTo(prevScrollX, prevScrollY);
@@ -914,6 +1350,7 @@ function renderModalOnly() {
 function renderAll() {
   ensureValidActiveWindow();
   renderHeaderOnly();
+  renderActiveBuildBarOnly();
   renderBannerAndFooter();
   renderWorkspaceOnly();
   renderDrawerOnly();
@@ -946,26 +1383,35 @@ function setupButtonClickPopAnimation() {
 
 async function init() {
   applyPrefsToDocument(state.prefs);
-  document.title = 'PartCraft | PC Builder & FPS Calculator';
+  document.title = 'aPart City | PC Builder & FPS Calculator';
   renderSideRails();
   setupButtonClickPopAnimation();
 
-  await loadComponentDatabase();
+  await Promise.all([loadComponentDatabase(), loadPartPhotoManifest()]);
   state.savedBuilds = loadBuilds();
 
   if (window.location.hash) {
     applyBuildFromHash(window.location.hash, { showFeedback: true });
   }
 
+  const initialMetrics = computeCurrentBuildMetrics(state.build);
+  state.prevTotalIdr = initialMetrics.totalIdr;
+  state.prevPsuLoadPct = initialMetrics.psuLoadPct;
+  state.lastChangedCategory = null;
+  state.pendingFeedbackAnimation = false;
+
   window.addEventListener('hashchange', () => {
     const currentHash = window.location.hash || '';
     if (currentHash === state.lastSyncedHash) return;
     if (extractBuildFromHash(currentHash)) {
+      captureBuildFeedbackSnapshot('all');
       applyBuildFromHash(currentHash, { showFeedback: true });
       renderAll();
     } else if (!currentHash) {
+      captureBuildFeedbackSnapshot(null);
       state.build = createEmptyBuild();
       state.lastSyncedHash = '';
+      state.activeBuildMeta = createEmptyActiveBuildMeta();
       ensureValidActiveWindow();
       renderAll();
     }

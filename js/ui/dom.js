@@ -1,5 +1,5 @@
 /**
- * Helper DOM aman (tanpa innerHTML) dan pembuat ikon SVG inline.
+ * Helper DOM aman berbasis createElement dan textContent, serta pembuat ikon SVG inline.
  * Semua teks dimasukkan lewat textContent agar aman dari XSS.
  */
 
@@ -173,6 +173,10 @@ const ICON_DEFS = {
     ['path', { d: 'M12 20h9' }],
     ['path', { d: 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' }],
   ],
+  pencil: [
+    ['path', { d: 'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' }],
+    ['path', { d: 'm15 5 4 4' }],
+  ],
   gauge: [
     ['path', { d: 'M12 14l4-4' }],
     ['path', { d: 'M3.34 19a10 10 0 1 1 17.32 0' }],
@@ -235,6 +239,19 @@ const ICON_DEFS = {
   arrowLeft: [
     ['line', { x1: '19', y1: '12', x2: '5', y2: '12' }],
     ['polyline', { points: '12 19 5 12 12 5' }],
+  ],
+  arrowRight: [
+    ['line', { x1: '5', y1: '12', x2: '19', y2: '12' }],
+    ['polyline', { points: '12 5 19 12 12 19' }],
+  ],
+  arrowUp: [
+    ['line', { x1: '12', y1: '19', x2: '12', y2: '5' }],
+    ['polyline', { points: '5 12 12 5 19 12' }],
+  ],
+  wind: [
+    ['path', { d: 'M9.59 4.59A2 2 0 1 1 11 8H2' }],
+    ['path', { d: 'M12.59 19.41A2 2 0 1 0 14 16H2' }],
+    ['path', { d: 'M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2' }],
   ],
   wrench: [
     ['path', { d: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' }],

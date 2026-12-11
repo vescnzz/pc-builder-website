@@ -1,7 +1,7 @@
 /**
  * Pengelolaan preferensi personalisasi pengguna di localStorage (try/catch).
  * Key kanonis: pcbuilder_id_prefs_v1 (sinkron dengan script anti-FOUC di index.html).
- * v2.0: tambah showIgpuWarning & showComponentDescriptions.
+ * Default tema v2.1: Dark ('dark') + Cyan ('cyan'), dengan Light ('light') dan 4 aksen di Pengaturan.
  */
 
 export const PREFS_KEY = 'pcbuilder_id_prefs_v1';
