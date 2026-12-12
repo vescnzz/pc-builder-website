@@ -1668,6 +1668,40 @@
           assert.ok(getLoadedModule(key), `getLoadedModule(${key}) wajib mengembalikan module`);
         }
       });
+
+      test("Paritas penuh kunci & tipe ID/EN di i18n.js serta validasi 0 issue & PSU aman pada seluruh 4 STARTER_PRESETS", async () => {
+        const idDict = getStrings("id");
+        const enDict = getStrings("en");
+        function compareShape(a, b, path = "root") {
+          if (Array.isArray(a) || Array.isArray(b)) {
+            assert.ok(Array.isArray(a) && Array.isArray(b) && a.length === b.length, `Array mismatch at ${path}`);
+            for (let i = 0; i < a.length; i++) compareShape(a[i], b[i], `${path}[${i}]`);
+            return;
+          }
+          if (a && b && typeof a === "object" && typeof b === "object") {
+            const ka = Object.keys(a).sort();
+            const kb = Object.keys(b).sort();
+            assert.deepEqual(ka, kb, `Key mismatch at ${path}`);
+            for (const k of ka) compareShape(a[k], b[k], `${path}.${k}`);
+            return;
+          }
+          assert.equal(typeof a, typeof b, `Type mismatch at ${path}`);
+        }
+        compareShape(idDict, enDict);
+
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
+        assert.equal(STARTER_PRESETS.length, 4);
+        for (const preset of STARTER_PRESETS) {
+          const b = preset.build;
+          const compat = checkCompatibility(b, db);
+          assert.equal(compat.issues.length, 0, `${preset.id} issues: ${JSON.stringify(compat.issues)}`);
+          const power = estimatePower(b, db);
+          const psu = byId.get(b.psu);
+          assert.ok(psu && psu.specs.wattage >= power.recommended_psu_w, `${preset.id} PSU headroom`);
+          assert.equal(canCalculateFps(b, db).ready, true, `${preset.id} FPS ready`);
+        }
+      });
     });
 
     // Runner

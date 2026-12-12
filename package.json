@@ -1,10 +1,12 @@
 {
   "name": "apart-city",
-  "version": "3.0.0",
-  "description": "aPart City: PC Builder & FPS Calculator (vanilla HTML5/CSS3/ES modules, zero frameworks/CDN) with v2.1 Dark & Light themes + 4 accents, pictures-first live PC hero, bespoke SVG hardware art, 16-game FPS estimator, and embedded Tier 04 3D chassis & airflow rating.",
+  "version": "3.5.0",
+  "description": "aPart City: PC Builder, Monitor Setup & FPS Calculator (vanilla HTML5/CSS3/ES modules, zero frameworks/CDN) with modular architecture, lazy loading, 16-game FPS estimator, 3D chassis & airflow rating, and automated CI quality gates.",
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify-repo.mjs",
+    "ci": "npm test && npm run verify"
   }
 }

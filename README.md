@@ -1,4 +1,6 @@
-# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.4)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.5)
+
+[![CI Quality Gates](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml) [![Deploy Static Site](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml)
 
 Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC dan memilih monitor secara statis dan offline, diawali **Halaman Sambutan + Intro 1,5 Detik `"Make it yourself"` + Slideshow SVG 4-Slide & Pop-Up Tab 3 Langkah Pertanyaan Cepat** dengan proteksi rakitan belum disimpan, dilanjutkan meja kerja **PC Builder** 4-Tier (10 aturan kompatibilitas otomatis, perkiraan konsumsi daya & PSU, harga marketplace online Indonesia, **pictures-first Live Build Hero**, **Tier 04 Embedded 3D Casing & Skor Airflow**), tab **Monitor Setup** (22 monitor dengan sinkronisasi resolusi), serta **Kalkulator Estimasi FPS 16 game**.
 
@@ -99,11 +101,15 @@ Lalu buka di browser: `http://localhost:8000`
 
 ## Cara Menjalankan Pengujian
 
-### Menggunakan Node.js
+### Menggunakan Node.js (Unit Tests + Automated Quality Gate)
 ```bash
-node --test tests/
+npm test
+npm run verify
+# atau jalankan keduanya sekaligus:
+npm run ci
 ```
-atau `npm test`.
+
+GitHub Actions menjalankan kedua gerbang otomatis ini pada setiap push dan pull request ke `main` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)), dan secara otomatis merakit bundle statis dengan cache-busting `?v=<git-sha>` ke GitHub Pages saat seluruh pemeriksaan lulus ([`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml)).
 
 ### Pengujian Lengkap di Browser (Suites 1-10)
 Jalankan static server lokal seperti di atas, lalu buka:
@@ -123,10 +129,17 @@ Halaman tersebut menjalankan **Suites 1-10** langsung di browser:
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── deploy-pages.yml
 ├── index.html
 ├── package.json
 ├── README.md
 ├── advisor-plan-v3.md
+├── scripts/
+│   ├── stamp-cache-bust.mjs
+│   └── verify-repo.mjs
 ├── assets/
 │   └── parts/
 │       ├── manifest.json
@@ -200,6 +213,7 @@ Halaman tersebut menjalankan **Suites 1-10** langsung di browser:
 │   └── index.html
 └── tests/
     ├── logic.test.mjs
+    ├── onboarding.test.mjs
     ├── share.test.mjs
     └── test.html
 ```

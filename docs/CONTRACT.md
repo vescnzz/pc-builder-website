@@ -8,7 +8,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 
 | Pemilik | File | Aturan Khusus |
 |---|---|---|
-| **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html` | Menjaga kontrak, spesifikasi desain v3.0-v3.4, roadmap, dokumentasi, dan integrasi lintas modul. |
+| **Koordinator** | `README.md`, `package.json`, `.github/workflows/*.yml`, `scripts/verify-repo.mjs`, `scripts/stamp-cache-bust.mjs`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html`, `tests/onboarding.test.mjs` | Menjaga kontrak, spesifikasi desain v3.0-v3.5, CI/CD quality gates, roadmap, dokumentasi, dan integrasi lintas modul. |
 | **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand), mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
 | **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |

@@ -34,7 +34,7 @@ import {
 import { mergeCatalogDatabases } from "../js/data/catalogLoader.js";
 
 /**
- * Fixture data mandiri (tidak bergantung pada data/components.json)
+ * Fixture data mandiri (tidak bergantung pada data/parts-core.json)
  * mencakup seluruh skenario lulus dan gagal untuk 10 aturan kompatibilitas & estimasi daya.
  */
 const FIXTURE_COMPONENTS = [
