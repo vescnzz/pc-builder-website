@@ -160,7 +160,17 @@ const GPU_SCORES = {
   "arc a750": 94,
   "arc b570": 100,
   "arc a770": 102,
-  "arc b580": 114
+  "arc b580": 114,
+
+  // Workstation / Professional Editing GPUs (NVIDIA Quadro, RTX Ada, AMD Radeon PRO)
+  "quadro t1000": 38,
+  "quadro rtx a2000": 72,
+  "quadro rtx 4000": 88,
+  "rtx 2000 ada": 96,
+  "quadro rtx a4000": 116,
+  "rtx 4000 ada": 162,
+  "rtx 4500 ada": 192,
+  "radeon pro w7800": 195
 };
 
 /**
@@ -202,7 +212,9 @@ const CPU_SCORES = {
   "ryzen 5 7600x3d": 158,
   "ryzen 9 9950x": 160,
   "ryzen 7 7800x3d": 172,
+  "ryzen 9 9900x3d": 184,
   "ryzen 7 9800x3d": 190,
+  "ryzen 9 9950x3d": 192,
 
   // Intel LGA1151
   "core i5-8400": 66,
@@ -360,18 +372,18 @@ function getGpuScore(gpu) {
 function getIgpuProfile(cpu) {
   const nameKey = normalizeKey(cpu?.name);
   if (nameKey.includes("5700g")) {
-    return { score: 24, label: "AMD Radeon Vega 8 (iGPU)" };
+    return { score: 24, label: "AMD Radeon Vega 8 iGPU" };
   }
   if (nameKey.includes("5600g")) {
-    return { score: 22, label: "AMD Radeon Vega 7 (iGPU)" };
+    return { score: 22, label: "AMD Radeon Vega 7 iGPU" };
   }
   if (nameKey.includes("core ultra")) {
-    return { score: 22, label: "Intel Xe Graphics (iGPU)" };
+    return { score: 22, label: "Intel Xe Graphics iGPU" };
   }
   if (normalizeKey(cpu?.brand) === "amd") {
-    return { score: 18, label: "AMD Radeon Graphics (iGPU)" };
+    return { score: 18, label: "AMD Radeon Graphics iGPU" };
   }
-  return { score: 18, label: "Intel UHD Graphics (iGPU)" };
+  return { score: 18, label: "Intel UHD Graphics iGPU" };
 }
 
 /**
@@ -497,7 +509,7 @@ export function canCalculateFps(build, db) {
     return {
       ready: false,
       reason:
-        "Pilih prosesor (CPU) dan kartu grafis (GPU) terlebih dahulu untuk menghitung estimasi FPS.",
+        "Pilih CPU dan GPU terlebih dahulu untuk menghitung estimasi FPS.",
       mode: null
     };
   }
@@ -521,7 +533,7 @@ export function canCalculateFps(build, db) {
   return {
     ready: false,
     reason:
-      "Prosesor terpilih tidak memiliki grafis bawaan (iGPU). Pilih kartu grafis (GPU) terlebih dahulu untuk menghitung estimasi FPS.",
+      "Prosesor terpilih tidak memiliki iGPU bawaan. Pilih GPU terlebih dahulu untuk menghitung estimasi FPS.",
     mode: null
   };
 }

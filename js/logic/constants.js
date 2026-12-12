@@ -14,6 +14,10 @@ export const CATEGORIES = [
   "cooler"
 ];
 
+export const PERIPHERAL_CATEGORIES = ["monitor"];
+
+export const SETUP_CATEGORIES = [...CATEGORIES, ...PERIPHERAL_CATEGORIES];
+
 export const WIZARD_ORDER = [...CATEGORIES];
 
 export const MAX_STORAGE_ITEMS = 3;
@@ -24,7 +28,7 @@ export const STANDARD_PSU_WATTAGES = [450, 550, 650, 750, 850, 1000, 1200];
 
 export const CATEGORY_META = {
   cpu: {
-    label: "Prosesor (CPU)",
+    label: "Prosesor",
     shortLabel: "CPU",
     multiple: false,
     requiredForBoot: true,
@@ -40,31 +44,31 @@ export const CATEGORY_META = {
       "Papan induk tempat semua komponen terhubung. Pastikan soketnya cocok dengan CPU serta mendukung tipe dan jumlah keping RAM pilihanmu."
   },
   ram: {
-    label: "Memori (RAM)",
+    label: "Memori RAM",
     shortLabel: "RAM",
     multiple: false,
     requiredForBoot: true,
     guideDescription:
-      "Memori sementara untuk menjalankan aplikasi dan game dengan lancar. Tipe RAM (DDR4 atau DDR5), jumlah keping, dan kapasitasnya harus sesuai dengan motherboard."
+      "Memori sementara untuk menjalankan aplikasi dan game dengan lancar. Tipe DDR4 atau DDR5, jumlah keping, dan kapasitasnya harus sesuai dengan motherboard."
   },
   gpu: {
-    label: "Kartu Grafis (GPU)",
+    label: "Kartu Grafis",
     shortLabel: "GPU",
     multiple: false,
     requiredForBoot: false,
     guideDescription:
-      "Pengolah tampilan visual untuk gaming, desain, dan edit video. Wajib dipilih jika prosesormu tidak memiliki grafis bawaan (iGPU)."
+      "Pengolah tampilan visual untuk gaming, desain, dan edit video. Wajib dipilih jika prosesormu tidak memiliki grafis bawaan."
   },
   storage: {
-    label: "Penyimpanan (SSD / HDD)",
+    label: "Penyimpanan",
     shortLabel: "Storage",
     multiple: true,
     requiredForBoot: true,
     guideDescription:
-      "Tempat menyimpan sistem operasi, game, dan data. Kamu bisa memasang hingga 3 penyimpanan, dengan memperhatikan jumlah slot M.2 di motherboard."
+      "Tempat menyimpan sistem operasi, game, dan data. Kamu bisa memasang hingga 3 penyimpanan sesuai jumlah slot di motherboard."
   },
   psu: {
-    label: "Power Supply (PSU)",
+    label: "Power Supply",
     shortLabel: "PSU",
     multiple: false,
     requiredForBoot: true,
@@ -80,12 +84,20 @@ export const CATEGORY_META = {
       "Rumah pelindung seluruh komponen dan pengatur aliran udara. Pastikan muat untuk ukuran motherboard, panjang GPU, dan tinggi air cooler."
   },
   cooler: {
-    label: "Pendingin CPU (Cooler)",
+    label: "Pendingin CPU",
     shortLabel: "Cooler",
     multiple: false,
     requiredForBoot: false,
     guideDescription:
       "Menjaga suhu prosesor tetap dingin saat bekerja berat. Pastikan mendukung soket CPU dan tingginya muat di dalam casing."
+  },
+  monitor: {
+    label: "Monitor",
+    shortLabel: "Monitor",
+    multiple: false,
+    requiredForBoot: false,
+    guideDescription:
+      "Layar penampil utama untuk gaming refresh rate tinggi maupun kerja kreatif dan editing warna akurat."
   }
 };
 

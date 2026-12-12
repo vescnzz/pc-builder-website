@@ -56,6 +56,13 @@ function sanitizeBuild(build) {
     sanitized.storage = validStorage;
   }
 
+  if (typeof build.monitor === "string") {
+    const trimmedMon = build.monitor.trim();
+    if (trimmedMon.length > 0) {
+      sanitized.monitor = trimmedMon;
+    }
+  }
+
   return sanitized;
 }
 
@@ -109,7 +116,7 @@ function readBuildsFromStorage(storage) {
   } catch {
     return {
       ok: false,
-      error: "Gagal mengakses penyimpanan lokal (localStorage).",
+      error: "Gagal mengakses penyimpanan lokal browser.",
       builds: [],
     };
   }
@@ -154,7 +161,7 @@ function formatWriteError(err, actionLabel) {
   );
 
   if (isQuotaError) {
-    return `Gagal ${actionLabel}: kapasitas penyimpanan lokal (localStorage) penuh.`;
+    return `Gagal ${actionLabel}: kapasitas penyimpanan lokal browser penuh.`;
   }
 
   return `Gagal ${actionLabel}: penyimpanan lokal tidak dapat ditulis.`;
@@ -199,7 +206,7 @@ export function saveBuild(name, build, storageOverride) {
   if (!storage) {
     return {
       ok: false,
-      error: "Penyimpanan lokal (localStorage) tidak tersedia di browser ini.",
+      error: "Penyimpanan lokal browser tidak tersedia.",
       builds: [],
     };
   }
@@ -263,7 +270,7 @@ export function deleteBuild(name, storageOverride) {
   if (!storage) {
     return {
       ok: false,
-      error: "Penyimpanan lokal (localStorage) tidak tersedia di browser ini.",
+      error: "Penyimpanan lokal browser tidak tersedia.",
       builds: [],
     };
   }

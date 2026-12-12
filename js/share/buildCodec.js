@@ -19,6 +19,7 @@ const ENCODE_ORDER = [
   { category: "psu", key: "psu", multiple: false },
   { category: "case", key: "case", multiple: false },
   { category: "cooler", key: "cool", multiple: false },
+  { category: "monitor", key: "mon", multiple: false },
 ];
 
 const KEY_TO_CATEGORY = new Map([
@@ -33,6 +34,8 @@ const KEY_TO_CATEGORY = new Map([
   ["case", "case"],
   ["cool", "cooler"],
   ["cooler", "cooler"],
+  ["mon", "monitor"],
+  ["monitor", "monitor"],
 ]);
 
 const HASH_PREFIX = "#build=";
@@ -276,6 +279,15 @@ export function decodeBuild(input, db) {
         if (component && component.category === "storage") {
           result.storage.push(component.id);
         }
+      }
+    } else if (category === "monitor") {
+      const id = safeDecodeURIComponent(rawValue).trim();
+      if (id.length === 0) {
+        continue;
+      }
+      const component = index.get(id);
+      if (component && component.category === "monitor") {
+        result.monitor = component.id;
       }
     } else if (SINGLE_CATEGORIES.includes(category)) {
       const id = safeDecodeURIComponent(rawValue).trim();

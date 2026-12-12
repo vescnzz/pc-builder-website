@@ -140,7 +140,7 @@ export function checkCompatibility(build, db) {
       id: "cpu-motherboard-socket",
       severity: "error",
       parts: [cpu.id, motherboard.id],
-      message: `Soket prosesor ${formatName(cpu)} (${cpu.specs?.socket}) tidak cocok dengan soket motherboard ${formatName(motherboard)} (${motherboard.specs?.socket}). Pilih CPU dan motherboard dengan soket yang sama.`
+      message: `Soket prosesor ${formatName(cpu)} ${cpu.specs?.socket} tidak cocok dengan soket motherboard ${formatName(motherboard)} ${motherboard.specs?.socket}. Pilih CPU dan motherboard bersoket sama.`
     });
   }
 
@@ -150,7 +150,7 @@ export function checkCompatibility(build, db) {
       id: "ram-motherboard-type",
       severity: "error",
       parts: [ram.id, motherboard.id],
-      message: `Tipe RAM ${formatName(ram)} (${ram.specs?.type}) tidak cocok dengan motherboard ${formatName(motherboard)} yang hanya mendukung ${motherboard.specs?.memory_type}.`
+      message: `Tipe RAM ${formatName(ram)} ${ram.specs?.type} tidak cocok dengan motherboard ${formatName(motherboard)} yang hanya mendukung ${motherboard.specs?.memory_type}.`
     });
   }
 
@@ -165,7 +165,7 @@ export function checkCompatibility(build, db) {
         id: "ram-motherboard-slots",
         severity: "error",
         parts: [ram.id, motherboard.id],
-        message: `Kit RAM ${formatName(ram)} berisi ${ram.specs.modules} keping, melebihi jumlah slot RAM pada motherboard ${formatName(motherboard)} (${motherboard.specs.memory_slots} slot).`
+        message: `Kit RAM ${formatName(ram)} berisi ${ram.specs.modules} keping, melebihi ${motherboard.specs.memory_slots} slot RAM pada motherboard ${formatName(motherboard)}.`
       });
     }
 
@@ -178,7 +178,7 @@ export function checkCompatibility(build, db) {
         id: "ram-motherboard-capacity",
         severity: "error",
         parts: [ram.id, motherboard.id],
-        message: `Total kapasitas RAM ${formatName(ram)} (${ram.specs.capacity_gb} GB) melebihi kapasitas maksimal motherboard ${formatName(motherboard)} (${motherboard.specs.max_memory_gb} GB).`
+        message: `Total kapasitas RAM ${formatName(ram)} ${ram.specs.capacity_gb} GB melebihi batas ${motherboard.specs.max_memory_gb} GB pada motherboard ${formatName(motherboard)}.`
       });
     }
   }
@@ -193,7 +193,7 @@ export function checkCompatibility(build, db) {
         id: "motherboard-case-form-factor",
         severity: "error",
         parts: [motherboard.id, caseComp.id],
-        message: `Ukuran motherboard ${formatName(motherboard)} (${motherboard.specs?.form_factor}) tidak muat di casing ${formatName(caseComp)} yang hanya mendukung ukuran ${supported.join(", ")}.`
+        message: `Ukuran motherboard ${formatName(motherboard)} ${motherboard.specs?.form_factor} tidak muat di casing ${formatName(caseComp)} yang mendukung ${supported.join(", ")}.`
       });
     }
   }
@@ -210,7 +210,7 @@ export function checkCompatibility(build, db) {
       id: "gpu-case-length",
       severity: "error",
       parts: [gpu.id, caseComp.id],
-      message: `Panjang kartu grafis ${formatName(gpu)} (${gpu.specs.length_mm} mm) melebihi batas panjang GPU di casing ${formatName(caseComp)} (${caseComp.specs.max_gpu_length_mm} mm).`
+      message: `Panjang kartu grafis ${formatName(gpu)} ${gpu.specs.length_mm} mm melebihi batas ${caseComp.specs.max_gpu_length_mm} mm di casing ${formatName(caseComp)}.`
     });
   }
 
@@ -224,7 +224,7 @@ export function checkCompatibility(build, db) {
         id: "cooler-cpu-socket",
         severity: "error",
         parts: [cooler.id, cpu.id],
-        message: `Pendingin CPU ${formatName(cooler)} tidak mendukung soket ${cpu.specs?.socket} milik prosesor ${formatName(cpu)} (soket didukung: ${supportedSockets.join(", ")}).`
+        message: `Pendingin CPU ${formatName(cooler)} tidak mendukung soket ${cpu.specs?.socket} milik prosesor ${formatName(cpu)}. Soket didukung: ${supportedSockets.join(", ")}.`
       });
     }
   }
@@ -242,7 +242,7 @@ export function checkCompatibility(build, db) {
       id: "cooler-case-height",
       severity: "error",
       parts: [cooler.id, caseComp.id],
-      message: `Tinggi air cooler ${formatName(cooler)} (${cooler.specs.height_mm} mm) melebihi ruang tinggi pendingin pada casing ${formatName(caseComp)} (${caseComp.specs.max_cooler_height_mm} mm).`
+      message: `Tinggi air cooler ${formatName(cooler)} ${cooler.specs.height_mm} mm melebihi batas ${caseComp.specs.max_cooler_height_mm} mm pada casing ${formatName(caseComp)}.`
     });
   }
 
@@ -257,7 +257,7 @@ export function checkCompatibility(build, db) {
         id: "storage-motherboard-m2",
         severity: "error",
         parts: [motherboard.id, ...m2StorageIds],
-        message: `Jumlah penyimpanan M.2 yang dipilih (${m2StorageIds.length} buah) melebihi jumlah slot M.2 pada motherboard ${formatName(motherboard)} (${motherboard.specs.m2_slots} slot). Kurangi SSD M.2 atau gunakan penyimpanan SATA.`
+        message: `Jumlah penyimpanan M.2 terpilih sebanyak ${m2StorageIds.length} buah melebihi ${motherboard.specs.m2_slots} slot M.2 pada motherboard ${formatName(motherboard)}. Kurangi SSD M.2 atau gunakan penyimpanan SATA.`
       });
     }
   }
@@ -277,14 +277,14 @@ export function checkCompatibility(build, db) {
           id: "psu-wattage-insufficient",
           severity: "error",
           parts: psuParts,
-          message: `Daya PSU ${formatName(psu)} (${psu.specs.wattage}W) lebih rendah dari perkiraan konsumsi daya sistem (${power.estimated_w}W). Pilih PSU minimal ${power.recommended_psu_w}W agar PC dapat berjalan dengan aman.`
+          message: `Daya PSU ${formatName(psu)} ${psu.specs.wattage}W lebih rendah dari estimasi konsumsi daya sistem ${power.estimated_w}W. Pilih PSU minimal ${power.recommended_psu_w}W agar PC berjalan aman.`
         });
       } else if (psu.specs.wattage < power.recommended_psu_w) {
         issues.push({
           id: "psu-wattage-low-headroom",
           severity: "warning",
           parts: psuParts,
-          message: `Daya PSU ${formatName(psu)} (${psu.specs.wattage}W) mencukupi perkiraan daya dasar (${power.estimated_w}W), namun masih di bawah rekomendasi ${power.recommended_psu_w}W untuk ruang cadangan yang aman.`
+          message: `Daya PSU ${formatName(psu)} ${psu.specs.wattage}W mencukupi daya dasar ${power.estimated_w}W, namun masih di bawah saran ${power.recommended_psu_w}W untuk ruang cadangan aman.`
         });
       }
     }
@@ -296,7 +296,7 @@ export function checkCompatibility(build, db) {
       id: "cpu-no-igpu-no-gpu",
       severity: "warning",
       parts: [cpu.id],
-      message: `Prosesor ${formatName(cpu)} tidak memiliki grafis bawaan (iGPU) dan kartu grafis (GPU) belum dipilih. PC belum bisa menampilkan gambar ke monitor tanpa kartu grafis (GPU).`
+      message: `Prosesor ${formatName(cpu)} tidak memiliki grafis bawaan dan kartu grafis belum dipilih. Tambahkan GPU agar PC dapat menampilkan gambar ke monitor.`
     });
   }
 

@@ -207,6 +207,27 @@ const FIXTURE_COMPONENTS = [
       height_mm: 155,
     },
   },
+  {
+    id: "mon-msi-qd-oled-27",
+    category: "monitor",
+    brand: "MSI",
+    name: "MAG 271QPX QD-OLED E2",
+    price_idr: 10490000,
+    buy_url: null,
+    image: null,
+    data_status: "sample",
+    specs: {
+      size_inch: 27,
+      resolution: "1440p",
+      resolution_px: "2560x1440",
+      refresh_hz: 240,
+      panel_type: "QD-OLED",
+      response_ms: 0.03,
+      aspect_ratio: "16:9",
+      color_gamut: "99% DCI-P3",
+      purpose: "gaming",
+    },
+  },
 ];
 
 const FIXTURE_DB = {
@@ -742,5 +763,27 @@ describe("storage - saveBuild, loadBuilds, deleteBuild", () => {
     assert.equal(quotaDelete.ok, false);
     assert.match(quotaDelete.error, /penuh/i);
     assert.equal(quotaDelete.builds.length, 1);
+  });
+
+  it("mendukung round-trip opsional monitor (mon:) di buildCodec dan storage tanpa merusak kompatibilitas 8-key lama", () => {
+    const setupWithMonitor = {
+      ...emptyBuild(),
+      cpu: "cpu-amd-ryzen-5-5600",
+      gpu: "gpu-rtx-4060-8gb",
+      monitor: "mon-msi-qd-oled-27",
+    };
+
+    const encoded = encodeBuild(setupWithMonitor);
+    assert.equal(
+      encoded,
+      "cpu:cpu-amd-ryzen-5-5600;gpu:gpu-rtx-4060-8gb;mon:mon-msi-qd-oled-27"
+    );
+    assert.deepEqual(decodeBuild(`#build=${encoded}`, FIXTURE_DB), setupWithMonitor);
+
+    const mock = createMemoryStorage();
+    const saved = saveBuild("Setup OLED", setupWithMonitor, mock);
+    assert.equal(saved.ok, true);
+    assert.equal(saved.builds[0].build.monitor, "mon-msi-qd-oled-27");
+    assert.equal(loadBuilds(mock)[0].build.monitor, "mon-msi-qd-oled-27");
   });
 });
