@@ -1,33 +1,41 @@
-# aPart City (PC Builder & FPS Calculator v3.1)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.3)
 
-Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC secara statis dan offline dengan pengecekan 10 aturan kompatibilitas otomatis, perkiraan konsumsi daya & rekomendasi PSU, referensi harga pasar Tokopedia Indonesia, tampilan **pictures-first Live Build Hero** dengan ilustrasi hardware SVG offline + slot drop-in foto lokal, **Tier 04 Embedded 3D Casing & Skor Airflow (`js/logic/airflow.js`)** berbasis dimensi mm nyata untuk seluruh 26 casing, serta **Kalkulator Estimasi FPS 16 game** (termasuk **Rainbow Six Siege X**).
+Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC dan memilih monitor secara statis dan offline, diawali **Halaman Sambutan + Intro 1,5 Detik `"Make it yourself"` + Slideshow SVG 4-Slide & Pop-Up Tab 3 Langkah Pertanyaan Cepat** dengan proteksi rakitan belum disimpan, dilanjutkan meja kerja **PC Builder** 4-Tier (10 aturan kompatibilitas otomatis, perkiraan konsumsi daya & PSU, harga marketplace online Indonesia, **pictures-first Live Build Hero**, **Tier 04 Embedded 3D Casing & Skor Airflow**), tab **Monitor Setup** (22 monitor dengan sinkronisasi resolusi), serta **Kalkulator Estimasi FPS 16 game**.
 
-> **Catatan Data:** Seluruh data 303 komponen di [`data/components.json`](./data/components.json) berstatus `sample` (rilis **2016 ke atas**, dengan seluruh 26 casing dilengkapi spesifikasi fisik `height_mm`, `width_mm`, `depth_mm`, `front_panel`, `fan_slots`, dan `style`) serta estimasi harga referensi pasar Tokopedia Indonesia 2026 (non-scraping, non-afiliasi). Tautan beli langsung/afiliasi (`buy_url: null`) disiapkan untuk pembaruan berikutnya, sementara tombol pencarian live ke Tokopedia, Shopee, dan Blibli tersedia otomatis. Lihat [docs/DATA_GUIDE.md](./docs/DATA_GUIDE.md) untuk panduan memperluas database komponen, [assets/parts/README.md](./assets/parts/README.md) untuk panduan drop-in foto lokal, dan [docs/SKILLS_CURATION.md](./docs/SKILLS_CURATION.md) untuk kurasi skill proyek.
+> **Catatan Data:** Seluruh **341 item** di [`data/components.json`](./data/components.json) (319 komponen inti PC termasuk 8 GPU Workstation Quadro/RTX Ada/Radeon PRO dan 26 casing berspesifikasi fisik lengkap + 22 monitor) berstatus `sample` dengan kalibrasi harga rata-rata Official Store / Box Resmi marketplace online Indonesia (non-scraping, non-afiliasi). Tautan beli langsung/afiliasi (`buy_url: null`) disiapkan untuk pembaruan berikutnya, sementara tombol pencarian live ke Tokopedia, Shopee, dan Blibli tersedia otomatis. Lihat [docs/DATA_GUIDE.md](./docs/DATA_GUIDE.md), [assets/parts/README.md](./assets/parts/README.md), [docs/ROADMAP.md](./docs/ROADMAP.md), dan [docs/SKILLS_CURATION.md](./docs/SKILLS_CURATION.md).
 
 ---
 
-## Fitur Utama (v3.1 "Make It Feel Alive")
+## Fitur Utama (v3.3)
 
-- **Palet v2.1 Dark (Default) & Light + 4 Aksen WCAG AA:** Tampilan default menggunakan palet **v2.1 Dark** (`data-theme="dark"`, `#0D1016` canvas / `#151A23` surface / `#1C2330` elevated) dengan aksen **Cyan** (`data-accent="cyan"`), serta opsi **v2.1 Light** (`data-theme="light"`, `#F4F6F9` canvas / `#FFFFFF` surface / `#EDF1F6` elevated) dan **4 warna aksen WCAG 2.1 AA** (*Cyan*, *Crimson*, *Emerald*, *Amber*) yang dapat diganti di Tab Pengaturan (`#settings-root`). Palet Warm Obsidian dihapus sepenuhnya. Turut tersedia kepadatan tata letak (`comfortable` / `compact`), bahasa `ID / EN` (281 kunci terjemahan seimbang), tampilan harga (`IDR` / `USD` / `Tersembunyi`), toggle peringatan CPU tanpa iGPU, dan toggle deskripsi pemula komponen.
-- **Header Tipografis, Kontrol Tegas `>= 44px`, Dekorasi Halus & Footer 1 Baris:**
-  - Wordmark tipografis bersih `aPart City` tanpa ikon CPU-chip lama, dilengkapi favicon monogram gelap `aP`, dot-grid samar di belakang header, satu garis tipis `1px` circuit trace di tepi bawah `#app-header`, serta rel penggaris blueprint milimeter (`000`..`400mm`) beropasitas rendah di margin kiri/kanan pada layar `>= 1280px` (`aria-hidden="true"`, non-interaktif).
-  - Navigasi **PC Builder / FPS Calculator** berbentuk satu pill switch besar berikon dengan tab aktif terisi warna aksen; tombol **Pengaturan** menampilkan ikon gear + label yang jelas; **Simpan Build** di panel ringkasan menjadi satu-satunya tombol utama terisi (`btn-primary`) pada tampilan PC Builder; dan seluruh tombol memenuhi tinggi minimum `>= 44px` di desktop maupun mobile (`375x812` tanpa horizontal overflow).
-  - Footer satu baris yang ramah: *"Harga dan FPS hanya perkiraan. Selamat merakit!"* (EN: *"Prices and FPS are estimates. Happy building!"*), dengan cache-busting aset `?v=3.1` (`css/base.css?v=3.1`, `css/theme.css?v=3.1`, `css/components.css?v=3.1`, `js/main.js?v=3.1`).
-- **Bar Status Rakitan Aktif Terpisah (`#active-build-window`) dengan Inline Rename:** Bar ramping di bawah header (tetap tampil di `PC Builder` maupun `FPS Calculator`) menampilkan nama rakitan berukuran besar (atau *"Rakitan baru"* / *"Untitled build"* lembut saat kosong), titik status solid non-pulsing + label 1 kata (*Tersimpan* / *Diubah* | *Saved* / *Edited*), tombol pensil `>= 44px` (`#btn-active-bar-rename`) untuk ganti nama inline (`Enter` simpan, `Escape` batal), progres slot (`X/8`), dan tombol cepat Simpan/Kelola.
-- **Live Build Hero Pictures-First, Teks Ringkas (~60% Lebih Singkat) & Umpan Balik Halus:**
-  - Satu **Live Build Hero** (`.build-hero`) di bagian atas PC Builder memadukan skema cutaway PC interaktif yang terisi langsung saat komponen dipilih, estimasi harga total, pill progres slot, status kompatibilitas, dan 4 Starter Presets 1-klik (tanpa duplikasi cutaway di sidebar ringkasan).
-  - Setiap slot terisi maupun kosong dan setiap baris Catalog Drawer diawali visual hardware yang jelas (`xl` banner penuh pada Tier 1 CPU & GPU, `lg` `120x80` pada Tier 2-4, `md` `96x64` di drawer, serta siluet studio lembut untuk slot kosong) melalui `js/ui/partArt.js` dan slot foto lokal `assets/parts/`.
-  - Tata letak 4 tier bervariasi untuk memecah kebosanan grid kartu: **Tier 1** kartu showcase 2 kolom (`CPU` & `GPU`), **Tier 2** daftar baris terbuka bergaris tipis (`Motherboard`, `RAM`, `Storage` hingga 3 unit), **Tier 3** ubin 2 kolom lembut (`PSU` & `Cooler`), dan **Tier 4** showcase casing lebar penuh.
-  - Umpan balik mikro satu kali (*one-shot*): snap-in kartu (`.slot-snap-in`), sorotan zona hero cutaway, pengisian meteran PSU halus, dan hitung-naik harga total, seluruhnya menghormati `prefers-reduced-motion: reduce`.
-- **Tier 04 Casing Lebar Penuh, 3D Proporsional & Rating Airflow (`js/logic/airflow.js`):**
-  - Bagian bawah **Tier 04** (*Casing pilihanmu* / *Your Case*) menyematkan viewer 3D pure-CSS `preserve-3d` langsung di dalam kartu casing (selain overlay layar penuh `#model3d-root` dengan prefiks ID `tier4-` agar bebas duplikasi ID).
-  - Seluruh **26 casing** di `data/components.json` memiliki dimensi eksterior milimeter nyata (`height_mm`, `width_mm`, `depth_mm`), jenis panel depan (`mesh` / `glass` / `solid`), slot kipas (`front` / `top` / `rear`), dan gaya (`mid-tower` / `cube` / `mini`), sehingga skala 3D (`resolveScaledBox`) membedakan casing ringkas hingga mid-tower besar secara proporsional pada 8 arketipe visual.
-  - Modul murni DOM-free `js/logic/airflow.js` (`calculateCaseVolumeLiters`, `estimateAirflow`, `AIRFLOW_RATINGS`) menghitung skor `0..100` dari panel depan, jumlah kipas, volume liter, serta ruang bebas GPU & cooler, lalu mewarnai panah aliran udara 3D yang bergerak (hijau/kuning/merah) disertai lencana 1 kata: **Bagus / Cukup / Sempit** (**Great / Okay / Tight**). Mendukung drag pointer, keyboard (`Arrow`, `G`, `A`, `0`/`Home`), panel samping berengsel, dan `prefers-reduced-motion`.
-- **FPS Calculator (16 Game Populer):** Estimasi rata-rata FPS & `1% Low FPS` untuk **16 game** dengan filter genre tersegmentasi (`Semua (16)`, `Esports (8)`, `AAA (8)`):
-  - **8 Esports:** *Valorant*, *Counter-Strike 2*, *Fortnite*, *Apex Legends*, *Rainbow Six Siege X*, *Dota 2*, *Overwatch 2*, *PUBG: Battlegrounds*.
-  - **8 AAA:** *GTA V Enhanced*, *Red Dead Redemption 2*, *Cyberpunk 2077*, *Black Myth: Wukong*, *Forza Horizon 5*, *Elden Ring*, *Monster Hunter Wilds*, *Alan Wake 2*.
-  - Mendukung resolusi `1080p` / `1440p` / `4K`, kualitas `Low` / `Medium` / `High` / `Ultra`, indikator keseimbangan CPU/GPU, peringatan VRAM `<= 8 GB`, serta grid 2 kolom desktop (`>= 900px`) / 1 kolom mobile (`>= 44px` target sentuh).
-- **Simpan, Salin & Bagikan Rakitan:** Salin daftar belanja (WhatsApp/Teks), simpan/kelola banyak rakitan di `localStorage` (kunci lama `pcbuilder_id_saved_builds_v1` & `pcbuilder_id_prefs_v1` tetap dipertahankan), ekspor/impor JSON (`apart-city-builds.json`), dan bagikan langsung lewat tautan `#build=...`.
+- **Halaman Sambutan, Intro `"Make it yourself"` & Pop-Up Tab 3 Langkah Pertanyaan Cepat (`js/ui/welcomeView.js`, `js/ui/onboarding.js`, `js/ui/presets.js`):**
+  - Kunjungan pertama menampilkan kartu panggung terhubung tema `css/theme.css` (Dark/Light x 4 aksen) dengan animasi masuk bertahap, intro 1,5 detik **`"Make it yourself"`**, lalu loop 4 slide SVG animasi (*Rakit PC sendiri*, *Semua komponen dicek cocok*, *Lihat estimasi FPS duluan*, *Referensi harga marketplace*) dengan 4 titik indikator progres (`>= 44x44px`, tanpa tombol panah/jeda sesuai override pemilik `R-37`; `prefers-reduced-motion: reduce` dihormati).
+  - Mengklik **"Mulai Rakit PC-mu"** (atau **"Ulangi Pertanyaan Awal"** di Pengaturan / **"Ubah tujuan / preset"** di Hero PC Builder) membuka **Pop-Up Tab berlatar buram** (`#onboarding-root`, `backdrop-filter: blur(10px)`) dengan transisi whoosh per langkah: (1) Pengalaman (*Pemula* / *Menengah* / *Mahir*), (2) Tujuan Utama (*Gaming*, *Editing & Kreator*, *Kerja & Harian*), dan (3) **9 Preset Rakitan 100% Kompatibel** (`Budget` / `Balanced` / `High-End` per tujuan, termasuk CPU ber-iGPU untuk *Kerja & Harian*).
+  - **Safeguard 1 & 2:** Tombol **"Pertahankan rakitanku"** tampil saat sudah ada part terpilih; aksi yang akan menimpa rakitan belum disimpan (`hasUnsavedBuildChanges`) memunculkan dialog konfirmasi 3 pilihan (*Pertahankan Rakitanku* / *Simpan Dulu* / *Ganti Rakitan*). Baris **Mulai cepat** di Hero PC Builder otomatis menampilkan 3 preset sesuai tujuan aktif ditambah chip **Ubah tujuan / preset** untuk membuka kembali Langkah 3.
+  - Pengunjung kembali dan tautan `#build=...` langsung membuka `PC Builder`; klik wordmark `aPart City` membuka kembali Halaman Sambutan kapan saja.
+
+- **Monitor Setup Tab & Kalibrasi Katalog v3.3 (`js/ui/monitorView.js`, `data/components.json`):**
+  - Jendela utama kedua (**Monitor**) menghadirkan **22 monitor** terkurasi (Gaming High-Hz, QD-OLED / WOLED, 4K Creator & Work) lengkap dengan filter cepat (`Semua`, `Gaming High-Hz`, `OLED`, `Editing & Kerja`, `1080p`, `1440p`, `4K`), pratinjau total biaya setup (PC + Monitor), pencocokan rekomendasi layar terhadap GPU/tujuan aktif, serta sinkronisasi resolusi langsung ke **FPS Calculator**.
+  - Menambahkan **8 GPU Workstation** (NVIDIA Quadro, RTX Ada, AMD Radeon PRO) dan CPU X3D terbaru dengan dukungan penuh di kalkulator FPS dan codec tautan `#build=...;mon:<id>`.
+
+- **Palet v2.1 Dark (Default) & Light + 4 Aksen WCAG AA:**
+  - Default **v2.1 Dark** (`#0D1016` canvas / `#151A23` surface / `#1C2330` elevated) + **Cyan**, serta opsi **Light** (`#F4F6F9` / `#FFFFFF` / `#EDF1F6`) dan **4 aksen WCAG 2.1 AA** (*Cyan*, *Crimson*, *Emerald*, *Amber*), kepadatan (`comfortable` / `compact`), bahasa `ID / EN`, tampilan harga (`IDR` / `USD` / `Tersembunyi`), toggle peringatan CPU tanpa iGPU, dan toggle deskripsi pemula.
+
+- **Header Tipografis, Navigasi 3 Jendela, Bar Rakitan Aktif & Footer Ringkas:**
+  - Wordmark tipografis `aPart City v3.3` dengan favicon monogram gelap `aP`, dot-grid halus, garis circuit trace `1px`, dan rel blueprint milimeter di layar `>= 1280px` (`aria-hidden="true"`).
+  - Navigasi 3 jendela utama (**PC Builder** | **Monitor** | **FPS Calculator**) dalam satu pill switch, tombol **Build Tersimpan**, tombol **Pengaturan**, serta bar terpisah `#active-build-window` dengan inline pencil rename (`Enter` simpan, `Escape` batal) dan indikator status solid (*Tersimpan* / *Diubah*).
+  - Aset cache-busted `?v=3.3` (`css/base.css?v=3.3`, `css/theme.css?v=3.3`, `css/components.css?v=3.3`, `js/main.js?v=3.3`).
+
+- **Live Build Hero Pictures-First, 4-Tier Workbench & Tier 04 3D Casing + Airflow (`js/logic/airflow.js`, `js/ui/pcModel3d.js`):**
+  - **Live Build Hero** memadukan cutaway PC live (interaktif pada `>= 480px`, pratinjau bersih pada mobile `< 480px` agar seluruh target sentuh tetap `>= 44x44px`), harga total, progres slot, status kompatibilitas, dan baris Mulai cepat sesuai tujuan.
+  - Ilustrasi SVG hardware offline berbasis spesifikasi (`js/ui/partArt.js`) plus slot foto lokal zero-CLS `assets/parts/`.
+  - **Tier 04** menyematkan model 3D pure-CSS `preserve-3d` berskala mm nyata untuk seluruh **26 casing** (8 arketipe) dengan rating aliran udara murni `estimateAirflow()` (**Bagus / Cukup / Sempit** | **Great / Okay / Tight**), panel samping berengsel, dan kontrol drag/keyboard.
+
+- **FPS Calculator (16 Game Populer):**
+  - Estimasi rata-rata FPS & `1% Low FPS` untuk **8 Esports** (*Valorant*, *Counter-Strike 2*, *Fortnite*, *Apex Legends*, *Rainbow Six Siege X*, *Dota 2*, *Overwatch 2*, *PUBG: Battlegrounds*) dan **8 AAA** (*GTA V Enhanced*, *Red Dead Redemption 2*, *Cyberpunk 2077*, *Black Myth: Wukong*, *Forza Horizon 5*, *Elden Ring*, *Monster Hunter Wilds*, *Alan Wake 2*) pada `1080p` / `1440p` / `4K` dan `Low` / `Medium` / `High` / `Ultra`.
+
+- **Simpan, Salin & Bagikan Setup:**
+  - Daftar belanja ramah WhatsApp/teks, penyimpanan `localStorage` (`pcbuilder_id_saved_builds_v1`, `pcbuilder_id_prefs_v1`, `pcbuilder_id_onboarding_v1`), ekspor/impor JSON (`apart-city-builds.json`), dan tautan berbagi `#build=...` (termasuk monitor).
 
 ---
 
@@ -42,35 +50,32 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu penggun
 
 Browser memblokir `fetch()` terhadap file JSON dan impor ES modules apabila file dibuka langsung lewat protokol `file://`. Jalankan aplikasi menggunakan static server lokal dari root folder proyek ini:
 
-### Opsi 1: Python 3 (Disarankan)
+### Opsi 1: Python 3
 ```bash
 python3 -m http.server 8000
 ```
-(Di Windows, jika perintahnya `python`: `python -m http.server 8000`)
-
-Lalu buka di browser: `http://localhost:8000`
 
 ### Opsi 2: Node.js
 ```bash
 npx serve .
 ```
-Atau dengan paket server statis lain yang tersedia di lingkungan Anda.
 
 ### Opsi 3: PowerShell (Windows tanpa Python/Node)
-Jika Python maupun Node belum terpasang di Windows, Anda dapat menjalankan server statis lokal sederhana lewat PowerShell dari folder proyek:
 ```powershell
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:8000/")
 $listener.Start()
-Write-Host "Server berjalan di http://localhost:8000/ (Tekan Ctrl+C untuk berhenti)"
+Write-Host "aPart City v3.3 server running at http://localhost:8000/ (Ctrl+C to stop)"
 $mime = @{ ".html"="text/html; charset=utf-8"; ".css"="text/css; charset=utf-8"; ".js"="application/javascript; charset=utf-8"; ".mjs"="application/javascript; charset=utf-8"; ".json"="application/json; charset=utf-8"; ".svg"="image/svg+xml"; ".webp"="image/webp"; ".png"="image/png"; ".jpg"="image/jpeg"; ".jpeg"="image/jpeg" }
+$root = (Get-Location).Path
 try {
   while ($listener.IsListening) {
     $ctx = $listener.GetContext()
-    $rel = $ctx.Request.Url.AbsolutePath.TrimStart('/')
+    $rel = [System.Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
     if ([string]::IsNullOrEmpty($rel)) { $rel = "index.html" }
-    $file = Join-Path (Get-Location) $rel
-    if (Test-Path $file -PathType Leaf) {
+    $file = Join-Path $root $rel
+    $ctx.Response.Headers.Add("Cache-Control", "no-store, no-cache, must-revalidate")
+    if ((Test-Path $file -PathType Leaf) -and ([System.IO.Path]::GetFullPath($file).StartsWith($root))) {
       $ext = [System.IO.Path]::GetExtension($file).ToLower()
       $ctx.Response.ContentType = if ($mime.ContainsKey($ext)) { $mime[$ext] } else { "application/octet-stream" }
       $bytes = [System.IO.File]::ReadAllBytes($file)
@@ -83,29 +88,28 @@ try {
 } finally { $listener.Stop() }
 ```
 
+Lalu buka di browser: `http://localhost:8000`
+
 ---
 
 ## Cara Menjalankan Pengujian
 
-### Menggunakan Node.js (Utama)
+### Menggunakan Node.js
 ```bash
 node --test tests/
 ```
-atau:
-```bash
-npm test
-```
+atau `npm test`.
 
-### Cadangan di Browser (Jika Node.js Tidak Tersedia)
+### Pengujian Lengkap di Browser (Suites 1-9)
 Jalankan static server lokal seperti di atas, lalu buka:
 `http://localhost:8000/tests/test.html`
 
-Halaman tersebut menjalankan **Suites 1-7** langsung di browser:
-- **Suites 1-5:** konstanta & estimasi daya, 10 aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/components.json` (303 komponen), serta kalkulator estimasi FPS 16 game (termasuk *Rainbow Six Siege X*).
-- **Suite 6:** `DEFAULT_PREFS` (`dark` + `cyan` default dengan `light` valid), 5 state `#active-build-window`, sanitasi path foto `assets/parts/`, dan validitas `assets/parts/manifest.json`.
-- **Suite 7:** modul `js/logic/airflow.js` (`calculateCaseVolumeLiters`, `estimateAirflow`, `AIRFLOW_RATINGS`), spesifikasi fisik seluruh 26 casing (`height_mm`, `width_mm`, `depth_mm`, `front_panel`, `fan_slots`, `style`) di `data/components.json`, serta state *Untitled build* (`isUnnamed`), status `saved`/`edited`, dan inline rename (`isRenamed`) pada `#active-build-window`.
-
-> **Catatan Lingkungan Sandbox Verifikasi:** Audit otomatis v3.1 pada sandbox Windows memverifikasi kontrak statis penuh, impor ESM, keseimbangan leksikal JS, paritas i18n (281 kunci ID/EN), token CSS, kontras WCAG 2.1 AA (v2.1 Dark `#0D1016` & Light `#F4F6F9` x 4 aksen, 312 pasangan lulus dengan rasio minimum `5.02:1`), serta seluruh 303 komponen dan 26 spesifikasi casing lewat PowerShell. Node.js tidak terpasang di sandbox dan eksekusi headless browser tidak tersedia di sandbox, sehingga pengujian runtime `node --test tests/` dan pemeriksaan visual browser langsung dijalankan di lingkungan lokal pengembang melalui static server di atas.
+Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
+- **Suites 1-5:** konstanta & estimasi daya, 10 aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/components.json` (341 item), serta kalkulator estimasi FPS 16 game.
+- **Suite 6:** `DEFAULT_PREFS` (`dark` + `cyan` default), 5 state `#active-build-window`, sanitasi path foto `assets/parts/`, dan validitas `assets/parts/manifest.json`.
+- **Suite 7:** modul `js/logic/airflow.js`, spesifikasi fisik seluruh 26 casing di `data/components.json`, serta state *Untitled build* dan inline rename pada `#active-build-window`.
+- **Suite 8:** `js/ui/onboarding.js` (`hasUnsavedBuildChanges`, persistensi, patch preferensi, routing), 9 `ONBOARDING_PRESETS` (0 issue kompatibilitas & PSU aman), resolusi preset per tujuan, lokalisasi active bar, dan paritas kamus v3.2.
+- **Suite 9:** 8 GPU Workstation & CPU X3D, kalibrasi harga marketplace v3.3, round-trip Monitor (`#build=...;mon:...`, `storage`, `hasUnsavedBuildChanges`, `resolveRecommendedMonitorProfile`), dan disiplin kamus UI v3.3.
 
 ---
 
@@ -131,6 +135,8 @@ Halaman tersebut menjalankan **Suites 1-7** langsung di browser:
 │   ├── CONTRACT.md
 │   ├── DATA_GUIDE.md
 │   ├── DESIGN.md
+│   ├── HANDOFF.md
+│   ├── ROADMAP.md
 │   └── SKILLS_CURATION.md
 ├── js/
 │   ├── main.js
@@ -155,6 +161,8 @@ Halaman tersebut menjalankan **Suites 1-7** langsung di browser:
 │       ├── i18n.js
 │       ├── modals.js
 │       ├── model3dOverlay.js
+│       ├── monitorView.js
+│       ├── onboarding.js
 │       ├── partArt.js
 │       ├── pcModel3d.js
 │       ├── pickerDrawer.js
@@ -164,7 +172,8 @@ Halaman tersebut menjalankan **Suites 1-7** langsung di browser:
 │       ├── sideRails.js
 │       ├── stubData.js
 │       ├── summaryPanel.js
-│       └── toast.js
+│       ├── toast.js
+│       └── welcomeView.js
 ├── mockup/
 │   └── index.html
 └── tests/
@@ -175,16 +184,6 @@ Halaman tersebut menjalankan **Suites 1-7** langsung di browser:
 
 ---
 
-## Mengedit & Memverifikasi Data Komponen
+## Catatan Arsitektur & Roadmap
 
-Semua data komponen disimpan dalam format JSON yang mudah diedit manual di `data/components.json`. Sebelum rilis publik:
-1. Verifikasi spesifikasi fisik tiap komponen (socket, tipe RAM, panjang GPU dalam mm, tinggi cooler dalam mm, slot M.2, TDP/TGP).
-2. Perbarui `price_idr` sesuai harga pasar Indonesia terkini.
-3. Opsional: letakkan foto lokal di `assets/parts/<component.id>.webp` lalu daftarkan di `assets/parts/manifest.json` (lihat [`assets/parts/README.md`](./assets/parts/README.md)).
-4. Isi `buy_url` (jika memakai tautan toko/afiliasi langsung) dan ubah `data_status` dari `"sample"` ke status terverifikasi Anda.
-
----
-
-## Catatan Arsitektur
-
-Seluruh perhitungan berjalan 100% di sisi klien (statis) tanpa akun pengguna, tanpa backend/database server, tanpa scraping harga otomatis, dan tanpa pelacak eksternal. Lihat [`docs/CONTRACT.md`](./docs/CONTRACT.md) dan [`docs/DESIGN.md`](./docs/DESIGN.md) untuk kontrak antarmuka dan spesifikasi desain lengkap.
+Seluruh perhitungan berjalan 100% di sisi klien (statis) tanpa akun pengguna, tanpa backend/database server, tanpa scraping harga otomatis, dan tanpa pelacak eksternal. Lihat [`docs/CONTRACT.md`](./docs/CONTRACT.md), [`docs/DESIGN.md`](./docs/DESIGN.md), dan [`docs/ROADMAP.md`](./docs/ROADMAP.md) untuk kontrak antarmuka, spesifikasi desain, dan rencana fase pengembangan berikutnya.

@@ -1,9 +1,9 @@
-# aPart City v3.0 / v3.1: Visual, Structural, and Technical Design Specification
+# aPart City v3.0 - v3.3: Visual, Structural, and Technical Design Specification
 
-Phase 1 deliverable of the `Plan > Mockup > Build` workflow for **aPart City v3.0** (evolving and rebranding PartCraft v2.1), updated with the shipped **v3.1 "Make It Feel Alive" refresh** (`advisor-plan-v3.md`).
+Phase 1 deliverable of the `Plan > Mockup > Build` workflow for **aPart City v3.0** (evolving and rebranding PartCraft v2.1), updated with the shipped **v3.1 "Make It Feel Alive" refresh** (`advisor-plan-v3.md`), the **v3.2 Welcome Stage, Animated 4-Slide Showcase & 3-Step Quick Questions Onboarding** (Section 10), and the **v3.3 Monitor Setup Tab, Indonesian Marketplace Pricing Calibration, Workstation GPUs & Anti-Slop Visual/Copy Restraint** (Section 11).
 
 > [!IMPORTANT]
-> **v3.1 Shipped Baseline (`advisor-plan-v3.md`)**: Sections 1-8 below preserve the original Phase 1 v3.0 design blueprint. **Section 9 (`v3.1 Addendum: Make It Feel Alive`)** documents all 7 shipped updates that supersede earlier v3.0 theme, hero, Tier 04, active-bar, button, decoration, and footer choices: restored **v2.1 Dark (`#0D1016` / `#151A23`) + Cyan** default and **Light (`#F4F6F9`)** + 4 accents (Warm Obsidian removed), pictures-first Live Build Hero & ~60% copy cut, full-width embedded **Tier 04 3D Case** scaled from real mm dimensions with `js/logic/airflow.js` rating-colored arrows & 1-word badge, polished `#active-build-window` with inline pencil rename, `>= 44px` standout controls + pill switch + single primary Save CTA, header dot-grid / circuit trace + `>= 1280px` millimeter side rails, gentle 1-line footer, and `?v=3.1` cache busting.
+> **v3.1 - v3.3 Shipped Baseline**: Sections 1-8 below preserve the original Phase 1 v3.0 design blueprint. **Section 9 (`v3.1 Addendum`)** documents the restored **v2.1 Dark `#0D1016` / `#151A23` + Cyan** default and **Light `#F4F6F9`** + 4 accents, Live Build Hero, Tier 04 3D Case + `js/logic/airflow.js`, and `#active-build-window` inline rename. **Section 10 (`v3.2 Addendum`)** specifies the Welcome page, 4-slide bespoke SVG showcase, and 3-step onboarding pop-up. **Section 11 (`v3.3 Addendum`)** specifies the top-level **Monitor Setup Tab** (`PC Builder | Monitor | FPS Calculator`), Official Store Indonesian marketplace pricing calibration for CPU/GPU/RAM/Storage/Monitors, 8 professional workstation editing GPUs (NVIDIA Quadro, RTX Ada, Radeon PRO), solid card surfaces without radial glow blobs, cyan accent restraint, solid borders (zero `dashed` lines), and concise copy free of `(...)` parenthetical explanations.
 
 **Contract Alignment (`docs/CONTRACT.md`)**:
 - Vanilla HTML5, CSS3, and ES modules only. Zero UI frameworks, zero bundlers, zero external CDN assets, and zero external web fonts.
@@ -633,5 +633,134 @@ Following owner feedback requesting a calmer, pictures-first, easier-to-read int
     - ID: `Harga dan FPS hanya perkiraan. Selamat merakit!`
     - EN: `Prices and FPS are estimates. Happy building!`
 - **Cache Busting & Test Suite Sync (`index.html`, `tests/test.html`, `tests/logic.test.mjs`)**:
-  - `index.html` loads `./css/base.css?v=3.1`, `./css/theme.css?v=3.1`, `./css/components.css?v=3.1`, and `./js/main.js?v=3.1`.
-  - `tests/test.html` runs **Suites 1-7** (updating Suite 6 to v2.1 Dark default and adding **Suite 7** covering `js/logic/airflow.js`, all 26 cases' real physical specs, and `#active-build-window` Untitled/Saved/Edited/inline-rename states).
+  - `index.html` loads `./css/base.css?v=3.2`, `./css/theme.css?v=3.2`, `./css/components.css?v=3.2`, and `./js/main.js?v=3.2`.
+  - `tests/test.html` runs **Suites 1-8** (Suites 1-7 plus **Suite 8** verifying all 9 onboarding presets against `data/components.json` for 0 compatibility issues and valid PSU headroom, experience-to-Settings tuning, and first-visit vs returning/hash routing).
+
+---
+
+## 10. v3.2 Addendum: Welcome Stage, "Make it yourself" Animated Showcase, Whoosh/Blur Quick Questions Pop-Up, Build Safeguards & Purpose-Matched Quick Start
+
+Resolved via the `/grill-me` design interviews and visual reference `Main.page.png`, updated with the latest v3.2 refinements (featured interactively in `mockup/index.html`):
+
+### 10.1 Brand & Theme Continuity (R-01, R-21, R-25, R-31)
+- **Brand Name**: Retains **`aPart City`** across the Welcome stage, Quick Questions pop-up, PC Builder, and FPS Calculator.
+- **Connected Theme Palette**:
+  - The Welcome Stage and Quick Questions consume the exact same semantic CSS tokens in `css/theme.css` (`data-theme="dark|light"` and `data-accent="cyan|crimson|emerald|amber"`).
+  - **Dark Mode (Default)**: Deep slate canvas (`--bg-page: #0D1016`), elevated rounded hero stage card (`--welcome-card-bg: #121822`, `--welcome-card-border: #2A3548`) carrying a soft atmospheric wash along its top edge composed of `--accent-soft` (cyan by default) and warm hardware copper (`--welcome-glow-copper`).
+  - **Light Mode**: Crisp airy canvas (`--bg-page: #F4F6F9`) and bright stage card (`--welcome-card-bg: #FFFFFF`, `--welcome-card-border: #CBD5E1`) with soft `--accent-soft` and copper top washes matching `Main.page.png`.
+  - **Contrast & Dose Caps**: Text sits over high-contrast solid-backed regions (`>= 4.5:1` normal text, `>= 7.0:1` accent display word via `--accent-text` across all 8 theme x accent combinations). Zero `backdrop-filter` on `#app-header` or `.welcome-stage-card` (`R-10`; blur is reserved strictly for modal/drawer/onboarding pop-up backdrops), and zero pill eyebrow badges with pulsing dots above the H1 (`R-09`).
+
+### 10.2 Single-Screen Welcome Stage, Entrance Motion & `"Make it yourself"` Continuous 4-Slide Showcase
+- **Minimal Header Mode (`js/ui/header.js`)**:
+  - When `activeWindow === 'welcome'`, `#app-header` displays the `aPart City` wordmark top-left and utility controls top-right (`ID | EN` switch, `Settings` gear button, plus a secondary `"Ke PC Builder"` / `"Go to PC Builder"` shortcut whenever onboarding was previously completed or the active build already contains parts).
+  - `#active-build-window` is hidden (`empty`) while on `'welcome'`.
+- **Main Page Entrance Animation**:
+  - On Welcome mount (when `prefers-reduced-motion: no-preference`), hero children enter with a gentle staggered fade-lift (`@keyframes welcomeRiseIn`, `340ms cubic-bezier(0.22, 1, 0.36, 1)` with `0ms` / `60ms` / `120ms` / `180ms` delays across lead, headline, CTA row, and showcase stage).
+- **Hero Composition (`js/ui/welcomeView.js`)**:
+  1. Quiet plain-text lead line (no capsule border, no status dot):
+     - ID: `Perakit PC interaktif & kalkulator FPS`
+     - EN: `Interactive PC builder & FPS calculator`
+  2. Centered display `<h1>` (`clamp(2.15rem, 5.4vw, 3.85rem)`), with the final word colored in `var(--accent-text)`:
+     - ID: `Rakit PC ` + `<span class="welcome-accent-word">impianmu</span>`
+     - EN: `Build the PC you ` + `<span class="welcome-accent-word">want</span>`
+  3. Concise 1-line subtitle (`max-width: 52ch`, `--text-secondary`):
+     - ID: `Pilih komponen yang pasti cocok, cek estimasi FPS di 16 game, dan pantau kisaran harga Tokopedia.`
+     - EN: `Pick parts that fit together, preview FPS across 16 games, and check Tokopedia reference prices.`
+  4. **Primary & Secondary Action Row (`.welcome-cta-row`)**:
+     - Primary pill CTA (`#btn-welcome-start`, `min-height: 52px`, `border-radius: 999px`):
+       - ID: `Mulai Rakit PC-mu` | EN: `Start Building Your PC`
+       - **Transition**: Triggers the **Whoosh + Blurred Background Pop-Up** opening Question 1 over the blurred Welcome stage (see Section 10.3).
+     - Secondary pill CTA (`#btn-welcome-continue` / `#btn-welcome-keep-build`, `min-height: 48px`, `border-radius: 999px`):
+       - When `countBuildSelection(state.build).totalItems > 0`: displays **`"Pertahankan rakitanku"`** / **`"Keep my current build"`** (or with part count, e.g. `"Keep my current build (4 parts)"`) so users who reopened Welcome never feel forced to overwrite their active parts.
+       - Otherwise (when returning with an empty build, or even on first visit as a direct bypass option): displays **`"Langsung ke PC Builder"`** / **`"Go Straight to PC Builder"`**.
+       - **Transition**: Triggers a **simple clean fade-lift transition** (`@keyframes builderSimpleEnter`, `240ms cubic-bezier(0.22, 1, 0.36, 1)`) straight into the main `PC Builder` tab.
+  5. **`1.5s` `"Make it yourself"` Splash Note + Button-Free Continuous 4-Slide Animated Showcase**:
+     - **Initial `1500ms` Intro Hold**: When the Welcome page loads, the showcase stage first displays a large centered display statement **`"Make it yourself"`** (`font-family: var(--font-display)`, `clamp(1.75rem, 3.8vw, 2.75rem)`, `font-weight: 800`, subtle copper/accent framing) for **`1.5s` (`1500ms`)** before smoothly cross-fading/morphing into Slide 1.
+     - **4 Animated Native SVG Slides** (`~3800ms` per slide, smooth slide/fade transition between slides + live SVG motion inside each slide):
+       - **Slide 1 (`assemble`)**: ID `"Rakit PC sendiri"` / EN `"Build your own PC"` - bespoke SVG chassis cutaway where CPU, dual-fan GPU, and RAM sticks glide and snap into place.
+       - **Slide 2 (`compat`)**: ID `"Semua komponen dicek cocok"` / EN `"Every part checked"` - bespoke SVG socket, DDR, mm clearance, and PSU watt rows with sequential check indicators.
+       - **Slide 3 (`fps`)**: ID `"Lihat estimasi FPS duluan"` / EN `"See your FPS first"` - bespoke SVG benchmark gauge needle sweeping smoothly alongside animated 1080p / 1440p / 4K bars.
+       - **Slide 4 (`price`)**: ID `"Referensi harga Tokopedia"` / EN `"Tokopedia reference prices"` - bespoke SVG component price tags, animated budget meter fill, and Tokopedia / Shopee / Blibli chips.
+     - **Button-Free Controls**: The Previous (`<-`), Next (`->`), and `Pause` buttons are **removed**. Only the **4 clean progress-fill indicator dots** (`>= 44x44px` hit targets) appear below the slide; tapping a dot jumps directly to that slide while continuing the continuous loop.
+     - **Recorded `R-37` Owner Override**: Owner explicitly chose (`2026-12-12`) to remove the `<-`, `->`, and `Pause` buttons and loop continuously with non-pausing dots after the `1.5s` `"Make it yourself"` intro, overriding `R-39`'s >5s pause-button requirement. `prefers-reduced-motion: reduce` is still strictly honored (skips continuous auto-cycling and shows Slide 1 calmly with manual dot selection). All timers (`setTimeout` for the `1.5s` intro + `setInterval` for the slide loop) are deterministically cleared on unmount.
+
+### 10.3 Whoosh + Blurred-Background Pop-Up Quick Questions (`#onboarding-root` / Pop-Up Tab)
+Instead of replacing the entire screen flatly, clicking **`"Start Building Your PC"`** (or clicking `"Retake Quick Questions"` in Settings, or clicking `"Change purpose / presets"` in the PC Builder Hero) opens the Quick Questions as a **centered Pop-Up Tab** over the **blurred underlying page**:
+
+- **Blurred Background + Whoosh Entrance & Per-Question Whoosh Morph**:
+  - **Backdrop (`.onboard-popup-backdrop`)**: Covers the viewport over the live Welcome stage (or live PC Builder when opened from Hero/Settings) with `background-color: var(--bg-backdrop)` and `backdrop-filter: blur(10px)` (`-webkit-backdrop-filter: blur(10px)`), fading in smoothly over `220ms`.
+  - **Pop-Up Tab Entrance (`@keyframes onboardPopupWhoosh`)**: `290ms cubic-bezier(0.22, 1, 0.36, 1)` from `opacity: 0; transform: translateY(24px) scale(0.93); filter: blur(8px)` to `opacity: 1; transform: translateY(0) scale(1); filter: blur(0)`.
+  - **Per-Question Whoosh Transition (`Step 1 -> Step 2 -> Step 3` and `Back`)**: Every time a question is answered (or `Back` is clicked), the outgoing question panel whooshes out (`130ms`: `opacity: 0; transform: translateX(-22px) scale(0.97); filter: blur(5px)`, reversed `+22px` on `Back`) and the incoming question panel whooshes in (`250ms cubic-bezier(0.22, 1, 0.36, 1)`: `from opacity: 0; transform: translateX(24px) scale(0.97); filter: blur(6px)` to `opacity: 1; transform: none; filter: blur(0)`).
+  - Under `prefers-reduced-motion: reduce`, all blur/whoosh keyframes collapse to instant swaps (`0ms`).
+  - Supports `Escape` to dismiss/skip safely, focus trap inside the pop-up dialog (`role="dialog"`, `aria-modal="true"`), and `>= 44x44px` Back and Skip/Close controls.
+- **3 Steps Inside the Pop-Up Tab**:
+  1. **Step 1 - Experience Level (`beginner` | `intermediate` | `expert`)**:
+     - 3 large illustrated option cards (bespoke native SVG artwork); 1 tap stores the choice, applies `getExperiencePrefsPatch()`, and whooshes to Step 2:
+       - **`beginner` (`Pemula` / `Beginner`)**: `{ showComponentDescriptions: true, showIgpuWarning: true, compatLock: 'strict', density: 'comfortable' }`.
+       - **`intermediate` (`Menengah` / `Intermediate`)**: `{ showComponentDescriptions: false, showIgpuWarning: true, compatLock: 'strict', density: 'comfortable' }`.
+       - **`expert` (`Mahir` / `Expert`)**: `{ showComponentDescriptions: false, density: 'compact' }`.
+  2. **Step 2 - Main Purpose (`gaming` | `editing` | `work`)**:
+     - 3 large illustrated option cards (`Gaming`, `Editing & Kreator` / `Editing & Creation`, `Kerja & Harian` / `Work & Study`); 1 tap stores `purpose` and whooshes to Step 3.
+  3. **Step 3 - Curated Preset Recommendations (`ONBOARDING_PRESETS` in `js/ui/presets.js`)**:
+     - Displays **3 verified 100%-compatible presets** (`Budget`, `Balanced`, `High-End`) for the selected purpose (9 total across `gaming`, `editing`, and `work`), plus purpose switcher pills (`Gaming` | `Editing` | `Work`) so users can switch purposes right inside Step 3.
+     - `work-budget` and `work-balanced` use CPUs with integrated graphics (`has_igpu: true`, `gpu: null`).
+     - Bottom action strip shows:
+       - When `countBuildSelection(state.build).totalItems > 0`: a prominent **`"Pertahankan rakitanku saat ini"`** / **`"Keep my current build"`** button (`#btn-onboard-keep-build`) that saves the new Experience/Purpose choices and returns to PC Builder **without overwriting** the current parts, alongside `"Mulai dari Rakitan Kosong"` / `"Start from an Empty Build"` (`#btn-onboard-empty`).
+       - When `totalItems === 0`: `"Mulai dari Rakitan Kosong"` / `"Start from an Empty Build"` (`#btn-onboard-empty`).
+
+### 10.4 Safeguard 1: `"Keep my current build"` & Unsaved Overwrite Confirmation
+- **Unsaved Build Detection (`hasUnsavedBuildChanges(build, activeBuildMeta)`)**:
+  - Returns `true` whenever `countBuildSelection(build).totalItems > 0` AND (`activeBuildMeta.source !== 'saved'` OR `encodeBuild(build) !== activeBuildMeta.baselineEncoded`).
+  - (If the build is completely empty, or matches an already-saved build with zero unpersisted edits, `hasUnsavedBuildChanges` is `false`.)
+- **`"Keep my current build"` Option**:
+  - Shown automatically on both the **Welcome Stage** (`#btn-welcome-keep-build`) and **Quick Questions** (`#btn-onboard-keep-build` in the pop-up footer / Step 3) whenever `totalItems > 0`. Clicking it marks `onboarding.completed = true`, preserves any updated Experience/Purpose settings (so the Hero Quick Start row updates to the new purpose!), closes the pop-up/welcome view, and keeps `state.build` and `state.activeBuildMeta` 100% intact.
+- **Confirmation Before Overwriting an Unsaved Build**:
+  - Whenever `hasUnsavedBuildChanges(state.build, state.activeBuildMeta)` is `true` and the user triggers a build-replacing action (clicking **"Use This Build"** on a preset in Step 3, clicking **"Start from an Empty Build"** in Step 3, OR clicking a preset chip in the **PC Builder Hero Quick Start row**), the app does **not** immediately wipe `state.build`.
+  - Instead, it opens a focused confirmation dialog (`modal.type = 'confirm-overwrite'` in `#modal-root`, `z-index` above `#onboarding-root`) explaining that the current build has unsaved parts, with 3 clear `>= 44px` choices:
+    1. **`"Ganti Rakitan"` / `"Replace Build"`** (confirms and applies the new preset or empty build).
+    2. **`"Simpan Dulu"` / `"Save Current Build First"`** (opens the Save Build modal so they can save before switching).
+    3. **`"Pertahankan Rakitan"` / `"Keep My Current Build"`** (cancels cleanly without losing anything).
+
+### 10.5 Safeguard 2: Purpose-Matched Hero Quick Start Row + `"Change purpose / presets"` Chip (`js/ui/buildSheet.js`)
+- Inside `createBuildHero()` (`.build-hero-presets`):
+  - Reads the user's chosen `onboarding.purpose` (`'gaming'` | `'editing'` | `'work'`, falling back to `'gaming'` if onboarding was skipped before picking a purpose).
+  - Heading displays the active purpose context: e.g. ID `"Mulai cepat: Gaming"` / EN `"Quick start: Gaming"` (or `Editing & Kreator` / `Kerja & Harian`).
+  - Renders the **3 `ONBOARDING_PRESETS` matching that purpose** (`Budget`, `Balanced`, `High-End`) instead of the old static 4-preset list (while `STARTER_PRESETS` remains exported in `js/ui/presets.js` for backward compatibility). Clicking any of the 3 preset chips runs through the same unsaved-build overwrite check (`hasUnsavedBuildChanges`) before applying.
+  - Appends a 4th distinct interactive chip **`"Ubah tujuan / preset"`** / **`"Change purpose / presets"`** (`#btn-hero-change-presets`, styled with a subtle accent/dashed border + `sliders` icon, `min-height: 44px`). Clicking it opens the **Quick Questions Pop-Up Tab directly at Step 3** (`startOnboardingFlow(3)`) over the blurred PC Builder background with the whoosh animation!
+
+### 10.6 Returning Visitors, Deep Links & Re-Entry (`js/ui/onboarding.js`, `js/main.js`, `js/ui/settingsTab.js`)
+- **First Visit**: `pcbuilder_id_onboarding_v1` is absent (`completed: false`) and URL has no `#build=...` payload -> opens `'welcome'`.
+- **Returning Visitor**: `completed === true` -> opens `'builder'` directly (with their remembered `purpose` driving the 3 Hero Quick Start presets).
+- **Shared `#build=...` Link**: Always opens `'builder'` directly so shared builds load immediately without friction.
+- **Re-Entry Anytime**:
+  - Clicking the `aPart City` wordmark button (`#btn-brand-welcome`) in `#app-header` returns to `'welcome'` (showing `"Keep my current build"` if parts are picked).
+  - `#settings-root` (`js/ui/settingsTab.js`) includes **"Ulangi Pertanyaan Awal"** / **"Retake Quick Questions"** (`#btn-settings-retake-quiz`, which closes Settings and whooshes open the Step 1 Quick Questions Pop-Up over the blurred background) and **"Buka Halaman Sambutan"** / **"Open Welcome Page"** (`#btn-settings-open-welcome`).
+
+---
+
+## 11. v3.3 Addendum: Monitor Setup Tab, Indonesian Marketplace Pricing Calibration, Workstation GPUs & Anti-Slop Restraint
+
+### 11.1 Dedicated Top-Level Monitor Setup Tab (`PC Builder | Monitor | FPS Calculator`)
+- **3-Window Primary Header Switch (`js/ui/header.js`, `js/main.js`)**:
+  - `.window-nav` now exposes three primary workspace windows: **PC Builder** (`#btn-win-builder`), **Monitor** (`#btn-win-monitor`), and **FPS Calculator** (`#btn-win-fps`).
+  - Responsive wrapping (`border-radius: 18px` below `520px`, `999px` above) keeps all three `>= 44px` buttons comfortable and overflow-free at `375x812`.
+- **Monitor Setup Architecture (`js/logic/constants.js`, `js/ui/monitorView.js`, `js/share/*`)**:
+  - `CATEGORIES` remains the 8 core PC tower slots for 100% backward compatibility with `createEmptyBuild()` and `checkCompatibility()`. `PERIPHERAL_CATEGORIES = ['monitor']` and `SETUP_CATEGORIES = [...CATEGORIES, ...PERIPHERAL_CATEGORIES]` extend setup-wide features cleanly.
+  - Picking a monitor attaches `build.monitor = '<mon-id>'`, joining total setup pricing (`calculateBuildPriceStats`), `#build=...;mon:<id>` share URLs (`js/share/buildCodec.js`), `localStorage` saved setups (`js/share/storage.js`), Saved Builds & Store Links (`js/ui/buildShowcase.js`), unsaved-change protection (`hasUnsavedBuildChanges`), and automatic FPS Calculator resolution syncing (`1080p` / `1440p` / `4k`).
+  - `createMonitorView()` renders a 2-column setup hero (active monitor SVG/photo preview + total PC & Monitor setup price breakdown + informative GPU/purpose match strip from `resolveRecommendedMonitorProfile`), in-place search/brand/sort/chip filters (`all`, `gaming`, `oled`, `creator`, `1080p`, `1440p`, `4k`), and 22 curated monitors spanning 24"-24.5" 1080p 100Hz-380Hz IPS, 27"-34" 1440p/UWQHD 180Hz-360Hz IPS/WOLED/QD-OLED, and 27"-32" 4K IPS Black & 240Hz QD-OLED creator/gaming displays.
+
+### 11.2 Indonesian Marketplace Pricing Calibration & Workstation Editing GPUs (`data/components.json`, `js/logic/fps.js`)
+- **341 Curated Hardware Items (`303 -> 341`)**:
+  - Added **8 professional workstation editing GPUs** (`specs.workstation: true`, `'Workstation'` quick-filter chip in the GPU drawer, bespoke enclosed blower + copper chamfer SVG shroud in `js/ui/partArt.js`, and benchmark mappings in `js/logic/fps.js`): Leadtek Quadro T1000 8GB, PNY Quadro RTX 4000 8GB, Leadtek Quadro RTX A2000 12GB, PNY Quadro RTX A4000 16GB, Leadtek NVIDIA RTX 2000 Ada 16GB, Leadtek NVIDIA RTX 4000 Ada 20GB (featured in `editing-high`), PNY NVIDIA RTX 4500 Ada 24GB, and AMD Radeon PRO W7800 32GB.
+  - Added new enthusiast parts (`Ryzen 9 9900X3D`, `Ryzen 9 9950X3D`, DDR5 32GB-96GB kits, `WD Black SN850X 1TB`, `Kingston KC3000 2TB`, `Samsung 990 Pro 2TB`) and **22 monitors**.
+- **Official Store Indonesian Marketplace Price Recalibration**:
+  - Recalibrated `cpu`, `gpu`, `ram`, and `storage` `price_idr` values to Official Store / Box Resmi Indonesian online marketplace street averages (reflecting 2025-2026 NAND SSD and DDR4/DDR5 RAM pricing surges as well as current RTX 50-series / Radeon RX 9000 street pricing).
+  - Kept `case`, `cooler`, `psu`, and `motherboard` prices untouched per owner specification.
+  - Replaced `"Tokopedia-based"` / `"Tokopedia reference"` copy across Welcome Slide 4 and all bilingual UI strings with general **Indonesian online marketplace pricing** wording while keeping direct 1-click Tokopedia, Shopee, and Blibli search buttons on every part and monitor.
+
+### 11.3 `/antislop-ui` Surface, Accent, Border & Copy Restraint (`css/components.css`, `js/ui/*`)
+- **Solid Card Surfaces**: Removed decorative `radial-gradient` glow blobs from `.welcome-stage-card` and `.onboard-popup-sheet`; surfaces rely on crisp elevation tokens and `1px` borders.
+- **Cyan Accent Restraint**: Reserved `--accent` / `--accent-cta` / `--accent-text` strictly for primary CTAs and active/selected/focused states; neutralized passive labels and badges (`.brand-version`, `.masthead-kicker`, `.preset-btn-tier`, resting `.preset-btn--change`, `.fps-hw-label`, `.fps-big-unit`, `.welcome-slide-count`, and resting `.onboard-choice-tag`).
+- **Zero Dashed Lines**: Replaced every CSS `dashed` border and SVG `stroke-dasharray` across the entire codebase (including empty build slots, incompatible catalog rows, schematic zones, 3D reference rig faces, 3D rear fan/spine, and 3D airflow streamlines) with clean solid borders and solid directional streamlines.
+- **Concise Copy Without Parenthetical Explanations**: Trimmed verbose subtitles and stripped `(...)` parenthetical explanations across `js/ui/i18n.js`, `js/logic/constants.js`, `js/logic/compatibility.js`, `js/ui/pcModel3d.js`, and `index.html`.
+- **Cache Busting**: Bumped CSS/JS asset query parameters in `index.html` to `?v=3.3`.

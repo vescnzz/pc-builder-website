@@ -6,3 +6,4 @@ desktop.ini
 
 # Konfigurasi & skill AI lokal (hapus baris ini jika ingin ikut di-push)
 .agents/
+skills/

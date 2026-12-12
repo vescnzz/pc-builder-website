@@ -1,6 +1,6 @@
-# Kontrak Antarmuka - aPart City (v3.0)
+# Kontrak Antarmuka - aPart City (v3.3)
 
-Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v3.0**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
+Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v3.3**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
 
 ---
 
@@ -8,11 +8,11 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 
 | Pemilik | File | Aturan Khusus |
 |---|---|---|
-| **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `index.html`, `tests/test.html`, `.agents/HANDOFF.md` | Menjaga kontrak, spesifikasi desain v3.0, dokumentasi, dan integrasi lintas modul. |
+| **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html` | Menjaga kontrak, spesifikasi desain v3.0-v3.3, roadmap, dokumentasi, dan integrasi lintas modul. |
 | **@data** | `data/components.json`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid, mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
 | **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
-| **@ui** | `css/base.css`, `css/theme.css`, `css/components.css`, `js/main.js`, `js/ui/*.js` (termasuk `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`. |
+| **@ui** | `css/base.css`, `css/theme.css`, `css/components.css`, `js/main.js`, `js/ui/*.js` (termasuk `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`. |
 
 ### Aturan Global (WAJIB)
 - Vanilla HTML5, CSS3, dan JavaScript (ES modules). Tanpa framework, bundler, library eksternal, WebGL, font eksternal, atau CDN.
@@ -58,11 +58,11 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 
 | Field | Tipe | Ketentuan |
 |---|---|---|
-| `id` | `string` | Slug unik & stabil, hanya huruf kecil, angka, dan tanda hubung (`^[a-z0-9-]+$`). Disarankan diawali kode kategori (`cpu-`, `mb-`, `ram-`, `gpu-`, `sto-`, `psu-`, `case-`, `cool-`). |
-| `category` | `string` | Salah satu dari: `"cpu"`, `"motherboard"`, `"ram"`, `"gpu"`, `"storage"`, `"psu"`, `"case"`, `"cooler"`. |
-| `brand` | `string` | Nama merek, mis. `"AMD"`, `"Intel"`, `"MSI"`, `"ASUS"`. |
+| `id` | `string` | Slug unik & stabil, hanya huruf kecil, angka, dan tanda hubung (`^[a-z0-9-]+$`). Disarankan diawali kode kategori (`cpu-`, `mb-`, `ram-`, `gpu-`, `sto-`, `psu-`, `case-`, `cool-`, `mon-`). |
+| `category` | `string` | Salah satu dari 8 kategori rakitan inti (`"cpu"`, `"motherboard"`, `"ram"`, `"gpu"`, `"storage"`, `"psu"`, `"case"`, `"cooler"`) atau kategori periferal setup (`"monitor"`). |
+| `brand` | `string` | Nama merek, mis. `"AMD"`, `"Intel"`, `"MSI"`, `"ASUS"`, `"LG"`, `"Dell"`. |
 | `name` | `string` | Nama model tanpa duplikasi merek berlebihan. |
-| `price_idr` | `number \| null` | Bilangan bulat Rupiah (`>= 0`) sebagai estimasi harga referensi pasar Indonesia (kisaran Tokopedia/Shopee/retail lokal) di v1.3, atau `null` bila belum tersedia. Selalu diberi label estimasi referensi disertai tautan cek harga langsung ke marketplace Indonesia (tanpa scraping/API eksternal). |
+| `price_idr` | `number \| null` | Bilangan bulat Rupiah (`>= 0`) yang dihitung berdasarkan rata-rata harga Official Store / Box Resmi marketplace online Indonesia, atau `null` bila belum tersedia. Selalu disertai tautan cek harga langsung ke marketplace Indonesia (Tokopedia, Shopee, Blibli) tanpa scraping/API eksternal. |
 | `buy_url` | `null` | Wajib `null` di v1 (disiapkan untuk string URL afiliasi di v2). |
 | `image` | `null` | Wajib `null` di v1 (disiapkan untuk path gambar lokal di v2). |
 | `data_status` | `"sample"` | Wajib `"sample"` untuk semua item di v1. |
@@ -91,10 +91,11 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
   - `modules`: `number` (jumlah keping dalam kit, mis. `1`, `2`, `4`)
   - `speed_mhz`: `number` (mis. `3200`, `3600`, `5200`, `5600`, `6000`)
 - **`gpu`**:
-  - `chipset`: `string` (mis. `"RTX 4060"`, `"RX 6600"`, `"RTX 4070 Super"`)
-  - `vram_gb`: `number` (mis. `8`, `12`, `16`)
-  - `tgp_w`: `number` (watt, mis. `115`, `132`, `220`)
-  - `length_mm`: `number` (panjang fisik dalam mm, mis. `240`, `300`, `336`)
+  - `chipset`: `string` (mis. `"RTX 4060"`, `"RX 6600"`, `"RTX 4000 Ada"`, `"Quadro RTX A4000"`, `"Radeon PRO W7800"`)
+  - `vram_gb`: `number` (mis. `8`, `12`, `16`, `20`, `24`, `32`)
+  - `tgp_w`: `number` (watt, mis. `50`, `70`, `115`, `130`, `220`)
+  - `length_mm`: `number` (panjang fisik dalam mm, mis. `168`, `242`, `300`, `336`)
+  - `workstation` *(opsional)*: `boolean` (`true` untuk GPU profesional editing/CAD seperti NVIDIA Quadro, RTX Ada, dan AMD Radeon PRO)
 - **`storage`**:
   - `type`: `"NVMe" | "SATA SSD" | "HDD"`
   - `interface`: `"M.2" | "SATA"`
@@ -117,6 +118,16 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
   - `type`: `"air" | "aio"`
   - `sockets_supported`: `string[]` (mis. `["AM4", "AM5", "LGA1700"]`)
   - `height_mm`: `number | null` (angka dalam mm untuk `"air"`, `null` untuk `"aio"`)
+- **`monitor`** *(v3.3 Peripheral Setup Tab)*:
+  - `size_inch`: `number` (mis. `23.8`, `24.5`, `27`, `31.5`, `32`, `34`)
+  - `resolution`: `"1080p" | "1440p" | "4k"` (disinkronkan dengan `FPS_RESOLUTIONS`)
+  - `resolution_px`: `string` (mis. `"1920x1080"`, `"2560x1440"`, `"3440x1440"`, `"3840x2160"`)
+  - `refresh_hz`: `number` (mis. `60`, `100`, `180`, `240`, `360`, `380`)
+  - `panel_type`: `string` (mis. `"Fast IPS"`, `"IPS Black"`, `"QD-OLED"`, `"WOLED"`, `"Fast VA"`)
+  - `response_ms`: `number` (mis. `0.03`, `1`, `4`, `5`)
+  - `aspect_ratio`: `"16:9" | "21:9"`
+  - `color_gamut`: `string` (mis. `"99% sRGB"`, `"99% DCI-P3"`)
+  - `purpose`: `"gaming" | "creator" | "work"`
 
 ### 2.4 Cakupan Data Sampel (`@data`)
 - Minimal 24 sampai 35+ komponen modern (**rilis 2016 ke atas**, tanpa komponen lawas >10 tahun) per kategori (total sekitar 200–250+ item), relevan dengan pasar PC di Indonesia.
@@ -147,6 +158,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
   psu: null,         // string | null
   case: null,        // string | null
   cooler: null       // string | null
+  // monitor?: string (opsional di v3.3: hanya disematkan saat monitor dipilih agar createEmptyBuild() tetap kompatibel mundur 8-key)
 }
 ```
 
@@ -177,6 +189,9 @@ export const CATEGORIES = [
   "case",
   "cooler"
 ];
+
+export const PERIPHERAL_CATEGORIES = ["monitor"];
+export const SETUP_CATEGORIES = [...CATEGORIES, ...PERIPHERAL_CATEGORIES];
 
 export const WIZARD_ORDER = [...CATEGORIES];
 
@@ -424,9 +439,9 @@ Semua file di `js/share/` adalah ES module murni (tanpa akses DOM).
 
 ### 5.1 `js/share/buildCodec.js`
 
-Format hash URL: `#build=<encoded>` (tanpa query string `?`, hanya berisi id komponen).
+Format hash URL: `#build=<encoded>` (tanpa query string `?`, hanya berisi id komponen, mendukung kunci opsional `mon:<monitor-id>` di v3.3).
 Contoh payload terenkode (ringkas, deterministik, URL-safe):
-`cpu:cpu-amd-ryzen-5-5600;mb:mb-msi-b550m-pro-vdh;sto:sto-wd-sn580-1tb,sto-seagate-1tb`
+`cpu:cpu-amd-ryzen-5-5600;mb:mb-msi-b550m-pro-vdh;sto:sto-wd-sn580-1tb,sto-seagate-1tb;mon:mon-msi-mag-271qpx-e2-27-qhd-oled-240`
 
 Ekspor wajib:
 ```js
@@ -501,45 +516,51 @@ export function deleteBuild(name, storageOverride);
 
 ---
 
-## 6. Kontrak UI & Shell HTML (`index.html` & `@ui` - aPart City v3.0)
+## 6. Kontrak UI & Shell HTML (`index.html` & `@ui` - aPart City v3.3)
 
 ### 6.1 Mount Points di `index.html`
-`index.html` menggunakan default `<html lang="id" data-theme="light" data-accent="cyan" data-density="comfortable">`, favicon monogram minimal `aP` (ikon lama CPU-chip dihapus), skrip inline anti-FOUC (`pcbuilder_id_prefs_v1`), serta memuat aset cache-busted v3.0:
-- `./css/base.css?v=3.0`
-- `./css/theme.css?v=3.0`
-- `./css/components.css?v=3.0`
-- `<script type="module" src="./js/main.js?v=3.0"></script>`
+`index.html` menggunakan default `<html lang="id" data-theme="dark" data-accent="cyan" data-density="comfortable">`, favicon monogram minimal `aP`, skrip inline anti-FOUC (`pcbuilder_id_prefs_v1`), serta memuat aset cache-busted v3.3:
+- `./css/base.css?v=3.3`
+- `./css/theme.css?v=3.3`
+- `./css/components.css?v=3.3`
+- `<script type="module" src="./js/main.js?v=3.3"></script>`
 
 Elemen landmark yang tersedia di `index.html`:
-- `.side-rail--left` & `.side-rail--right` (`<aside aria-hidden="true">`) - Rel dekoratif hardware di margin kiri/kanan pada layar desktop lebar (`>= 1440px`, non-interaktif, tanpa overflow).
-- `#app-header` (`<header>`) - Header atas dengan wordmark tipografis `aPart City` + `v3.0` (tanpa ikon CPU-chip lama), navigasi 2 jendela (`PC Builder` | `FPS Calculator`), tombol bahasa `ID|EN`, tombol **Build Tersimpan**, dan tombol **Tab Pengaturan (Ikon Gear)**.
-- `#active-build-window` (`<section>`) - **Bar Status Rakitan Aktif** terpisah tepat di bawah `#app-header` dan di atas `#app-banner` (dikelola `js/ui/activeBuildBar.js`), menampilkan asal rakitan (`empty` / `preset` / `saved` / `shared` / `custom`), nama rakitan aktif, indikator perubahan belum disimpan (`dirty`), progres slot, serta tombol cepat Simpan/Kelola pada kedua jendela utama.
+- `.side-rail--left` & `.side-rail--right` (`<aside aria-hidden="true">`) - Rel dekoratif blueprint milimeter di margin kiri/kanan pada layar desktop lebar (`>= 1280px`, non-interaktif, tanpa overflow).
+- `#app-header` (`<header>`) - Header atas dengan wordmark tipografis `aPart City` + `v3.3`, navigasi **3 jendela utama** (`PC Builder` | `Monitor` | `FPS Calculator`), tombol bahasa `ID|EN`, tombol **Build Tersimpan**, dan tombol **Tab Pengaturan**.
+- `#active-build-window` (`<section>`) - **Bar Status Rakitan Aktif** terpisah tepat di bawah `#app-header` dan di atas `#app-banner` (dikelola `js/ui/activeBuildBar.js`), menampilkan nama rakitan aktif dengan inline rename, status `Tersimpan` / `Diubah`, progres slot, serta tombol cepat Simpan/Kelola pada ketiga jendela utama.
 - `#app-banner` (`<div>`) - Kosong pada operasi normal; hanya menampilkan pemberitahuan fallback kritis bila `data/components.json` gagal dimuat.
-- `#app-main` (`<main>`) - Menampung jendela aktif: **PC Builder** (layout 2 kolom desktop / bertumpuk mobile berisi 3-Tier Hardware Workbench 8 slot + panel ringkasan, telemetri daya, dan skema casing interaktif hover/fokus) atau **FPS Calculator** 16 game (8 Esports termasuk `rainbow-six-siege-x` + 8 AAA) dengan filter genre (`All (16)` / `Esports (8)` / `AAA (8)`).
-- `#app-footer` (`<footer>`) - Catatan perkiraan kasar daya, harga referensi Tokopedia Indonesia, dan estimasi FPS.
+- `#app-main` (`<main>`) - Menampung tampilan aktif (`activeWindow`):
+  - **`welcome`**: Halaman sambutan (`js/ui/welcomeView.js`) dengan permukaan kartu solid bersih, intro 1.5 detik `"Make it yourself"`, dan 4-slide animated SVG showcase tanpa tombol jeda/panah sesuai override pemilik (`R-37`).
+  - **`builder`**: **PC Builder** (layout 2 kolom desktop / bertumpuk mobile berisi 4-Tier Hardware Workbench 8 slot + panel ringkasan setup, telemetri daya, skema casing interaktif, dan Tier 04 3D Case + skor airflow).
+  - **`monitor`**: **Monitor Setup Tab** (`js/ui/monitorView.js`) berisi hero monitor terpilih + total harga setup PC & monitor + pencocokan GPU/tujuan + tombol sinkron FPS Calculator, filter cepat (`Semua`, `Gaming High-Hz`, `OLED`, `Editing & Kerja`, `1080p`, `1440p`, `4K`), dan 22 monitor terkurasi.
+  - **`fps`**: **FPS Calculator** 16 game (8 Esports + 8 AAA) dengan sinkronisasi resolusi monitor aktif dan dukungan skor 8 GPU workstation (Quadro / RTX Ada / Radeon PRO).
+- `#app-footer` (`<footer>`) - Catatan ringkas harga marketplace online Indonesia dan estimasi FPS.
 - `#drawer-root` - **Slide-Over Catalog Drawer** dengan latar belakang buram (`backdrop-filter: blur`).
 - `#model3d-root` - **Overlay Model 3D Casing Tier 04 & Airflow** terpisah (`js/ui/model3dOverlay.js` + `js/ui/pcModel3d.js`) dengan latar buram, geometri pure-CSS `preserve-3d` akurat untuk seluruh 26 casing (8 arketipe) + siluet fallback netral, panel samping berengsel, toggle aliran udara intake/exhaust SVG 3D + legenda, serta kontrol drag & keyboard (`Arrow`, `g`/`G`, `a`/`A`, `0`/`Home`).
-- `#settings-root` - **Tab Pengaturan Penuh (Ikon Gear)** dengan latar belakang buram (`backdrop-filter: blur`), mencakup tema **Warm Studio Light** (default) & **Warm Obsidian Dark**, 4 aksen, kepadatan, bahasa `ID / EN`, tampilan harga, **toggle peringatan CPU tanpa iGPU (`showIgpuWarning`)**, dan **toggle deskripsi pengenalan komponen (`showComponentDescriptions`)**.
+- `#settings-root` - **Tab Pengaturan Penuh (Ikon Gear)** dengan latar belakang buram (`backdrop-filter: blur`), mencakup tema **Dark** (default v2.1) & **Light**, 4 aksen, kepadatan, bahasa `ID / EN`, tampilan harga, **toggle peringatan CPU tanpa iGPU (`showIgpuWarning`)**, **toggle deskripsi pengenalan komponen (`showComponentDescriptions`)**, serta tombol **Ulangi Pertanyaan Awal** dan **Buka Halaman Sambutan**.
 - `#showcase-root` - **Tab Saved Build Showcase** dengan latar belakang buram (`backdrop-filter: blur`), menampilkan seluruh komponen rakitan tersimpan dengan ilustrasi hardware/foto lokal, salin daftar belanja teks, tombol pencarian toko (**Tokopedia**, **Shopee**, **Blibli**), serta tombol buka Model 3D.
-- `#modal-root` - Dialog Simpan/Kelola/Impor Build (`apart-city-builds.json`), Konfirmasi Reset, dan Salin Tautan Cadangan dengan latar buram.
+- `#onboarding-root` - **Pop-Up Tab 3 Langkah Pertanyaan Cepat** (`js/ui/welcomeView.js` + `js/ui/onboarding.js`) di atas latar belakang buram (`backdrop-filter: blur(10px)`), berada di bawah `#modal-root`, mendukung transisi whoosh per langkah, Escape untuk menutup, focus trap, serta Safeguard 1 (`hasUnsavedBuildChanges` & tombol Pertahankan rakitanku).
+- `#modal-root` - Dialog Simpan/Kelola/Impor Build (`apart-city-builds.json`), Konfirmasi Timpa Rakitan Belum Disimpan (`confirm-overwrite`), Konfirmasi Reset, dan Salin Tautan Cadangan dengan latar buram.
 - `#toast-root` - Notifikasi umpan balik bubble pojok kanan bawah.
 
-### 6.2 Persyaratan Wajib `@ui` (v3.0 - aPart City Studio Workbench)
+### 6.2 Persyaratan Wajib `@ui` (v3.3 - aPart City Studio Workbench)
 - Memuat `./data/components.json` lewat `fetch('./data/components.json')` (fallback `js/ui/stubData.js` hanya bila fetch gagal) dan `./assets/parts/manifest.json` saat boot untuk pendaftaran slot foto lokal via `setPartPhotoManifest()`.
-- **Visual Direction (`docs/DESIGN.md`):**
-  - Default **Warm Studio Light** (`data-theme="light"`, `#F6F3EE` canvas, `#FFFDF9` surface, `#EFEAE1` recessed slot) dan opsi **Warm Obsidian Dark** (`data-theme="dark"`, `#121110` canvas, `#1B1917` surface, `#151311` recessed slot), keduanya mendukung **4 warna aksen tunggal** (`data-accent="cyan|crimson|emerald|amber"`) berstandar **WCAG 2.1 AA** dan **kepadatan** (`data-density="comfortable|compact"`).
+- **Visual Direction (`docs/DESIGN.md` Section 9-10):**
+  - Default **v2.1 Dark** (`data-theme="dark"`, `#0D1016` canvas, `#151A23` surface, `#0B0E14` recessed slot) dan opsi **v2.1 Light** (`data-theme="light"`, `#F4F6F9` canvas, `#FFFFFF` surface, `#E8EDF4` recessed slot), keduanya mendukung **4 warna aksen tunggal** (`data-accent="cyan|crimson|emerald|amber"`) berstandar **WCAG 2.1 AA** dan **kepadatan** (`data-density="comfortable|compact"`).
   - Seluruh komponen di `css/base.css`, `css/components.css`, `js/ui/partArt.js`, dan `js/ui/pcModel3d.js` wajib memakai semantic CSS tokens (`var(...)`), **tanpa raw hex** di luar `css/theme.css`.
   - Patuhi `antislop` & `antislop-ui` (Mode DURING): tanpa em dash (`U+2014`) dan tanpa emoji dekoratif di teks UI, tanpa decorative colored left stripe, tanpa `backdrop-filter` pada `#app-header` atau `#active-build-window`, tanpa `innerHTML`, seluruh tombol & kontrol interaktif memenuhi target sentuh `>= 44px` di mobile (`375x812` zero horizontal overflow), mendukung `prefers-reduced-motion: reduce`, dan update DOM menjaga posisi scroll serta fokus halaman utama.
 - **Bespoke Offline SVG Hardware Art & Slot Foto Lokal (`js/ui/partArt.js`):**
-  - Merender ilustrasi SVG native (`viewBox="0 0 120 80"`, `document.createElementNS`) berbasis spesifikasi untuk seluruh 8 kategori komponen dan 26 siluet casing di Build Slots, Catalog Drawer, dan Saved Build Showcase.
+  - Merender ilustrasi SVG native (`viewBox="0 0 120 80"`, `document.createElementNS`) berbasis spesifikasi untuk seluruh 8 kategori komponen PC, 26 siluet casing, dan monitor di Build Slots, Monitor Setup, Catalog Drawer, dan Saved Build Showcase.
   - Menerima foto lokal aman khusus di bawah `assets/parts/` (`.webp`, `.png`, `.jpg`, `.jpeg`) dengan kontainer `3:2` zero-CLS (`96x64`, `72x48`, `60x40`) dan menghapus `<img>` secara instan (`img.remove()`) bila gagal dimuat agar ilustrasi SVG tetap tampil utuh.
-- **Unified Single-Window Scroll + Slide-Over Drawer:**
-  - Semua 8 kategori (`CPU`, `Motherboard`, `RAM`, `GPU`, `Storage (0-3)`, `PSU`, `Casing`, `Cooler`) tampil berurutan dalam **satu jendela panjang yang dapat di-scroll** (3-Tier Hardware Workbench).
-  - Mengklik kotak komponen tertentu membuka **Slide-Over Drawer** di `#drawer-root` berisi pencarian teks tanpa kehilangan fokus, filter cepat spesifik kategori + merek, toggle `Hanya Kompatibel`, urutan non-harga, serta toggle **Kunci Kompatibel Otomatis** vs **Mode Bebas / Ahli**.
+- **Unified Single-Window Scroll + Slide-Over Drawer + Monitor Setup:**
+  - Semua 8 kategori inti (`CPU`, `Motherboard`, `RAM`, `GPU`, `Storage 0-3`, `PSU`, `Casing`, `Cooler`) tampil berurutan dalam **4-Tier Hardware Workbench** (`Tier 1` CPU/GPU, `Tier 2` MB/RAM/Storage, `Tier 3` PSU/Cooler, `Tier 4` Case + embedded 3D & airflow), ditambah tab **Monitor Setup** (`PERIPHERAL_CATEGORIES = ["monitor"]`) dengan sinkronisasi resolusi ke FPS Calculator.
+  - Mengklik kotak komponen tertentu membuka **Slide-Over Drawer** di `#drawer-root` berisi pencarian teks tanpa kehilangan fokus, filter cepat spesifik kategori + merek, toggle `Hanya Kompatibel`, urutan katalog, serta toggle **Kunci Kompatibel Otomatis** vs **Mode Bebas / Ahli**.
 - **Personalisasi & Persistensi (kunci `localStorage` dipertahankan dalam `try/catch`):**
-  - Preferensi disimpan pada `pcbuilder_id_prefs_v1` (`js/ui/prefs.js`, `DEFAULT_PREFS.theme === "light"`, `priceMode === "idr"` dengan opsi `off | idr | usd`, `lang === "id"` dengan dukungan penuh `en`).
-  - Rakitan tersimpan tetap menggunakan `pcbuilder_id_saved_builds_v1` (`js/share/storage.js`) dengan manajer Simpan, Muat, Ganti Nama, Duplikat, Hapus, serta Ekspor/Impor JSON (`apart-city-builds.json`).
-  - **Starter Presets 1-Klik**: Esports 1080p, Gaming 1440p, Workstation & Editing, dan Mini-ITX Ringkas (ID terverifikasi dari `data/components.json`).
+  - Preferensi disimpan pada `pcbuilder_id_prefs_v1` (`js/ui/prefs.js`, `DEFAULT_PREFS.theme === "dark"`, `priceMode === "idr"` dengan opsi `off | idr | usd`, `lang === "id"` dengan dukungan penuh `en`).
+  - Status onboarding & tujuan tersimpan pada `pcbuilder_id_onboarding_v1` (`js/ui/onboarding.js`), termasuk `hasUnsavedBuildChanges(build, activeBuildMeta)` untuk proteksi timpa rakitan.
+  - Rakitan tersimpan tetap menggunakan `pcbuilder_id_saved_builds_v1` (`js/share/storage.js`) termasuk dukungan opsional field `monitor` dan kode hash `mon:<id>`, dengan manajer Simpan, Muat, Ganti Nama, Duplikat, Hapus, serta Ekspor/Impor JSON (`apart-city-builds.json`).
+  - **9 Preset Onboarding Terkurasi + 4 Legacy Starter Presets:** Hero PC Builder menampilkan 3 preset sesuai tujuan aktif (`gaming` / `editing` / `work` x `budget` / `balanced` / `high`) ditambah chip **Ubah tujuan / preset** (`#btn-hero-change-presets`), sementara `STARTER_PRESETS` tetap diekspor demi kompatibilitas mundur.
 - **Panel Ringkasan, Telemetri & Hash URL:**
   - Progres slot (`X/8`), **PSU Wattage Headroom Bar** visual (berlabel perkiraan kasar), rekomendasi PSU, daftar masalah kompatibilitas dengan **teks label + ikon SVG**, tombol Simpan Build, Salin Link (`#build=...` dengan Clipboard API + fallback), dan Reset.
   - Muat otomatis dari `#build=...` saat dibuka dan saat `hashchange` via `decodeBuild`.
