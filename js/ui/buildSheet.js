@@ -17,7 +17,7 @@ import { createPartVisual } from './partArt.js';
 import { createChassisPreview } from './chassisPreview.js';
 import { createPcModel3d } from './pcModel3d.js';
 import { getStrings } from './i18n.js';
-import { STARTER_PRESETS } from './presets.js';
+import { ONBOARDING_PURPOSES, getOnboardingPresetsByPurpose } from './presets.js';
 import {
   formatComponentTitle,
   formatSummarySpecLine,
@@ -129,8 +129,10 @@ function createBuildHero({
   issues,
   activeDrawerCategory,
   lastChangedCategory,
+  purpose = 'gaming',
   prefs,
   onApplyPreset,
+  onOpenPresetPicker,
   onOpenDrawer,
   onOpen3dViewer,
 }) {
@@ -184,27 +186,51 @@ function createBuildHero({
     priceBlock,
   );
 
+  const safePurpose = ONBOARDING_PURPOSES.includes(purpose) ? purpose : 'gaming';
+  const purposeTitle = s.onboarding?.purposes?.[safePurpose]?.title || safePurpose;
+  const matchingPresets = getOnboardingPresetsByPurpose(safePurpose);
+  const presetHeadingText =
+    typeof s.presetsHeadingForPurpose === 'function'
+      ? s.presetsHeadingForPurpose(purposeTitle)
+      : s.presetsHeading;
+
+  const presetChips = matchingPresets.map((preset) => {
+    const tierLabel = s.onboarding?.tiers?.[preset.tier] || preset.tier;
+    return el(
+      'button',
+      {
+        id: `preset-btn-${preset.id}`,
+        type: 'button',
+        className: 'preset-btn',
+        onClick: () => onApplyPreset(preset),
+      },
+      el('span', { className: 'preset-btn-tier' }, tierLabel),
+      el('span', { className: 'preset-btn-title' }, preset.title[prefs.lang] || preset.title.id),
+      el('span', { className: 'preset-btn-desc' }, getShortPresetSubtitle(preset, prefs.lang)),
+    );
+  });
+
+  presetChips.push(
+    el(
+      'button',
+      {
+        id: 'btn-hero-change-presets',
+        type: 'button',
+        className: 'preset-btn preset-btn--change',
+        onClick: () => {
+          if (typeof onOpenPresetPicker === 'function') onOpenPresetPicker();
+        },
+      },
+      el('span', { className: 'preset-btn-title' }, createIcon('sliders', 15), s.heroChangePresetsTitle),
+      el('span', { className: 'preset-btn-desc' }, s.heroChangePresetsDesc),
+    ),
+  );
+
   const presetsBar = el(
     'div',
     { className: 'build-hero-presets' },
-    el('span', { className: 'presets-heading' }, s.presetsHeading),
-    el(
-      'div',
-      { className: 'presets-grid' },
-      STARTER_PRESETS.map((preset) =>
-        el(
-          'button',
-          {
-            id: `preset-btn-${preset.id}`,
-            type: 'button',
-            className: 'preset-btn',
-            onClick: () => onApplyPreset(preset),
-          },
-          el('span', { className: 'preset-btn-title' }, preset.title[prefs.lang] || preset.title.id),
-          el('span', { className: 'preset-btn-desc' }, getShortPresetSubtitle(preset, prefs.lang)),
-        ),
-      ),
-    ),
+    el('span', { className: 'presets-heading' }, presetHeadingText),
+    el('div', { className: 'presets-grid' }, presetChips),
   );
 
   return el(
@@ -460,7 +486,7 @@ function createPlatformRackSlot({
           el(
             'div',
             { className: 'slot-filled-label' },
-            el('span', { className: 'slot-cat-label' }, `${catInfo.short} (${storageIds.length}/${MAX_STORAGE_ITEMS})`),
+            el('span', { className: 'slot-cat-label' }, `${catInfo.short} · ${storageIds.length}/${MAX_STORAGE_ITEMS}`),
           ),
           createSlotStatusTag(worstSeverity, prefs.lang),
         ),
@@ -493,7 +519,7 @@ function createPlatformRackSlot({
                     el(
                       'div',
                       { className: 'slot-category-row' },
-                      el('span', { className: 'status-tag status-tag--accent mono' }, `#${stoIdx + 1}`),
+                      el('span', { className: 'status-tag mono' }, `#${stoIdx + 1}`),
                       el('span', { className: 'slot-part-title' }, title),
                       priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
                     ),
@@ -1009,8 +1035,10 @@ export function createBuildSheet({
   issues,
   activeDrawerCategory,
   lastChangedCategory = null,
+  purpose = 'gaming',
   prefs,
   onApplyPreset,
+  onOpenPresetPicker,
   onOpenDrawer,
   onOpen3dViewer,
   onRemoveComponent,
@@ -1026,8 +1054,10 @@ export function createBuildSheet({
       issues,
       activeDrawerCategory,
       lastChangedCategory,
+      purpose,
       prefs,
       onApplyPreset,
+      onOpenPresetPicker,
       onOpenDrawer,
       onOpen3dViewer,
     }),

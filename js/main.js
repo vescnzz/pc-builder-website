@@ -14,7 +14,7 @@
 import { CATEGORIES, MAX_STORAGE_ITEMS, createEmptyBuild } from './logic/constants.js';
 import { checkCompatibility } from './logic/compatibility.js';
 import { estimatePower } from './logic/power.js';
-import { canCalculateFps } from './logic/fps.js';
+import { canCalculateFps, FPS_RESOLUTIONS } from './logic/fps.js';
 import {
   encodeBuild,
   decodeBuild,
@@ -44,6 +44,7 @@ import { renderPickerDrawer } from './ui/pickerDrawer.js';
 import { renderSettingsTab } from './ui/settingsTab.js';
 import { renderBuildShowcase } from './ui/buildShowcase.js';
 import { createFpsView } from './ui/fpsView.js';
+import { createMonitorView } from './ui/monitorView.js';
 import {
   createMobileSummaryBar,
   createSummaryPanel,
@@ -52,9 +53,25 @@ import {
 import { renderModal } from './ui/modals.js';
 import { setPartPhotoManifest } from './ui/partArt.js';
 import { showToast } from './ui/toast.js';
+import {
+  loadOnboardingState,
+  saveOnboardingState,
+  getExperiencePrefsPatch,
+  resolveInitialWindow,
+  hasUnsavedBuildChanges,
+} from './ui/onboarding.js';
+import {
+  createWelcomeView,
+  destroyWelcomeView,
+  renderOnboardingPopup,
+  transitionOnboardingPopupStep,
+  destroyOnboardingPopup,
+} from './ui/welcomeView.js';
 
 const DATA_URL = './data/components.json';
 const PART_PHOTO_MANIFEST_URL = './assets/parts/manifest.json';
+
+const initialOnboarding = loadOnboardingState();
 
 const state = {
   db: { schema_version: 1, currency: 'IDR', components: [] },
@@ -62,10 +79,22 @@ const state = {
   usingStubData: false,
   loadError: null,
   prefs: loadPrefs(),
-  activeWindow: 'builder', // 'builder' | 'fps'
+  onboarding: initialOnboarding,
+  onboardingPopup: null, // null | { step: 1|2|3, dir: 'fwd'|'back'|'none', triggerId: string|null, reuseSheet?: boolean, focusTargetId?: string|null }
+  builderJustEntered: false,
+  activeWindow: resolveInitialWindow({
+    hash: typeof window !== 'undefined' ? window.location.hash : '',
+    onboarding: initialOnboarding,
+  }), // 'welcome' | 'builder' | 'fps'
   fpsResolution: '1080p',
   fpsQuality: 'high',
   fpsGenre: 'all', // 'all' | 'esports' | 'aaa'
+  monitorFilters: {
+    query: '',
+    brand: 'all',
+    quickChip: 'all',
+    sort: 'recommended',
+  },
   model3dOverlay: null, // null | { build, title: string | null, triggerId: string | null }
   settingsTab: null, // null | { triggerId: string | null }
   showcaseTab: null, // null | { selectedName: string, triggerId: string | null }
@@ -194,6 +223,7 @@ const mounts = {
   model3d: document.getElementById('model3d-root'),
   settings: document.getElementById('settings-root'),
   showcase: document.getElementById('showcase-root'),
+  onboarding: document.getElementById('onboarding-root'),
   modal: document.getElementById('modal-root'),
 };
 
@@ -203,6 +233,7 @@ function syncBodyOverlayLock() {
       state.model3dOverlay ||
       state.settingsTab ||
       state.showcaseTab ||
+      state.onboardingPopup ||
       state.modal,
   );
   document.body.classList.toggle('overlay-open', anyOpen);
@@ -318,6 +349,12 @@ function applyBuildFromHash(hash, { showFeedback = true } = {}) {
 
   if (totalItems > 0) {
     state.build = decoded;
+    if (decoded.monitor) {
+      const monComp = state.componentsById.get(decoded.monitor);
+      if (monComp && FPS_RESOLUTIONS.includes(monComp.specs?.resolution)) {
+        state.fpsResolution = monComp.specs.resolution;
+      }
+    }
     state.lastSyncedHash = hash;
     state.activeBuildMeta = {
       source: 'shared',
@@ -326,6 +363,10 @@ function applyBuildFromHash(hash, { showFeedback = true } = {}) {
       baselineEncoded: encodeBuild(decoded),
       detachedFrom: null,
     };
+    destroyWelcomeView();
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
+    state.activeWindow = 'builder';
     ensureValidActiveWindow();
     if (showFeedback) {
       showToast(s.toastHashLoaded(totalItems), 'ok', state.prefs.lang);
@@ -395,10 +436,297 @@ async function copyTextToClipboard(text) {
   }
 }
 
-/* ==================== Navigasi 2 Jendela (PC Builder | FPS Calculator) ==================== */
+/* ==================== Navigasi Jendela (Welcome | PC Builder | FPS) & Pop-Up Pertanyaan ==================== */
+
+function canQuickContinueToBuilder() {
+  const { totalItems } = countBuildSelection(state.build);
+  return Boolean(state.onboarding.completed || totalItems > 0 || state.savedBuilds.length > 0);
+}
+
+function requestOverwriteOrRun(targetLabel, applyFn) {
+  if (hasUnsavedBuildChanges(state.build, state.activeBuildMeta)) {
+    const { totalItems } = countBuildSelection(state.build);
+    state.modal = {
+      type: 'confirm-overwrite',
+      targetLabel,
+      totalItems,
+      onProceed: () => {
+        state.modal = null;
+        applyFn();
+      },
+    };
+    renderModalOnly();
+    syncBodyOverlayLock();
+    return;
+  }
+  applyFn();
+}
+
+function openWelcomePage() {
+  destroyWelcomeView();
+  destroyOnboardingPopup();
+  state.onboardingPopup = null;
+  state.drawer = null;
+  state.settingsTab = null;
+  state.showcaseTab = null;
+  state.model3dOverlay = null;
+  state.activeWindow = 'welcome';
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function openOnboardingPopup(initialStep = 1, triggerId = null) {
+  state.drawer = null;
+  state.settingsTab = null;
+  state.showcaseTab = null;
+  state.model3dOverlay = null;
+  const safeStep = initialStep === 2 || initialStep === 3 ? initialStep : 1;
+  state.onboardingPopup = {
+    step: safeStep,
+    dir: 'fwd',
+    triggerId: triggerId || (safeStep === 3 ? 'btn-hero-change-presets' : 'btn-welcome-start'),
+    reuseSheet: false,
+    focusTargetId: null,
+  };
+  renderHeaderOnly();
+  renderDrawerOnly();
+  renderSettingsOnly();
+  renderShowcaseOnly();
+  renderModel3dOnly();
+  renderOnboardingPopupOnly();
+  syncBodyOverlayLock();
+}
+
+function closeOnboardingPopup() {
+  state.onboardingPopup = null;
+  renderOnboardingPopupOnly();
+  syncBodyOverlayLock();
+}
+
+function enterBuilderWithSimpleTransition({ markCompleted = true } = {}) {
+  const wasWelcome = state.activeWindow === 'welcome';
+  destroyWelcomeView();
+  destroyOnboardingPopup();
+  state.onboardingPopup = null;
+  state.drawer = null;
+  state.settingsTab = null;
+  state.showcaseTab = null;
+  state.model3dOverlay = null;
+  if (markCompleted && !state.onboarding.completed) {
+    state.onboarding = saveOnboardingState({
+      ...state.onboarding,
+      completed: true,
+    });
+  }
+  state.activeWindow = 'builder';
+  state.builderJustEntered = wasWelcome;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function handleKeepCurrentBuild() {
+  const s = getStrings(state.prefs.lang);
+  const wasWelcome = state.activeWindow === 'welcome';
+  const popupWasOpen = Boolean(state.onboardingPopup);
+  destroyWelcomeView();
+  destroyOnboardingPopup();
+  state.onboardingPopup = null;
+  state.onboarding = saveOnboardingState({
+    ...state.onboarding,
+    completed: true,
+  });
+  if (wasWelcome) {
+    state.activeWindow = 'builder';
+    state.builderJustEntered = true;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  } else {
+    renderHeaderOnly();
+    renderWorkspaceOnly();
+    renderOnboardingPopupOnly();
+    syncBodyOverlayLock();
+  }
+  if (popupWasOpen) {
+    showToast(s.onboarding.toastPreferencesSaved, 'ok', state.prefs.lang);
+  }
+}
+
+function handleOnboardingBack() {
+  if (!state.onboardingPopup) return;
+  const step = state.onboardingPopup.step;
+  if (step === 3 || step === 2) {
+    const nextStep = step - 1;
+    transitionOnboardingPopupStep(mounts.onboarding, 'back', () => {
+      if (!state.onboardingPopup) return;
+      state.onboardingPopup = {
+        ...state.onboardingPopup,
+        step: nextStep,
+        dir: 'back',
+        reuseSheet: true,
+        focusTargetId: null,
+      };
+      renderOnboardingPopupOnly();
+    });
+    return;
+  }
+  closeOnboardingPopup();
+}
+
+function handleSelectOnboardingExperience(experience) {
+  state.onboarding = saveOnboardingState({
+    ...state.onboarding,
+    experience,
+  });
+  const prefsPatch = getExperiencePrefsPatch(experience);
+  state.prefs = savePrefs({ ...state.prefs, ...prefsPatch });
+  applyPrefsToDocument(state.prefs);
+  transitionOnboardingPopupStep(mounts.onboarding, 'fwd', () => {
+    if (!state.onboardingPopup) return;
+    state.onboardingPopup = {
+      ...state.onboardingPopup,
+      step: 2,
+      dir: 'fwd',
+      reuseSheet: true,
+      focusTargetId: null,
+    };
+    renderHeaderOnly();
+    if (state.activeWindow !== 'welcome') {
+      renderWorkspaceOnly();
+    }
+    renderOnboardingPopupOnly();
+  });
+}
+
+function handleSelectOnboardingPurpose(purpose) {
+  state.onboarding = saveOnboardingState({
+    ...state.onboarding,
+    purpose,
+  });
+  transitionOnboardingPopupStep(mounts.onboarding, 'fwd', () => {
+    if (!state.onboardingPopup) return;
+    state.onboardingPopup = {
+      ...state.onboardingPopup,
+      step: 3,
+      dir: 'fwd',
+      reuseSheet: true,
+      focusTargetId: null,
+    };
+    if (state.activeWindow === 'builder') {
+      renderWorkspaceOnly();
+    }
+    renderOnboardingPopupOnly();
+  });
+}
+
+function handleChangeOnboardingPurposeFilter(purpose) {
+  state.onboarding = saveOnboardingState({
+    ...state.onboarding,
+    purpose,
+  });
+  if (state.onboardingPopup) {
+    state.onboardingPopup = {
+      ...state.onboardingPopup,
+      step: 3,
+      dir: 'none',
+      reuseSheet: true,
+      focusTargetId: `btn-step3-purpose-${purpose}`,
+    };
+    renderOnboardingPopupOnly();
+  }
+  if (state.activeWindow === 'builder') {
+    renderWorkspaceOnly();
+  }
+}
+
+function handlePickOnboardingPreset(preset) {
+  if (!preset || !preset.build) return;
+  const title = preset.title[state.prefs.lang] || preset.title.id;
+  requestOverwriteOrRun(title, () => {
+    const wasWelcome = state.activeWindow === 'welcome';
+    destroyWelcomeView();
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
+    state.onboarding = saveOnboardingState({
+      ...state.onboarding,
+      purpose: preset.purpose || state.onboarding.purpose || 'gaming',
+      completed: true,
+    });
+    state.activeWindow = 'builder';
+    state.builderJustEntered = wasWelcome;
+    applyPreset(preset);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+}
+
+function handleHeroApplyPreset(preset) {
+  if (!preset || !preset.build) return;
+  const title = preset.title[state.prefs.lang] || preset.title.id;
+  requestOverwriteOrRun(title, () => {
+    applyPreset(preset);
+  });
+}
+
+function handleStartEmptyFromOnboarding() {
+  const s = getStrings(state.prefs.lang);
+  requestOverwriteOrRun(s.onboarding.emptyCardTitle, () => {
+    const wasWelcome = state.activeWindow === 'welcome';
+    destroyWelcomeView();
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
+    state.onboarding = saveOnboardingState({
+      ...state.onboarding,
+      completed: true,
+    });
+    captureBuildFeedbackSnapshot(null);
+    state.build = createEmptyBuild();
+    state.activeBuildMeta = createEmptyActiveBuildMeta();
+    state.drawer = null;
+    state.activeWindow = 'builder';
+    state.builderJustEntered = wasWelcome;
+    syncUrlHashWithBuild();
+    if (state.onboarding.experience && s.onboarding?.experiences?.[state.onboarding.experience]) {
+      const expTitle = s.onboarding.experiences[state.onboarding.experience].title;
+      showToast(s.onboarding.toastSetupReady(expTitle), 'ok', state.prefs.lang);
+    }
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+}
 
 function switchWindow(nextWindow) {
   const s = getStrings(state.prefs.lang);
+  if (nextWindow === 'welcome') {
+    openWelcomePage();
+    return;
+  }
+  if (nextWindow === 'onboarding') {
+    openOnboardingPopup(1, 'btn-welcome-start');
+    return;
+  }
+  if (nextWindow === 'monitor') {
+    destroyWelcomeView();
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
+    state.drawer = null;
+    state.settingsTab = null;
+    state.showcaseTab = null;
+    state.model3dOverlay = null;
+    if (!state.onboarding.completed) {
+      state.onboarding = saveOnboardingState({
+        ...state.onboarding,
+        completed: true,
+      });
+    }
+    state.activeWindow = 'monitor';
+    renderHeaderOnly();
+    renderActiveBuildBarOnly();
+    renderWorkspaceOnly();
+    renderDrawerOnly();
+    renderOnboardingPopupOnly();
+    syncBodyOverlayLock();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
   if (nextWindow === 'fps') {
     const status = canCalculateFps(state.build, state.db);
     if (!status.ready) {
@@ -406,20 +734,22 @@ function switchWindow(nextWindow) {
       showToast(s.fpsNotReadyToast, 'error', state.prefs.lang, 3800);
       return;
     }
+    destroyWelcomeView();
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
     state.drawer = null;
     state.activeWindow = 'fps';
     renderHeaderOnly();
+    renderActiveBuildBarOnly();
     renderWorkspaceOnly();
     renderDrawerOnly();
+    renderOnboardingPopupOnly();
     syncBodyOverlayLock();
     window.scrollTo({ top: 0, behavior: 'auto' });
     return;
   }
 
-  state.activeWindow = 'builder';
-  renderHeaderOnly();
-  renderWorkspaceOnly();
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  enterBuilderWithSimpleTransition({ markCompleted: true });
 }
 
 /* ==================== Personalisasi, Model 3D, Settings Tab & Showcase Tab ==================== */
@@ -429,7 +759,7 @@ function updatePrefs(patch) {
   state.prefs = savePrefs({ ...state.prefs, ...patch });
   applyPrefsToDocument(state.prefs);
 
-  document.title = 'aPart City | PC Builder & FPS Calculator';
+  document.title = 'aPart City | PC Builder, Monitor & FPS Calculator';
 
   const needsFullRender =
     prev.lang !== state.prefs.lang ||
@@ -547,6 +877,7 @@ function selectSingleComponent(cat, componentId) {
   state.build = { ...state.build, [cat]: componentId };
   state.drawer = null;
   syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
   renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   renderDrawerOnly();
@@ -558,11 +889,49 @@ function removeSingleComponent(cat) {
   captureBuildFeedbackSnapshot(null);
   state.build = { ...state.build, [cat]: null };
   syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
   ensureValidActiveWindow();
   renderHeaderOnly();
   renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   if (state.drawer) renderDrawerOnly();
+}
+
+function selectMonitorComponent(monitorId) {
+  const comp = state.componentsById.get(monitorId);
+  if (!comp || comp.category !== 'monitor') return;
+  const s = getStrings(state.prefs.lang);
+  captureBuildFeedbackSnapshot('monitor');
+  state.build = { ...state.build, monitor: comp.id };
+  if (FPS_RESOLUTIONS.includes(comp.specs?.resolution)) {
+    state.fpsResolution = comp.specs.resolution;
+  }
+  syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
+  showToast(s.monitorView.toastSelected(formatComponentTitle(comp)), 'ok', state.prefs.lang);
+  renderHeaderOnly();
+  renderActiveBuildBarOnly();
+  renderWorkspaceOnly();
+}
+
+function clearMonitorComponent() {
+  if (!state.build.monitor) return;
+  const s = getStrings(state.prefs.lang);
+  captureBuildFeedbackSnapshot(null);
+  const nextBuild = { ...state.build };
+  delete nextBuild.monitor;
+  state.build = nextBuild;
+  syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
+  showToast(s.monitorView.toastCleared, 'info', state.prefs.lang);
+  renderHeaderOnly();
+  renderActiveBuildBarOnly();
+  renderWorkspaceOnly();
+}
+
+function updateMonitorFilters(patch) {
+  state.monitorFilters = { ...state.monitorFilters, ...patch };
+  return state.monitorFilters;
 }
 
 function addOrReplaceStorage(componentId) {
@@ -576,6 +945,7 @@ function addOrReplaceStorage(componentId) {
     state.build = { ...state.build, storage: current };
     state.drawer = null;
     syncActiveBuildMetaAfterEdit();
+    syncUrlHashWithBuild();
     renderActiveBuildBarOnly();
     renderWorkspaceOnly();
     renderDrawerOnly();
@@ -599,6 +969,7 @@ function addOrReplaceStorage(componentId) {
   );
   state.drawer = null;
   syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
   renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   renderDrawerOnly();
@@ -618,6 +989,7 @@ function removeStorageAt(index) {
   current.splice(index, 1);
   state.build = { ...state.build, storage: current };
   syncActiveBuildMetaAfterEdit();
+  syncUrlHashWithBuild();
   renderActiveBuildBarOnly();
   renderWorkspaceOnly();
   if (state.drawer && state.drawer.category === 'storage') {
@@ -657,7 +1029,7 @@ async function handleCopyShoppingList(text) {
   }
 }
 
-function openSaveModal(prefillName = null) {
+function openSaveModal(prefillName = null, extra = {}) {
   state.savedBuilds = loadBuilds();
   const initialName =
     typeof prefillName === 'string' ? prefillName : getDefaultSaveModalName();
@@ -668,6 +1040,8 @@ function openSaveModal(prefillName = null) {
     renamingName: null,
     importOpen: false,
     importError: null,
+    afterSaveAction: typeof extra.afterSaveAction === 'function' ? extra.afterSaveAction : null,
+    afterSaveLabel: typeof extra.afterSaveLabel === 'string' ? extra.afterSaveLabel : null,
   };
   renderModalOnly();
   syncBodyOverlayLock();
@@ -702,6 +1076,7 @@ function handleSaveBuildSubmit(name) {
   }
 
   const savedName = name.trim();
+  const afterSaveAction = state.modal?.afterSaveAction || null;
   const { totalItems } = countBuildSelection(state.build);
   state.activeBuildMeta =
     totalItems > 0
@@ -714,6 +1089,13 @@ function handleSaveBuildSubmit(name) {
         }
       : createEmptyActiveBuildMeta();
   state.modal = null;
+
+  if (typeof afterSaveAction === 'function') {
+    showToast(s.toastSavedBeforeSwitch(savedName), 'ok', state.prefs.lang);
+    afterSaveAction();
+    return;
+  }
+
   state.showcaseTab = {
     selectedName: savedName,
     triggerId: state.activeWindow === 'fps' ? 'btn-active-bar-switch' : 'btn-open-save-modal',
@@ -729,6 +1111,12 @@ function handleLoadSavedBuild(entry) {
   const sanitized = sanitizeBuildAgainstDb(entry.build);
   const { totalItems } = countBuildSelection(sanitized);
   state.build = sanitized;
+  if (sanitized.monitor) {
+    const monComp = state.componentsById.get(sanitized.monitor);
+    if (monComp && FPS_RESOLUTIONS.includes(monComp.specs?.resolution)) {
+      state.fpsResolution = monComp.specs.resolution;
+    }
+  }
   state.activeBuildMeta =
     totalItems > 0
       ? {
@@ -741,6 +1129,7 @@ function handleLoadSavedBuild(entry) {
       : createEmptyActiveBuildMeta();
   state.drawer = null;
   state.modal = null;
+  state.onboardingPopup = null;
   state.showcaseTab = null;
   state.model3dOverlay = null;
   ensureValidActiveWindow();
@@ -927,10 +1316,10 @@ function handleDuplicateSavedBuild(entry) {
   const s = getStrings(state.prefs.lang);
   const existingNames = new Set(state.savedBuilds.map((b) => b.name));
   const suffix = state.prefs.lang === 'en' ? 'Copy' : 'Salinan';
-  let candidate = `${entry.name} (${suffix})`;
+  let candidate = `${entry.name} - ${suffix}`;
   let counter = 2;
   while (existingNames.has(candidate)) {
-    candidate = `${entry.name} (${suffix} ${counter})`;
+    candidate = `${entry.name} - ${suffix} ${counter}`;
     counter += 1;
   }
 
@@ -1044,13 +1433,18 @@ function renderHeaderOnly() {
       ? document.activeElement.id
       : null;
 
+  const { totalItems } = countBuildSelection(state.build);
   renderHeader(mounts.header, {
     prefs: state.prefs,
     activeWindow: state.activeWindow,
     settingsOpen: Boolean(state.settingsTab),
     showcaseOpen: Boolean(state.showcaseTab),
     savedCount: state.savedBuilds.length,
+    canQuickContinue: canQuickContinueToBuilder(),
+    pickedCount: totalItems,
     onSwitchWindow: switchWindow,
+    onKeepCurrentBuild: handleKeepCurrentBuild,
+    onGoWelcome: openWelcomePage,
     onOpenSettings: openSettingsTab,
     onOpenShowcase: openShowcaseTab,
     onUpdatePrefs: updatePrefs,
@@ -1066,6 +1460,11 @@ function renderHeaderOnly() {
 
 function renderActiveBuildBarOnly() {
   if (!mounts.activeBuildBar) return;
+
+  if (state.activeWindow === 'welcome') {
+    clearEl(mounts.activeBuildBar);
+    return;
+  }
 
   const prevScrollX = window.scrollX;
   const prevScrollY = window.scrollY;
@@ -1135,7 +1534,77 @@ function renderWorkspaceOnly() {
 
   clearEl(mounts.main);
 
-  // Jendela 2: FPS Calculator
+  // Tampilan 0: Halaman Sambutan (Welcome Stage + 1.5s Intro + Button-Free 4-Slide Loop)
+  if (state.activeWindow === 'welcome') {
+    cancelPriceCountUp();
+    state.lastChangedCategory = null;
+    state.pendingFeedbackAnimation = false;
+    state.builderJustEntered = false;
+    const { totalItems } = countBuildSelection(state.build);
+    mounts.main.appendChild(
+      createWelcomeView({
+        prefs: state.prefs,
+        pickedCount: totalItems,
+        onStartOnboarding: () => openOnboardingPopup(1, 'btn-welcome-start'),
+        onGoBuilder: () => enterBuilderWithSimpleTransition({ markCompleted: true }),
+        onKeepCurrentBuild: handleKeepCurrentBuild,
+      }),
+    );
+    return;
+  }
+
+  destroyWelcomeView();
+
+  // Jendela 2: Monitor Setup Tab
+  if (state.activeWindow === 'monitor') {
+    cancelPriceCountUp();
+    const nextMetrics = computeCurrentBuildMetrics(state.build);
+    const reducedMotion = prefersReducedMotion();
+    const shouldAnimate = state.pendingFeedbackAnimation && !reducedMotion;
+    const fromTotalIdr = state.prevTotalIdr;
+
+    mounts.main.appendChild(
+      createMonitorView({
+        build: state.build,
+        db: state.db,
+        componentsById: state.componentsById,
+        prefs: state.prefs,
+        purpose: state.onboarding.purpose || 'gaming',
+        filters: state.monitorFilters,
+        onFilterChange: updateMonitorFilters,
+        onSelectMonitor: selectMonitorComponent,
+        onClearMonitor: clearMonitorComponent,
+        onOpenFpsWithResolution: (resKey) => {
+          if (FPS_RESOLUTIONS.includes(resKey)) {
+            state.fpsResolution = resKey;
+          }
+          switchWindow('fps');
+        },
+        onBackToBuilder: () => switchWindow('builder'),
+      }),
+    );
+
+    if (
+      shouldAnimate &&
+      state.prefs.priceMode !== 'off' &&
+      nextMetrics.totalIdr > 0 &&
+      nextMetrics.totalIdr !== fromTotalIdr
+    ) {
+      animatePriceCountUp(fromTotalIdr, nextMetrics.totalIdr, state.prefs.priceMode, state.prefs.lang);
+    }
+
+    state.prevTotalIdr = nextMetrics.totalIdr;
+    state.prevPsuLoadPct = nextMetrics.psuLoadPct;
+    state.lastChangedCategory = null;
+    state.pendingFeedbackAnimation = false;
+
+    if (window.scrollX !== prevScrollX || window.scrollY !== prevScrollY) {
+      window.scrollTo(prevScrollX, prevScrollY);
+    }
+    return;
+  }
+
+  // Jendela 3: FPS Calculator
   if (state.activeWindow === 'fps') {
     cancelPriceCountUp();
     state.lastChangedCategory = null;
@@ -1211,8 +1680,10 @@ function renderWorkspaceOnly() {
       issues,
       activeDrawerCategory: state.drawer ? state.drawer.category : null,
       lastChangedCategory: activeChangedCategory,
+      purpose: state.onboarding.purpose || 'gaming',
       prefs: state.prefs,
-      onApplyPreset: applyPreset,
+      onApplyPreset: handleHeroApplyPreset,
+      onOpenPresetPicker: () => openOnboardingPopup(3, 'btn-hero-change-presets'),
       onOpenDrawer: openDrawer,
       onOpen3dViewer: openModel3dViewer,
       onRemoveComponent: removeSingleComponent,
@@ -1238,9 +1709,13 @@ function renderWorkspaceOnly() {
     }),
   );
 
-  mounts.main.appendChild(
-    el('div', { className: 'container workspace-grid' }, builderCol, summaryCol),
-  );
+  const workspaceClass =
+    state.builderJustEntered && !reducedMotion
+      ? 'container workspace-grid builder-enter-anim'
+      : 'container workspace-grid';
+  state.builderJustEntered = false;
+
+  mounts.main.appendChild(el('div', { className: workspaceClass }, builderCol, summaryCol));
 
   if (
     shouldAnimate &&
@@ -1292,7 +1767,38 @@ function renderSettingsOnly() {
     triggerId: state.settingsTab ? state.settingsTab.triggerId : null,
     onClose: closeSettingsTab,
     onUpdatePrefs: updatePrefs,
+    onRetakeOnboarding: () => openOnboardingPopup(1, 'btn-open-settings'),
+    onOpenWelcome: openWelcomePage,
   });
+}
+
+function renderOnboardingPopupOnly() {
+  const { totalItems } = countBuildSelection(state.build);
+  renderOnboardingPopup(mounts.onboarding, state.onboardingPopup, {
+    experience: state.onboarding.experience,
+    purpose: state.onboarding.purpose || 'gaming',
+    pickedCount: totalItems,
+    db: state.db,
+    componentsById: state.componentsById,
+    prefs: state.prefs,
+    onClose: closeOnboardingPopup,
+    onBack: handleOnboardingBack,
+    onSkip: () => enterBuilderWithSimpleTransition({ markCompleted: true }),
+    onKeepCurrentBuild: handleKeepCurrentBuild,
+    onSelectExperience: handleSelectOnboardingExperience,
+    onSelectPurpose: handleSelectOnboardingPurpose,
+    onChangePurposeFilter: handleChangeOnboardingPurposeFilter,
+    onSelectPreset: handlePickOnboardingPreset,
+    onStartEmpty: handleStartEmptyFromOnboarding,
+  });
+  if (state.onboardingPopup) {
+    state.onboardingPopup = {
+      ...state.onboardingPopup,
+      reuseSheet: true,
+      dir: 'none',
+      focusTargetId: null,
+    };
+  }
 }
 
 function renderShowcaseOnly() {
@@ -1333,6 +1839,20 @@ function renderModalOnly() {
     onToggleImportBox: handleToggleImportBox,
     onImportBuildsJson: handleImportBuildsJson,
     onConfirmReset: handleConfirmReset,
+    onConfirmOverwrite: () => {
+      if (state.modal && typeof state.modal.onProceed === 'function') {
+        const proceed = state.modal.onProceed;
+        state.modal = null;
+        proceed();
+      }
+    },
+    onSaveBeforeOverwrite: () => {
+      if (state.modal && state.modal.type === 'confirm-overwrite') {
+        const afterSaveAction = state.modal.onProceed;
+        const afterSaveLabel = state.modal.targetLabel || '';
+        openSaveModal(null, { afterSaveAction, afterSaveLabel });
+      }
+    },
     onRetryCopyUrl: async (url, inputEl) => {
       const ok = await copyTextToClipboard(url);
       if (ok) {
@@ -1357,6 +1877,7 @@ function renderAll() {
   renderModel3dOnly();
   renderSettingsOnly();
   renderShowcaseOnly();
+  renderOnboardingPopupOnly();
   renderModalOnly();
   syncBodyOverlayLock();
 }
@@ -1383,7 +1904,7 @@ function setupButtonClickPopAnimation() {
 
 async function init() {
   applyPrefsToDocument(state.prefs);
-  document.title = 'aPart City | PC Builder & FPS Calculator';
+  document.title = 'aPart City | PC Builder, Monitor & FPS Calculator';
   renderSideRails();
   setupButtonClickPopAnimation();
 

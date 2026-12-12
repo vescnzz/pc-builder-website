@@ -69,7 +69,11 @@ export function renderModal(root, modalState, callbacks) {
 
   if (!modalState) {
     clearEl(root);
-    if (!document.querySelector('#drawer-root > *, #model3d-root > *, #settings-root > *, #showcase-root > *')) {
+    if (
+      !document.querySelector(
+        '#drawer-root > *, #model3d-root > *, #settings-root > *, #showcase-root > *, #onboarding-root > *',
+      )
+    ) {
       document.body.classList.remove('overlay-open');
     }
     const savedEl = previouslyFocusedEl;
@@ -145,7 +149,9 @@ export function renderModal(root, modalState, callbacks) {
       ),
       modalState.error
         ? el('p', { id: 'save-build-error', className: 'form-error', role: 'alert' }, modalState.error)
-        : el('p', { className: 'metric-sub' }, s.modalSaveHint(totalItems)),
+        : modalState.afterSaveLabel
+          ? el('p', { className: 'metric-sub' }, s.modalSaveBeforeSwitchHint(modalState.afterSaveLabel))
+          : el('p', { className: 'metric-sub' }, s.modalSaveHint(totalItems)),
     );
 
     // Panel Impor JSON opsional (tampil saat user menekan tombol Impor JSON)
@@ -411,6 +417,60 @@ export function renderModal(root, modalState, callbacks) {
       ),
     ];
     footerContent = [cancelBtn, confirmBtn];
+  } else if (modalState.type === 'confirm-overwrite') {
+    titleText = s.modalOverwriteTitle;
+    const pickedCount =
+      typeof modalState.totalItems === 'number'
+        ? modalState.totalItems
+        : countBuildSelection(callbacks.build).totalItems;
+
+    const keepBtn = el(
+      'button',
+      {
+        id: 'btn-overwrite-keep',
+        type: 'button',
+        className: 'btn',
+        onClick: callbacks.onClose,
+      },
+      s.modalOverwriteKeep,
+    );
+    const saveFirstBtn = el(
+      'button',
+      {
+        id: 'btn-overwrite-save-first',
+        type: 'button',
+        className: 'btn btn-accent-outline',
+        onClick: callbacks.onSaveBeforeOverwrite,
+      },
+      createIcon('save', 15),
+      s.modalOverwriteSaveFirst,
+    );
+    const confirmBtn = el(
+      'button',
+      {
+        id: 'btn-overwrite-confirm',
+        type: 'button',
+        className: 'btn btn-primary',
+        onClick: callbacks.onConfirmOverwrite,
+      },
+      s.modalOverwriteConfirm,
+    );
+    initialFocusEl = keepBtn;
+
+    bodyContent = [
+      el(
+        'div',
+        { id: 'modal-overwrite-desc', className: 'issue-item issue-item--warning', role: 'alert' },
+        createIcon('warning', 18),
+        el(
+          'div',
+          {},
+          el('span', { className: 'issue-type-tag' }, s.statusWarning),
+          document.createTextNode(s.modalOverwriteDesc(pickedCount, modalState.targetLabel || '')),
+        ),
+      ),
+    ];
+    footerContent = [keepBtn, saveFirstBtn, confirmBtn];
   } else if (modalState.type === 'copy-fallback') {
     titleText = s.modalCopyTitle;
     const urlInput = el('input', {
@@ -462,9 +522,10 @@ export function renderModal(root, modalState, callbacks) {
     'div',
     {
       className: 'modal-dialog',
-      role: 'dialog',
+      role: modalState.type === 'confirm-overwrite' ? 'alertdialog' : 'dialog',
       'aria-modal': 'true',
       'aria-labelledby': 'modal-dialog-title',
+      'aria-describedby': modalState.type === 'confirm-overwrite' ? 'modal-overwrite-desc' : null,
     },
     el(
       'div',

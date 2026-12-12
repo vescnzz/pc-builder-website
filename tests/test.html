@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v3.1 (Cadangan Browser)</title>
+  <title>Pengujian Modul - aPart City v3.3</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,8 +84,8 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City (v3.1)</h1>
-    <p style="color: var(--muted);">Cadangan pengujian otomatis jika <code>node --test tests/</code> tidak tersedia. Jalankan halaman ini lewat static server lokal (bukan <code>file://</code>).</p>
+    <h1>Suite Pengujian Browser - aPart City v3.3</h1>
+    <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
   </main>
@@ -93,6 +93,8 @@
   <script type="module">
     import {
       CATEGORIES,
+      PERIPHERAL_CATEGORIES,
+      SETUP_CATEGORIES,
       WIZARD_ORDER,
       MAX_STORAGE_ITEMS,
       BASE_SYSTEM_WATTS,
@@ -137,6 +139,30 @@
       resolveActiveBuildViewModel
     } from "../js/ui/activeBuildBar.js";
     import * as partArt from "../js/ui/partArt.js";
+    import {
+      STARTER_PRESETS,
+      ONBOARDING_PURPOSES,
+      ONBOARDING_TIERS,
+      ONBOARDING_PRESETS,
+      getOnboardingPresetsByPurpose
+    } from "../js/ui/presets.js";
+    import {
+      ONBOARDING_KEY,
+      VALID_EXPERIENCES,
+      VALID_PURPOSES,
+      DEFAULT_ONBOARDING,
+      sanitizeOnboardingState,
+      loadOnboardingState,
+      saveOnboardingState,
+      getExperiencePrefsPatch,
+      resolveInitialWindow,
+      hasUnsavedBuildChanges
+    } from "../js/ui/onboarding.js";
+    import { getStrings } from "../js/ui/i18n.js";
+    import {
+      MONITOR_QUICK_FILTERS,
+      resolveRecommendedMonitorProfile
+    } from "../js/ui/monitorView.js";
 
     // Mini assertion helpers
     const assert = {
@@ -214,7 +240,8 @@
 
         { id: "cool-air-short-am4", category: "cooler", brand: "Noctua", name: "NH-L9a AM4", price_idr: 750000, buy_url: null, image: null, data_status: "sample", specs: { type: "air", sockets_supported: ["AM4"], height_mm: 37 } },
         { id: "cool-air-tall", category: "cooler", brand: "DeepCool", name: "AK620", price_idr: 950000, buy_url: null, image: null, data_status: "sample", specs: { type: "air", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: 160 } },
-        { id: "cool-aio", category: "cooler", brand: "Arctic", name: "LF III 240", price_idr: 1650000, buy_url: null, image: null, data_status: "sample", specs: { type: "aio", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: null } }
+        { id: "cool-aio", category: "cooler", brand: "Arctic", name: "LF III 240", price_idr: 1650000, buy_url: null, image: null, data_status: "sample", specs: { type: "aio", sockets_supported: ["AM4", "AM5", "LGA1700"], height_mm: null } },
+        { id: "mon-oled-1440p", category: "monitor", brand: "MSI", name: "MAG 271QPX QD-OLED E2", price_idr: 10490000, buy_url: null, image: null, data_status: "sample", specs: { size_inch: 27, resolution: "1440p", resolution_px: "2560x1440", refresh_hz: 240, panel_type: "QD-OLED", response_ms: 0.03, aspect_ratio: "16:9", color_gamut: "99% DCI-P3", purpose: "gaming" } }
       ]
     };
 
@@ -416,21 +443,23 @@
     });
 
     suite("4. Validasi Integrasi data/components.json", () => {
-      test("data/components.json valid, schema lengkap, id unik, dan semua 8 kategori terisi", async () => {
+      test("data/components.json valid, schema lengkap, id unik, bebas em dash, dan seluruh 9 kategori setup (8 PC + monitor) terisi >= 20 item", async () => {
         const resp = await fetch("../data/components.json");
         assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
-        const db = await resp.json();
+        const rawText = await resp.text();
+        assert.equal(rawText.includes("\u2014"), false, "data/components.json tidak boleh mengandung em dash");
+        const db = JSON.parse(rawText);
         assert.equal(db.schema_version, 1);
         assert.equal(db.currency, "IDR");
-        assert.ok(Array.isArray(db.components) && db.components.length >= 160, `Jumlah komponen terlalu sedikit: ${db.components?.length}`);
+        assert.ok(Array.isArray(db.components) && db.components.length === 341, `Jumlah komponen diharapkan 341: ${db.components?.length}`);
 
         const seenIds = new Set();
-        const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+        const counts = Object.fromEntries(SETUP_CATEGORIES.map((c) => [c, 0]));
         for (const item of db.components) {
           assert.ok(/^[a-z0-9-]+$/.test(item.id), `Format id ${item.id}`);
           assert.ok(!seenIds.has(item.id), `Duplikat id ${item.id}`);
           seenIds.add(item.id);
-          assert.ok(CATEGORIES.includes(item.category), `Kategori ${item.category}`);
+          assert.ok(SETUP_CATEGORIES.includes(item.category), `Kategori ${item.category}`);
           counts[item.category]++;
           assert.equal(item.buy_url, null, `buy_url harus null untuk ${item.id}`);
           assert.equal(item.image, null, `image harus null untuk ${item.id}`);
@@ -438,9 +467,10 @@
           assert.ok(item.price_idr === null || (typeof item.price_idr === "number" && item.price_idr >= 0), `price_idr ${item.id}`);
           assert.ok(item.specs && typeof item.specs === "object", `specs ${item.id}`);
         }
-        for (const cat of CATEGORIES) {
-          assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} (diharapkan minimal 20 komponen modern >2016)`);
+        for (const cat of SETUP_CATEGORIES) {
+          assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} minimal 20 komponen`);
         }
+        assert.equal(counts.monitor, 22, "Jumlah monitor v3.3 harus 22");
       });
     });
 
@@ -983,7 +1013,7 @@
         const resp = await fetch("../data/components.json");
         assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
         const db = await resp.json();
-        assert.equal(db.components.length, 303);
+        assert.equal(db.components.length, 341);
 
         const cases = db.components.filter((item) => item.category === "case");
         assert.equal(cases.length, 26);
@@ -1165,6 +1195,356 @@
         assert.equal(renamedCustomVm.savePrefillName, "Desk Studio");
         assert.equal(renamedCustomVm.statusKind, "edited");
         assert.equal(renamedCustomVm.statusLabel, "Diubah");
+      });
+    });
+
+    suite("8. Welcome Stage, 3-Step Quick Questions & 9 Curated Presets v3.2", () => {
+      test("onboarding.js mengelola persistensi, patch Pengaturan per level pengalaman, dan routing kunjungan pertama vs kembali / #build", () => {
+        assert.equal(ONBOARDING_KEY, "pcbuilder_id_onboarding_v1");
+        assert.deepEqual(VALID_EXPERIENCES, ["beginner", "intermediate", "expert"]);
+        assert.deepEqual(VALID_PURPOSES, ["gaming", "editing", "work"]);
+        assert.deepEqual(DEFAULT_ONBOARDING, { completed: false, experience: null, purpose: null });
+
+        const mem = new Map();
+        const mockStorage = {
+          getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+          setItem: (k, v) => mem.set(k, String(v))
+        };
+
+        assert.deepEqual(loadOnboardingState(mockStorage), DEFAULT_ONBOARDING);
+        const saved = saveOnboardingState({ completed: true, experience: "beginner", purpose: "editing" }, mockStorage);
+        assert.deepEqual(saved, { completed: true, experience: "beginner", purpose: "editing" });
+        assert.deepEqual(loadOnboardingState(mockStorage), saved);
+
+        assert.deepEqual(sanitizeOnboardingState({ completed: 1, experience: "alien", purpose: "mining" }), {
+          completed: true,
+          experience: null,
+          purpose: null
+        });
+
+        assert.deepEqual(getExperiencePrefsPatch("beginner"), {
+          showComponentDescriptions: true,
+          showIgpuWarning: true,
+          compatLock: "strict",
+          density: "comfortable"
+        });
+        assert.deepEqual(getExperiencePrefsPatch("intermediate"), {
+          showComponentDescriptions: false,
+          showIgpuWarning: true,
+          compatLock: "strict",
+          density: "comfortable"
+        });
+        assert.deepEqual(getExperiencePrefsPatch("expert"), {
+          showComponentDescriptions: false,
+          density: "compact"
+        });
+        assert.deepEqual(getExperiencePrefsPatch("unknown"), {});
+
+        assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: false } }), "welcome");
+        assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: true } }), "builder");
+        assert.equal(
+          resolveInitialWindow({ hash: "#build=cpu:cpu-amd-ryzen-5-5600", onboarding: { completed: false } }),
+          "builder"
+        );
+      });
+
+      test("Seluruh 9 ONBOARDING_PRESETS (Gaming, Editing, Work x Budget, Balanced, High) valid di katalog, 0 issue kompatibilitas, PSU aman, dan harga naik monotonik", async () => {
+        const resp = await fetch("../data/components.json");
+        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
+        const db = await resp.json();
+        const byId = new Map(db.components.map((c) => [c.id, c]));
+
+        assert.equal(ONBOARDING_PRESETS.length, 9);
+        const seenIds = new Set();
+
+        for (const purpose of ONBOARDING_PURPOSES) {
+          const group = getOnboardingPresetsByPurpose(purpose);
+          assert.equal(group.length, 3, `Tujuan ${purpose} wajib punya 3 preset`);
+          assert.deepEqual(group.map((p) => p.tier), [...ONBOARDING_TIERS]);
+
+          let prevTotal = 0;
+          for (const preset of group) {
+            assert.equal(seenIds.has(preset.id), false, `Duplikat preset ID: ${preset.id}`);
+            seenIds.add(preset.id);
+
+            const b = preset.build;
+            for (const cat of ["cpu", "motherboard", "ram", "psu", "case", "cooler"]) {
+              const comp = byId.get(b[cat]);
+              assert.ok(comp && comp.category === cat, `${preset.id}: ID ${cat} tidak valid (${b[cat]})`);
+            }
+            if (b.gpu !== null) {
+              const gpuComp = byId.get(b.gpu);
+              assert.ok(gpuComp && gpuComp.category === "gpu", `${preset.id}: ID gpu tidak valid (${b.gpu})`);
+            } else {
+              const cpuComp = byId.get(b.cpu);
+              assert.equal(cpuComp.specs.has_igpu, true, `${preset.id}: build tanpa GPU wajib memakai CPU ber-iGPU`);
+            }
+
+            assert.ok(Array.isArray(b.storage) && b.storage.length >= 1 && b.storage.length <= MAX_STORAGE_ITEMS);
+            for (const stoId of b.storage) {
+              const stoComp = byId.get(stoId);
+              assert.ok(stoComp && stoComp.category === "storage", `${preset.id}: ID storage tidak valid (${stoId})`);
+            }
+
+            const compat = checkCompatibility(b, db);
+            assert.equal(
+              compat.issues.length,
+              0,
+              `${preset.id} menimbulkan issue kompatibilitas: ${JSON.stringify(compat.issues)}`
+            );
+
+            const power = estimatePower(b, db);
+            const psuComp = byId.get(b.psu);
+            assert.ok(
+              psuComp.specs.wattage >= power.recommended_psu_w,
+              `${preset.id} PSU ${psuComp.specs.wattage}W < rekomendasi ${power.recommended_psu_w}W`
+            );
+
+            const fpsReady = canCalculateFps(b, db);
+            assert.equal(fpsReady.ready, true, `${preset.id} wajib siap dihitung FPS`);
+
+            const totalPrice =
+              byId.get(b.cpu).price_idr +
+              byId.get(b.motherboard).price_idr +
+              byId.get(b.ram).price_idr +
+              (b.gpu ? byId.get(b.gpu).price_idr : 0) +
+              b.storage.reduce((acc, id) => acc + byId.get(id).price_idr, 0) +
+              byId.get(b.psu).price_idr +
+              byId.get(b.case).price_idr +
+              byId.get(b.cooler).price_idr;
+
+            assert.ok(
+              totalPrice > prevTotal,
+              `${preset.id} harga total (${totalPrice}) harus lebih tinggi dari tier sebelumnya (${prevTotal})`
+            );
+            prevTotal = totalPrice;
+          }
+        }
+      });
+
+      test("hasUnsavedBuildChanges mendeteksi rakitan belum disimpan secara akurat (Safeguard 1)", () => {
+        const empty = createEmptyBuild();
+        assert.equal(hasUnsavedBuildChanges(empty, createEmptyActiveBuildMeta()), false);
+        assert.equal(hasUnsavedBuildChanges(null, null), false);
+
+        const picked = { ...empty, cpu: "cpu-am4-noigpu", gpu: "gpu-short" };
+        const encoded = encodeBuild(picked);
+
+        // Custom / tanpa meta / preset / shared yang belum disimpan => true
+        assert.equal(hasUnsavedBuildChanges(picked, null), true);
+        assert.equal(hasUnsavedBuildChanges(picked, createEmptyActiveBuildMeta()), true);
+        assert.equal(hasUnsavedBuildChanges(picked, { source: "custom", baselineEncoded: "" }), true);
+        assert.equal(hasUnsavedBuildChanges(picked, { source: "preset", sourceId: "gaming-budget", baselineEncoded: encoded }), true);
+        assert.equal(hasUnsavedBuildChanges(picked, { source: "shared", baselineEncoded: encoded }), true);
+
+        // Saved build tanpa perubahan => false
+        const savedMeta = { source: "saved", name: "Rakitan Utama", baselineEncoded: encoded };
+        assert.equal(hasUnsavedBuildChanges(picked, savedMeta), false);
+
+        // Saved build setelah diubah => true
+        const edited = { ...picked, ram: "ram-ddr4-2x8" };
+        assert.equal(hasUnsavedBuildChanges(edited, savedMeta), true);
+
+        // Saved build setelah dikembalikan persis ke baseline => false
+        assert.equal(hasUnsavedBuildChanges({ ...picked }, savedMeta), false);
+
+        // Storage-only unsaved build => true
+        const storageOnly = { ...empty, storage: ["sto-nvme-1"] };
+        assert.equal(hasUnsavedBuildChanges(storageOnly, createEmptyActiveBuildMeta()), true);
+      });
+
+      test("Resolusi preset sesuai tujuan (Safeguard 2) dan lokalisasi nama preset onboarding di activeBuildBar", () => {
+        const gaming = getOnboardingPresetsByPurpose("gaming");
+        assert.deepEqual(gaming.map((p) => p.id), ["gaming-budget", "gaming-balanced", "gaming-high"]);
+
+        const editing = getOnboardingPresetsByPurpose("editing");
+        assert.deepEqual(editing.map((p) => p.id), ["editing-budget", "editing-balanced", "editing-high"]);
+
+        const work = getOnboardingPresetsByPurpose("work");
+        assert.deepEqual(work.map((p) => p.id), ["work-budget", "work-balanced", "work-high"]);
+
+        // Fallback tujuan kosong / tidak dikenal -> gaming
+        assert.deepEqual(getOnboardingPresetsByPurpose(null).map((p) => p.id), ["gaming-budget", "gaming-balanced", "gaming-high"]);
+        assert.deepEqual(getOnboardingPresetsByPurpose(undefined).map((p) => p.id), ["gaming-budget", "gaming-balanced", "gaming-high"]);
+        assert.deepEqual(getOnboardingPresetsByPurpose("unknown").map((p) => p.id), ["gaming-budget", "gaming-balanced", "gaming-high"]);
+
+        // Active build bar harus melokalisasi nama preset onboarding secara dinamis (ID & EN)
+        const sampleBuild = { ...createEmptyBuild(), cpu: "cpu-am4-noigpu" };
+        const presetMeta = {
+          source: "preset",
+          sourceId: "editing-balanced",
+          name: "Editing 4K & Render",
+          isRenamed: false,
+          baselineEncoded: encodeBuild(sampleBuild),
+          detachedFrom: null
+        };
+        const vmId = resolveActiveBuildViewModel({ build: sampleBuild, activeBuildMeta: presetMeta, savedCount: 0, lang: "id" });
+        const vmEn = resolveActiveBuildViewModel({ build: sampleBuild, activeBuildMeta: presetMeta, savedCount: 0, lang: "en" });
+        assert.equal(vmId.displayName, "Editing 4K & Render");
+        assert.equal(vmEn.displayName, "Balanced 4K Editing");
+      });
+
+      test("Kamus dwibahasa Welcome, Pop-Up & Safeguards v3.2 lengkap (ID/EN) dan bebas karakter em dash (R-02)", () => {
+        for (const lang of ["id", "en"]) {
+          const s = getStrings(lang);
+          assert.ok(s.welcome && Array.isArray(s.welcome.slides) && s.welcome.slides.length === 4);
+          assert.equal(s.welcome.introNote, "Make it yourself");
+          assert.ok(typeof s.welcome.headlinePrefix === "string" && s.welcome.headlineAccent.length > 0);
+          assert.ok(typeof s.welcome.startCta === "string" && s.welcome.startCta.length > 0);
+          assert.ok(typeof s.welcome.keepBuildCta === "function" && s.welcome.keepBuildCta(3).includes("3"));
+          assert.ok(s.onboarding && s.onboarding.experiences && s.onboarding.purposes && s.onboarding.tiers);
+          assert.ok(typeof s.onboarding.closeBtn === "string" && s.onboarding.closeBtn.length > 0);
+          assert.ok(typeof s.onboarding.keepCurrentBtn === "function" && s.onboarding.keepCurrentBtn(2).includes("2"));
+          assert.ok(typeof s.onboarding.keepHint === "string" && s.onboarding.keepHint.length > 0);
+          assert.ok(typeof s.presetsHeadingForPurpose === "function" && s.presetsHeadingForPurpose("Gaming").includes("Gaming"));
+          assert.ok(typeof s.heroChangePresetsTitle === "string" && s.heroChangePresetsTitle.length > 0);
+          assert.ok(typeof s.heroChangePresetsDesc === "string" && s.heroChangePresetsDesc.length > 0);
+          assert.ok(typeof s.modalOverwriteTitle === "string" && s.modalOverwriteTitle.length > 0);
+          assert.ok(typeof s.modalOverwriteDesc === "function" && s.modalOverwriteDesc(4, "Preset X").includes("4"));
+          assert.ok(typeof s.modalOverwriteConfirm === "string" && s.modalOverwriteConfirm.length > 0);
+          assert.ok(typeof s.modalOverwriteSaveFirst === "string" && s.modalOverwriteSaveFirst.length > 0);
+          assert.ok(typeof s.modalOverwriteKeep === "string" && s.modalOverwriteKeep.length > 0);
+
+          const serialized = JSON.stringify({
+            all: s,
+            starter: STARTER_PRESETS,
+            curated: ONBOARDING_PRESETS
+          });
+          assert.equal(serialized.includes("\u2014"), false, `Ditemukan em dash pada string bahasa ${lang}`);
+        }
+      });
+    });
+
+    suite("9. v3.3 Marketplace Pricing, Workstation GPUs, Monitor Setup Tab & Copy Restraint", () => {
+      test("Seluruh 8 GPU Workstation (Quadro / RTX Ada / Radeon PRO) & CPU X3D baru terdaftar di katalog dan menghasilkan FPS valid", async () => {
+        const resp = await fetch("../data/components.json");
+        assert.equal(resp.ok, true);
+        const db = await resp.json();
+        const byId = new Map(db.components.map((c) => [c.id, c]));
+
+        const workstationGpuIds = [
+          "gpu-leadtek-quadro-t1000-8gb",
+          "gpu-pny-quadro-rtx-4000-8gb",
+          "gpu-leadtek-quadro-rtx-a2000-12gb",
+          "gpu-pny-quadro-rtx-a4000-16gb",
+          "gpu-leadtek-rtx-2000-ada-16gb",
+          "gpu-leadtek-rtx-4000-ada-20gb",
+          "gpu-pny-rtx-4500-ada-24gb",
+          "gpu-amd-radeon-pro-w7800-32gb"
+        ];
+
+        for (const id of workstationGpuIds) {
+          const gpu = byId.get(id);
+          assert.ok(gpu && gpu.category === "gpu" && gpu.specs.workstation === true, `Workstation GPU hilang: ${id}`);
+          const fps1440 = estimateFps(
+            { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-9-9950x3d", gpu: id },
+            db,
+            { resolution: "1440p", quality: "high" }
+          );
+          assert.equal(fps1440.ready, true, `FPS gagal untuk ${id}`);
+          assert.ok(fps1440.averageFps > 20, `FPS tidak wajar untuk ${id}: ${fps1440.averageFps}`);
+        }
+
+        const t1000 = estimateFps({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-9-9950x3d", gpu: "gpu-leadtek-quadro-t1000-8gb" }, db, { resolution: "1080p", quality: "high" });
+        const a2000 = estimateFps({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-9-9950x3d", gpu: "gpu-leadtek-quadro-rtx-a2000-12gb" }, db, { resolution: "1080p", quality: "high" });
+        const ada4000 = estimateFps({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-9-9950x3d", gpu: "gpu-leadtek-rtx-4000-ada-20gb" }, db, { resolution: "1080p", quality: "high" });
+        const ada4500 = estimateFps({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-9-9950x3d", gpu: "gpu-pny-rtx-4500-ada-24gb" }, db, { resolution: "1080p", quality: "high" });
+        assert.ok(t1000.averageFps < a2000.averageFps && a2000.averageFps < ada4000.averageFps && ada4000.averageFps < ada4500.averageFps);
+      });
+
+      test("Kalibrasi harga marketplace Indonesia v3.3 akurat untuk SSD/RAM/CPU/GPU dan tetap menjaga harga Case/Cooler/PSU tidak berubah", async () => {
+        const resp = await fetch("../data/components.json");
+        const db = await resp.json();
+        const byId = new Map(db.components.map((c) => [c.id, c]));
+
+        assert.ok(byId.get("sto-kingston-nv3-1tb").price_idr >= 2800000, "SSD NV3 1TB sesuai marketplace 2025-2026");
+        assert.ok(byId.get("sto-samsung-990-pro-1tb").price_idr >= 4300000, "Samsung 990 Pro 1TB sesuai Official Store");
+        assert.ok(byId.get("ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000").price_idr >= 20000000, "DDR5 64GB sesuai marketplace");
+        assert.ok(byId.get("gpu-asus-prime-rtx-5080-16gb").price_idr >= 40000000, "RTX 5080 sesuai marketplace");
+
+        // Case, Cooler, PSU wajib tidak berubah
+        assert.equal(byId.get("psu-msi-mag-a550bn").price_idr, 750000);
+        assert.equal(byId.get("case-nzxt-h5-flow").price_idr, 1350000);
+        assert.equal(byId.get("cool-deepcool-ak400").price_idr, 420000);
+      });
+
+      test("Round-trip Monitor di buildCodec (#build=...;mon:...), storage, hasUnsavedBuildChanges, dan resolveRecommendedMonitorProfile", async () => {
+        assert.deepEqual(PERIPHERAL_CATEGORIES, ["monitor"]);
+        assert.deepEqual(SETUP_CATEGORIES, [...CATEGORIES, "monitor"]);
+        assert.deepEqual(MONITOR_QUICK_FILTERS, ["all", "gaming", "oled", "creator", "1080p", "1440p", "4k"]);
+
+        const setupWithMon = {
+          ...createEmptyBuild(),
+          cpu: "cpu-am4-noigpu",
+          gpu: "gpu-short",
+          monitor: "mon-oled-1440p"
+        };
+        const hash = buildToHash(setupWithMon);
+        assert.ok(hash.includes("mon:mon-oled-1440p"), `Hash harus memuat mon: ${hash}`);
+        assert.deepEqual(decodeBuild(hash, FIXTURE_DB), setupWithMon);
+
+        const mock = createMockStorage();
+        const saved = saveBuild("Setup Lengkap", setupWithMon, mock);
+        assert.equal(saved.ok, true);
+        assert.equal(loadBuilds(mock)[0].build.monitor, "mon-oled-1440p");
+
+        const monitorOnly = { ...createEmptyBuild(), monitor: "mon-oled-1440p" };
+        assert.equal(hasUnsavedBuildChanges(monitorOnly, createEmptyActiveBuildMeta()), true);
+
+        const resp = await fetch("../data/components.json");
+        const db = await resp.json();
+        const byId = new Map(db.components.map((c) => [c.id, c]));
+
+        const recCreator = resolveRecommendedMonitorProfile(
+          { ...createEmptyBuild(), gpu: "gpu-leadtek-rtx-4000-ada-20gb" },
+          byId,
+          "gaming"
+        );
+        assert.equal(recCreator.profileKey, "creator");
+        assert.equal(recCreator.targetRes, "4k");
+
+        const recWork = resolveRecommendedMonitorProfile(
+          { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-5600g" },
+          byId,
+          "work"
+        );
+        assert.equal(recWork.profileKey, "work");
+        assert.equal(recWork.targetRes, "4k");
+
+        const rec4kGaming = resolveRecommendedMonitorProfile(
+          { ...createEmptyBuild(), gpu: "gpu-asus-prime-rtx-5080-16gb" },
+          byId,
+          "gaming"
+        );
+        assert.equal(rec4kGaming.profileKey, "4k-gaming");
+        assert.equal(rec4kGaming.targetRes, "4k");
+      });
+
+      test("Kamus UI v3.3 (ID & EN) memuat Monitor tab, memakai istilah marketplace pricing, dan bebas penjelasan dalam tanda kurung", () => {
+        function collectStrings(obj, out = []) {
+          if (typeof obj === "string") {
+            out.push(obj);
+          } else if (typeof obj === "function") {
+            out.push(String(obj(2, "Sample", 3, 4)));
+          } else if (Array.isArray(obj)) {
+            for (const item of obj) collectStrings(item, out);
+          } else if (obj && typeof obj === "object") {
+            for (const val of Object.values(obj)) collectStrings(val, out);
+          }
+          return out;
+        }
+
+        for (const lang of ["id", "en"]) {
+          const s = getStrings(lang);
+          assert.equal(s.versionTag, "v3.3");
+          assert.equal(s.navMonitor, "Monitor");
+          assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
+          const allValues = collectStrings(s);
+          for (const str of allValues) {
+            assert.equal(str.includes("(") || str.includes(")"), false, `Tanda kurung ditemukan di i18n (${lang}): ${str}`);
+            assert.equal(str.includes("\u2014"), false, `Em dash ditemukan di i18n (${lang}): ${str}`);
+          }
+        }
       });
     });
 

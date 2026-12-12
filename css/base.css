@@ -312,6 +312,11 @@ code {
   z-index: calc(var(--z-overlay-tab) + 5);
 }
 
+.onboarding-popup-root {
+  position: relative;
+  z-index: calc(var(--z-overlay-tab) + 8);
+}
+
 .modal-root {
   position: relative;
   z-index: var(--z-modal);

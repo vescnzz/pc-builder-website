@@ -14,7 +14,7 @@ import { CATEGORIES } from '../logic/constants.js';
 import { encodeBuild } from '../share/buildCodec.js';
 import { el, clearEl, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
-import { STARTER_PRESETS } from './presets.js';
+import { STARTER_PRESETS, ONBOARDING_PRESETS } from './presets.js';
 import { countBuildSelection } from './summaryPanel.js';
 
 export function createEmptyActiveBuildMeta() {
@@ -69,7 +69,10 @@ function resolveDisplayName(source, meta, lang, s) {
     if (meta.isRenamed && explicitName) {
       return explicitName;
     }
-    const preset = meta.sourceId ? STARTER_PRESETS.find((p) => p.id === meta.sourceId) : null;
+    const preset = meta.sourceId
+      ? STARTER_PRESETS.find((p) => p.id === meta.sourceId) ||
+        ONBOARDING_PRESETS.find((p) => p.id === meta.sourceId)
+      : null;
     if (preset && preset.title) {
       return preset.title[lang] || preset.title.id;
     }

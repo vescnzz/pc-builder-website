@@ -7,6 +7,7 @@
 import { estimateFps, FPS_RESOLUTIONS, FPS_QUALITIES } from '../logic/fps.js';
 import { el, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
+import { formatComponentTitle } from './format.js';
 
 function getTierTagClass(tierId) {
   switch (tierId) {
@@ -54,7 +55,13 @@ export function createFpsView({
   const result = estimateFps(build, db, { resolution, quality });
   const activeGenre = genre === 'esports' || genre === 'aaa' ? genre : 'all';
 
-  // Header & tombol kembali ke PC Builder
+  const monitorList = Array.isArray(db?.components) ? db.components : [];
+  const activeMonitor =
+    typeof build?.monitor === 'string' && build.monitor
+      ? monitorList.find((c) => c && c.id === build.monitor && c.category === 'monitor') || null
+      : null;
+
+  // Header & tombol kembali ke PC Builder (tanpa ALL-CAPS kicker maupun subtitle berulang)
   const heroHeader = el(
     'section',
     { className: 'fps-masthead corner-frame', 'aria-labelledby': 'fps-view-title' },
@@ -64,9 +71,7 @@ export function createFpsView({
       el(
         'div',
         { className: 'fps-masthead-copy' },
-        el('span', { className: 'masthead-kicker' }, 'APART CITY | BENCHMARK ESTIMATOR'),
         el('h2', { id: 'fps-view-title', className: 'masthead-title' }, s.fpsTitle),
-        el('p', { className: 'masthead-desc' }, s.fpsSubtitle),
       ),
       el(
         'button',
@@ -83,7 +88,10 @@ export function createFpsView({
     // Strip ringkasan hardware rakitan aktif
     el(
       'div',
-      { className: 'fps-hw-strip', 'aria-label': s.fpsHardwareHeading },
+      {
+        className: activeMonitor ? 'fps-hw-strip fps-hw-strip--four' : 'fps-hw-strip',
+        'aria-label': s.fpsHardwareHeading,
+      },
       el(
         'div',
         { className: 'fps-hw-chip' },
@@ -106,6 +114,18 @@ export function createFpsView({
         el('span', { className: 'fps-hw-label' }, 'RAM'),
         el('span', { className: 'fps-hw-val' }, result.ramSummary || '-'),
       ),
+      activeMonitor
+        ? el(
+            'div',
+            { className: 'fps-hw-chip' },
+            el('span', { className: 'fps-hw-label' }, s.navMonitor),
+            el(
+              'span',
+              { className: 'fps-hw-val' },
+              `${formatComponentTitle(activeMonitor)} · ${activeMonitor.specs?.refresh_hz || ''}Hz`,
+            ),
+          )
+        : null,
     ),
   );
 

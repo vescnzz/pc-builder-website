@@ -15,19 +15,24 @@ import { getStrings } from './i18n.js';
 import { calculateBuildPriceStats } from './format.js';
 
 export function countBuildSelection(build) {
+  const safe = build && typeof build === 'object' ? build : {};
   let filledCategories = 0;
   let totalItems = 0;
   for (const cat of CATEGORIES) {
     if (cat === 'storage') {
-      const len = Array.isArray(build.storage) ? build.storage.length : 0;
+      const len = Array.isArray(safe.storage) ? safe.storage.length : 0;
       if (len > 0) filledCategories += 1;
       totalItems += len;
-    } else if (build[cat]) {
+    } else if (safe[cat]) {
       filledCategories += 1;
       totalItems += 1;
     }
   }
-  return { filledCategories, totalItems };
+  const hasMonitor = Boolean(typeof safe.monitor === 'string' && safe.monitor.trim());
+  if (hasMonitor) {
+    totalItems += 1;
+  }
+  return { filledCategories, totalItems, hasMonitor };
 }
 
 export function createMobileSummaryBar({ build, componentsById, issues, power, prefs }) {

@@ -95,6 +95,14 @@
   --art-ink: #E2E8F0;
   --art-accent: var(--accent);
 
+  /* Welcome Stage & 3-Step Quick Questions tokens (Dark, connected to workbench palette) */
+  --welcome-card-bg: #121822;
+  --welcome-card-border: #2A3548;
+  --welcome-glow-copper: rgba(200, 125, 75, 0.14);
+  --welcome-slide-bg: #0D121A;
+  --welcome-option-bg: #171F2C;
+  --welcome-option-hover: #1D2737;
+
   /* Separate Active Build Strip (#active-build-window, Dark) */
   --active-bar-bg: #11161F;
   --active-bar-border: #262E3D;
@@ -318,6 +326,14 @@
   --art-glass: rgba(255, 255, 255, 0.48);
   --art-ink: #1E293B;
   --art-accent: var(--accent);
+
+  /* Welcome Stage & 3-Step Quick Questions tokens (Light, airy Main.page.png feel) */
+  --welcome-card-bg: #FFFFFF;
+  --welcome-card-border: #CBD5E1;
+  --welcome-glow-copper: rgba(184, 107, 53, 0.12);
+  --welcome-slide-bg: #F1F5F9;
+  --welcome-option-bg: #F8FAFC;
+  --welcome-option-hover: #EEF3F9;
 
   /* Separate Active Build Strip (#active-build-window, Light) */
   --active-bar-bg: #EDF1F6;

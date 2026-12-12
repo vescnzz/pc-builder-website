@@ -31,7 +31,11 @@ function getFocusableElements(container) {
   );
 }
 
-export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onUpdatePrefs }) {
+export function renderSettingsTab(
+  root,
+  isOpen,
+  { prefs, triggerId, onClose, onUpdatePrefs, onRetakeOnboarding, onOpenWelcome },
+) {
   if (!root) return;
   detachListeners();
 
@@ -136,7 +140,7 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
               'aria-pressed': String(prefs.lang === 'id'),
               onClick: () => onUpdatePrefs({ lang: 'id' }),
             },
-            'Bahasa Indonesia (ID)',
+            s.langNameId || 'Bahasa Indonesia',
           ),
           el(
             'button',
@@ -147,7 +151,7 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
               'aria-pressed': String(prefs.lang === 'en'),
               onClick: () => onUpdatePrefs({ lang: 'en' }),
             },
-            'English (EN)',
+            s.langNameEn || 'English',
           ),
         ),
       ),
@@ -304,6 +308,48 @@ export function renderSettingsTab(root, isOpen, { prefs, triggerId, onClose, onU
         prefs.showComponentDescriptions ? s.switchOn : s.switchOff,
       ),
     ),
+    typeof onRetakeOnboarding === 'function' || typeof onOpenWelcome === 'function'
+      ? el(
+          'div',
+          { className: 'toggle-setting-row' },
+          el(
+            'div',
+            { className: 'toggle-setting-copy' },
+            el('span', { className: 'toggle-setting-title' }, s.settingsOnboardingHeading),
+            el('p', { className: 'toggle-setting-desc' }, s.settingsOnboardingDesc),
+            el(
+              'div',
+              { className: 'settings-onboarding-actions' },
+              typeof onRetakeOnboarding === 'function'
+                ? el(
+                    'button',
+                    {
+                      id: 'btn-settings-retake-quiz',
+                      type: 'button',
+                      className: 'btn btn-accent-outline btn-sm',
+                      onClick: onRetakeOnboarding,
+                    },
+                    createIcon('sliders', 15),
+                    s.settingsRetakeQuizBtn,
+                  )
+                : null,
+              typeof onOpenWelcome === 'function'
+                ? el(
+                    'button',
+                    {
+                      id: 'btn-settings-open-welcome',
+                      type: 'button',
+                      className: 'btn btn-sm',
+                      onClick: onOpenWelcome,
+                    },
+                    createIcon('arrowLeft', 15),
+                    s.settingsOpenWelcomeBtn,
+                  )
+                : null,
+            ),
+          ),
+        )
+      : null,
   );
 
   const sheet = el(

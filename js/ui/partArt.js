@@ -412,6 +412,116 @@ function drawGpuArt(svg, comp) {
   const lengthMm = Number(specs.length_mm) || 260;
   const vramGb = Number(specs.vram_gb);
   const nameLower = String(comp?.name || '').toLowerCase();
+  const isWorkstation = Boolean(specs.workstation) || /\b(quadro|ada|radeon pro)\b/.test(nameLower);
+
+  if (isWorkstation) {
+    const wsW = lengthMm < 185 ? 64 : 82;
+    const wsX = Math.round((120 - wsW) / 2) + 2;
+    const wsY = 23;
+    const wsH = 31;
+
+    // Rear stainless workstation I/O bracket
+    svg.appendChild(
+      svgEl('path', {
+        d: `M${wsX - 5} 16 H${wsX} V59 H${wsX - 5} V21 H${wsX - 8} V16 Z`,
+        fill: 'var(--art-metal)',
+        stroke: 'var(--art-ink)',
+        'stroke-width': 1,
+      }),
+    );
+
+    // Sleek enclosed blower workstation shroud
+    svg.appendChild(
+      svgEl('rect', {
+        x: wsX,
+        y: wsY,
+        width: wsW,
+        height: wsH,
+        rx: 3,
+        fill: 'var(--art-metal-dark)',
+        stroke: 'var(--art-ink)',
+        'stroke-width': 1.2,
+      }),
+    );
+
+    // Signature copper/gold workstation diagonal chamfer band
+    svg.appendChild(
+      svgEl('polygon', {
+        points: `${wsX + 4},${wsY + 4} ${wsX + Math.round(wsW * 0.56)},${wsY + 4} ${wsX + Math.round(wsW * 0.44)},${wsY + wsH - 4} ${wsX + 4},${wsY + wsH - 4}`,
+        fill: 'var(--art-pcb)',
+        stroke: 'var(--art-copper)',
+        'stroke-width': 1.1,
+      }),
+    );
+
+    // Precision intake louvers on left chamber
+    for (let lx = wsX + 9; lx <= wsX + Math.round(wsW * 0.38); lx += 5) {
+      svg.appendChild(
+        svgEl('line', {
+          x1: lx,
+          y1: wsY + 8,
+          x2: lx - 2,
+          y2: wsY + wsH - 8,
+          stroke: 'var(--art-copper)',
+          'stroke-width': 0.9,
+        }),
+      );
+    }
+
+    // Radial blower turbine wheel on right chamber
+    const bx = wsX + wsW - 16;
+    const by = wsY + Math.round(wsH / 2);
+    svg.appendChild(
+      svgEl('circle', {
+        cx: bx,
+        cy: by,
+        r: 9.5,
+        fill: 'var(--art-pcb)',
+        stroke: 'var(--art-copper)',
+        'stroke-width': 1.2,
+      }),
+    );
+    svg.appendChild(
+      svgEl('circle', {
+        cx: bx,
+        cy: by,
+        r: 3.5,
+        fill: 'var(--art-copper)',
+      }),
+    );
+
+    // PCIe x16 gold edge connector
+    svg.appendChild(
+      svgEl('rect', {
+        x: wsX + 8,
+        y: wsY + wsH,
+        width: Math.min(34, wsW - 20),
+        height: 4.5,
+        rx: 1,
+        fill: 'var(--art-copper)',
+        stroke: 'var(--art-ink)',
+        'stroke-width': 0.8,
+      }),
+    );
+
+    const wsLabel = Number.isFinite(vramGb) && vramGb > 0 ? `PRO ${vramGb}GB` : 'PRO GPU';
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          x: 60,
+          y: 70,
+          'text-anchor': 'middle',
+          'font-family': 'var(--font-mono)',
+          'font-size': 6.6,
+          'font-weight': 700,
+          fill: 'var(--art-ink)',
+        },
+        wsLabel,
+      ),
+    );
+    return;
+  }
 
   let fans = 2;
   let compactDual = false;
@@ -2074,12 +2184,234 @@ function createPartArtSvg(component, category, isEmpty = false) {
     case 'cooler':
       drawCoolerArt(svg, component);
       break;
+    case 'monitor':
+      drawMonitorArt(svg, component, isEmpty);
+      break;
     default:
       drawCpuArt(svg, component, isEmpty);
       break;
   }
 
   return svg;
+}
+
+/* ==================== Category 9: Monitor ==================== */
+function drawMonitorArt(svg, comp, isEmpty = false) {
+  const specs = comp?.specs || {};
+  const aspect = String(specs.aspect_ratio || '16:9');
+  const isUltrawide = aspect === '21:9';
+  const sizeInch = Number(specs.size_inch) || 27;
+  const panel = String(specs.panel_type || 'IPS').toUpperCase();
+  const isOled = panel.includes('OLED');
+  const purpose = String(specs.purpose || 'gaming').toLowerCase();
+  const refreshHz = Number(specs.refresh_hz) || 144;
+  const resLabel = String(specs.resolution || '1440p').toUpperCase();
+
+  const screenW = isUltrawide ? 96 : sizeInch >= 31 ? 84 : sizeInch <= 25 ? 72 : 78;
+  const screenH = isUltrawide ? 38 : sizeInch >= 31 ? 46 : sizeInch <= 25 ? 40 : 43;
+  const screenX = Math.round((120 - screenW) / 2);
+  const screenY = isUltrawide ? 14 : 10;
+
+  // Neck + Stand base (V-wing for gaming, studio square plate for creator/work)
+  const neckTop = screenY + screenH;
+  svg.appendChild(
+    svgEl('rect', {
+      x: 56,
+      y: neckTop,
+      width: 8,
+      height: 10,
+      fill: 'var(--art-metal)',
+      stroke: 'var(--art-ink)',
+      'stroke-width': 0.9,
+    }),
+  );
+
+  if (purpose === 'gaming' && !isEmpty) {
+    svg.appendChild(
+      svgEl('path', {
+        d: `M38 ${neckTop + 13} L60 ${neckTop + 8} L82 ${neckTop + 13}`,
+        fill: 'none',
+        stroke: 'var(--art-ink)',
+        'stroke-width': 2.4,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      }),
+    );
+  } else {
+    svg.appendChild(
+      svgEl('rect', {
+        x: 41,
+        y: neckTop + 9,
+        width: 38,
+        height: 4,
+        rx: 1.5,
+        fill: 'var(--art-metal-highlight)',
+        stroke: 'var(--art-ink)',
+        'stroke-width': 0.9,
+      }),
+    );
+  }
+
+  // Outer ultra-thin bezel frame
+  svg.appendChild(
+    svgEl('rect', {
+      x: screenX,
+      y: screenY,
+      width: screenW,
+      height: screenH,
+      rx: 3,
+      fill: 'var(--art-metal-dark)',
+      stroke: isOled && !isEmpty ? 'var(--art-copper)' : 'var(--art-ink)',
+      'stroke-width': 1.3,
+    }),
+  );
+
+  // Inner display canvas
+  const pad = 2.5;
+  const inX = screenX + pad;
+  const inY = screenY + pad;
+  const inW = screenW - pad * 2;
+  const inH = screenH - pad * 2 - 2;
+  svg.appendChild(
+    svgEl('rect', {
+      x: inX,
+      y: inY,
+      width: inW,
+      height: inH,
+      rx: 1.5,
+      fill: 'var(--art-pcb)',
+    }),
+  );
+
+  if (isEmpty) {
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          x: 60,
+          y: screenY + Math.round(screenH / 2) + 2,
+          'text-anchor': 'middle',
+          'font-family': 'var(--font-mono)',
+          'font-size': 7.5,
+          'font-weight': 700,
+          fill: 'var(--art-ink)',
+        },
+        'MONITOR',
+      ),
+    );
+    return;
+  }
+
+  if (purpose === 'creator' || isOled) {
+    // Creator / OLED studio color calibration swatches & contrast horizon
+    const swW = Math.floor((inW - 16) / 3);
+    svg.appendChild(
+      svgEl('rect', {
+        x: inX + 5,
+        y: inY + 5,
+        width: swW,
+        height: inH - 16,
+        rx: 1.5,
+        fill: 'var(--art-accent)',
+        opacity: '0.88',
+      }),
+    );
+    svg.appendChild(
+      svgEl('rect', {
+        x: inX + 8 + swW,
+        y: inY + 5,
+        width: swW,
+        height: inH - 16,
+        rx: 1.5,
+        fill: 'var(--art-copper)',
+        opacity: '0.9',
+      }),
+    );
+    svg.appendChild(
+      svgEl('rect', {
+        x: inX + 11 + swW * 2,
+        y: inY + 5,
+        width: swW,
+        height: inH - 16,
+        rx: 1.5,
+        fill: 'var(--art-metal-highlight)',
+      }),
+    );
+  } else if (purpose === 'work') {
+    // Clean split-window productivity workspace layout
+    svg.appendChild(
+      svgEl('rect', {
+        x: inX + 5,
+        y: inY + 5,
+        width: Math.round(inW * 0.42),
+        height: inH - 15,
+        rx: 1.5,
+        fill: 'var(--art-metal)',
+      }),
+    );
+    svg.appendChild(
+      svgEl('rect', {
+        x: inX + 8 + Math.round(inW * 0.42),
+        y: inY + 5,
+        width: Math.round(inW * 0.44),
+        height: inH - 15,
+        rx: 1.5,
+        fill: 'var(--art-metal-highlight)',
+      }),
+    );
+  } else {
+    // High-refresh gaming crosshair & telemetry horizon
+    const cx = 60;
+    const cy = inY + Math.round((inH - 8) / 2);
+    svg.appendChild(
+      svgEl('circle', {
+        cx,
+        cy,
+        r: 7.5,
+        fill: 'none',
+        stroke: 'var(--art-accent)',
+        'stroke-width': 1.2,
+      }),
+    );
+    svg.appendChild(
+      svgEl('line', {
+        x1: cx - 12,
+        y1: cy,
+        x2: cx + 12,
+        y2: cy,
+        stroke: 'var(--art-copper)',
+        'stroke-width': 1,
+      }),
+    );
+    svg.appendChild(
+      svgEl('line', {
+        x1: cx,
+        y1: cy - 10,
+        x2: cx,
+        y2: cy + 10,
+        stroke: 'var(--art-copper)',
+        'stroke-width': 1,
+      }),
+    );
+  }
+
+  // Bottom HUD spec stencil inside screen
+  const tagText = `${isOled ? 'OLED' : resLabel} ${refreshHz}HZ`;
+  svg.appendChild(
+    svgEl(
+      'text',
+      {
+        x: 60,
+        y: inY + inH - 3,
+        'text-anchor': 'middle',
+        'font-family': 'var(--font-mono)',
+        'font-size': 6.2,
+        'font-weight': 700,
+        fill: 'var(--art-ink)',
+      },
+      tagText,
+    ),
+  );
 }
 
 /**

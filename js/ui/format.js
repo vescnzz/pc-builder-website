@@ -164,7 +164,7 @@ function formatCoolerSocketsSummary(sockets, lang = 'id') {
   const en = lang === 'en';
   if (!Array.isArray(sockets) || sockets.length === 0) return '-';
   if (sockets.length >= 5) {
-    return en ? 'Fits all modern AMD & Intel sockets' : 'Cocok semua soket modern (AMD & Intel)';
+    return en ? 'Fits all modern AMD & Intel sockets' : 'Cocok semua soket modern AMD & Intel';
   }
   if (sockets.length === 1) {
     return en ? `Fits socket: ${sockets[0]} only` : `Cocok soket: ${sockets[0]} saja`;
@@ -181,9 +181,9 @@ export function formatSummarySpecLine(comp, lang = 'id') {
     case 'cpu':
       return `${s.socket} · ${s.cores}C/${s.threads}T · ${s.tdp_w}W · ${s.has_igpu ? (en ? 'iGPU' : 'Ada iGPU') : (en ? 'No iGPU' : 'Tanpa iGPU')}`;
     case 'motherboard':
-      return `${s.socket} · ${s.chipset} · ${s.form_factor} · ${s.memory_type} (${s.memory_slots} slot) · ${s.m2_slots} M.2`;
+      return `${s.socket} · ${s.chipset} · ${s.form_factor} · ${s.memory_type} ${s.memory_slots} slot · ${s.m2_slots} M.2`;
     case 'ram':
-      return `${s.type} · ${s.capacity_gb} GB (${s.modules}x${Math.round(s.capacity_gb / Math.max(1, s.modules))} GB) · ${s.speed_mhz} MHz`;
+      return `${s.type} · ${s.capacity_gb} GB · ${s.modules}x${Math.round(s.capacity_gb / Math.max(1, s.modules))} GB · ${s.speed_mhz} MHz`;
     case 'gpu':
       return `${s.chipset} · ${s.vram_gb} GB VRAM · ${s.tgp_w}W TGP · ${s.length_mm} mm`;
     case 'storage':
@@ -195,11 +195,13 @@ export function formatSummarySpecLine(comp, lang = 'id') {
     case 'cooler': {
       const socketLabel = formatCoolerSocketsSummary(s.sockets_supported, lang);
       if (s.type === 'aio') {
-        return en ? `AIO Liquid · ${socketLabel}` : `Liquid AIO (Water Cooler) · ${socketLabel}`;
+        return en ? `AIO Liquid · ${socketLabel}` : `Liquid AIO · ${socketLabel}`;
       }
       const heightStr = typeof s.height_mm === 'number' ? `${en ? '' : 'Tinggi '}${s.height_mm} mm` : '-';
       return en ? `Air Cooler · ${heightStr} · ${socketLabel}` : `Kipas Menara · ${heightStr} · ${socketLabel}`;
     }
+    case 'monitor':
+      return `${s.size_inch}" · ${s.resolution_px || String(s.resolution || '').toUpperCase()} · ${s.refresh_hz}Hz · ${s.panel_type}${s.color_gamut ? ` · ${s.color_gamut}` : ''}`;
     default:
       return '';
   }
@@ -225,19 +227,26 @@ export function formatSpecsChips(comp, lang = 'id') {
         s.socket,
         s.chipset,
         s.form_factor,
-        `${s.memory_type} (${s.memory_slots} slot / ${s.max_memory_gb}GB)`,
+        `${s.memory_type} ${s.memory_slots} slot`,
+        `${s.max_memory_gb}GB maks`,
         `${s.m2_slots} M.2`,
       ].filter(Boolean);
 
     case 'ram':
       return [
         s.type,
-        `${s.capacity_gb} GB (${s.modules}x${Math.round(s.capacity_gb / Math.max(1, s.modules))}GB)`,
+        `${s.capacity_gb} GB · ${s.modules}x${Math.round(s.capacity_gb / Math.max(1, s.modules))}GB`,
         `${s.speed_mhz} MHz`,
       ].filter(Boolean);
 
     case 'gpu':
-      return [s.chipset, `${s.vram_gb} GB VRAM`, `TGP ${s.tgp_w}W`, `${s.length_mm} mm`].filter(Boolean);
+      return [
+        s.workstation ? 'Workstation' : null,
+        s.chipset,
+        `${s.vram_gb} GB VRAM`,
+        `TGP ${s.tgp_w}W`,
+        `${s.length_mm} mm`,
+      ].filter(Boolean);
 
     case 'storage':
       return [s.type, s.interface, formatCapacity(s.capacity_gb)].filter(Boolean);
@@ -255,8 +264,18 @@ export function formatSpecsChips(comp, lang = 'id') {
     case 'cooler':
       return [
         s.type === 'aio' ? (en ? 'AIO Liquid' : 'Liquid AIO') : (en ? 'Air Cooler' : 'Kipas Menara'),
-        s.type === 'air' && typeof s.height_mm === 'number' ? `${s.height_mm} mm` : 'Radiator (AIO)',
+        s.type === 'air' && typeof s.height_mm === 'number' ? `${s.height_mm} mm` : 'Radiator AIO',
         formatCoolerSocketsSummary(s.sockets_supported, lang),
+      ].filter(Boolean);
+
+    case 'monitor':
+      return [
+        `${s.size_inch}"`,
+        s.aspect_ratio && s.aspect_ratio !== '16:9' ? s.aspect_ratio : null,
+        s.resolution_px || String(s.resolution || '').toUpperCase(),
+        `${s.refresh_hz}Hz`,
+        s.panel_type,
+        s.color_gamut,
       ].filter(Boolean);
 
     default:
@@ -283,7 +302,13 @@ export function getCategoryQuickChips(category, lang = 'id') {
     case 'ram':
       return [...base, { key: 'DDR4', label: 'DDR4' }, { key: 'DDR5', label: 'DDR5' }];
     case 'gpu':
-      return [...base, { key: 'NVIDIA', label: 'NVIDIA' }, { key: 'AMD', label: 'AMD' }, { key: 'Intel', label: 'Intel' }];
+      return [
+        ...base,
+        { key: 'NVIDIA', label: 'NVIDIA' },
+        { key: 'AMD', label: 'AMD' },
+        { key: 'Intel', label: 'Intel' },
+        { key: 'Workstation', label: 'Workstation' },
+      ];
     case 'storage':
       return [...base, { key: 'NVMe', label: 'NVMe' }, { key: 'SATA SSD', label: 'SATA SSD' }, { key: 'HDD', label: 'HDD' }];
     case 'psu':
@@ -310,8 +335,11 @@ export function matchesQuickChip(comp, chipKey) {
       return s.type === chipKey;
     case 'gpu': {
       const chip = String(s.chipset || '').toUpperCase();
-      if (chipKey === 'NVIDIA') return chip.includes('RTX') || chip.includes('GTX');
-      if (chipKey === 'AMD') return chip.includes('RX ');
+      if (chipKey === 'Workstation') {
+        return Boolean(s.workstation) || chip.includes('QUADRO') || chip.includes('ADA') || chip.includes('PRO W');
+      }
+      if (chipKey === 'NVIDIA') return chip.includes('RTX') || chip.includes('GTX') || chip.includes('QUADRO');
+      if (chipKey === 'AMD') return chip.includes('RX ') || chip.includes('RADEON PRO');
       if (chipKey === 'Intel') return chip.includes('ARC');
       return true;
     }

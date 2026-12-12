@@ -54,7 +54,7 @@ function getZoneDisplayName(category, build, componentsById) {
     if (list.length === 0) return null;
     const first = componentsById.get(list[0]);
     const firstTitle = first ? formatComponentTitle(first) : list[0];
-    return list.length > 1 ? `${firstTitle} (+${list.length - 1})` : firstTitle;
+    return list.length > 1 ? `${firstTitle} +${list.length - 1}` : firstTitle;
   }
   const id = build[category];
   if (!id) return null;
@@ -127,10 +127,17 @@ export function createChassisPreview({
   const caseComp = build.case ? componentsById.get(build.case) : null;
   const caseLabel = caseComp ? caseComp.brand.toUpperCase() : 'CASE';
 
+  const compactMedia =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 479px)')
+      : null;
+  const isCompactNow = () => Boolean(compactMedia && compactMedia.matches);
+  const zoneEntries = [];
+
   const svg = svgEl('svg', {
     class: 'chassis-svg',
     viewBox: '0 0 360 250',
-    role: 'group',
+    role: isCompactNow() ? 'img' : 'group',
     'aria-label': s.chassisTitle,
   });
 
@@ -143,6 +150,7 @@ export function createChassisPreview({
       filled && (lastChangedCategory === category || lastChangedCategory === 'all');
     const catInfo = s.categories[category] || { label: category };
     const zoneId = `chassis-zone-${category}`;
+    const zoneAriaLabel = s.chassisZoneAria(catInfo.label, partName);
 
     const cls = [
       'chassis-zone',
@@ -157,11 +165,15 @@ export function createChassisPreview({
     const g = svgEl('g', {
       id: zoneId,
       class: cls,
-      tabindex: '0',
-      role: 'button',
-      'aria-label': s.chassisZoneAria(catInfo.label, partName),
       'data-zone': category,
     });
+
+    if (!isCompactNow()) {
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', zoneAriaLabel);
+    }
+    zoneEntries.push({ node: g, ariaLabel: zoneAriaLabel });
 
     for (const sh of shapes) g.appendChild(sh);
     if (labelText) {
@@ -179,20 +191,29 @@ export function createChassisPreview({
       );
     }
 
-    const activate = () => onOpenDrawer(category, null, zoneId);
+    const activate = () => {
+      if (isCompactNow()) return;
+      onOpenDrawer(category, null, zoneId);
+    };
     g.addEventListener('click', (e) => {
+      if (isCompactNow()) return;
       e.stopPropagation();
       activate();
     });
     g.addEventListener('keydown', (e) => {
+      if (isCompactNow()) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
         activate();
       }
     });
-    g.addEventListener('mouseenter', () => showTooltip(category));
-    g.addEventListener('focus', () => showTooltip(category));
+    g.addEventListener('mouseenter', () => {
+      if (!isCompactNow()) showTooltip(category);
+    });
+    g.addEventListener('focus', () => {
+      if (!isCompactNow()) showTooltip(category);
+    });
     g.addEventListener('mouseleave', hideTooltip);
     g.addEventListener('blur', hideTooltip);
 
@@ -355,6 +376,30 @@ export function createChassisPreview({
       psuLabel,
     ),
   );
+
+  if (compactMedia && typeof compactMedia.addEventListener === 'function') {
+    const handleViewportChange = (ev) => {
+      if (!svg.isConnected) {
+        compactMedia.removeEventListener('change', handleViewportChange);
+        return;
+      }
+      const compact = Boolean(ev.matches);
+      svg.setAttribute('role', compact ? 'img' : 'group');
+      if (compact) hideTooltip();
+      for (const entry of zoneEntries) {
+        if (compact) {
+          entry.node.removeAttribute('tabindex');
+          entry.node.removeAttribute('role');
+          entry.node.removeAttribute('aria-label');
+        } else {
+          entry.node.setAttribute('tabindex', '0');
+          entry.node.setAttribute('role', 'button');
+          entry.node.setAttribute('aria-label', entry.ariaLabel);
+        }
+      }
+    };
+    compactMedia.addEventListener('change', handleViewportChange);
+  }
 
   const open3dBtn = onOpen3dViewer
     ? el(

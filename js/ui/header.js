@@ -16,7 +16,11 @@ export function renderHeader(
     settingsOpen,
     showcaseOpen,
     savedCount,
+    canQuickContinue = false,
+    pickedCount = 0,
     onSwitchWindow,
+    onKeepCurrentBuild,
+    onGoWelcome,
     onOpenSettings,
     onOpenShowcase,
     onUpdatePrefs,
@@ -28,6 +32,8 @@ export function renderHeader(
   const s = getStrings(prefs.lang);
   const skipLink = document.querySelector('.skip-link');
   if (skipLink) skipLink.textContent = s.skipLink;
+
+  const isWelcomeMode = activeWindow === 'welcome' || activeWindow === 'onboarding';
 
   // Navigasi 2 Jendela Utama: satu pill switch besar berikon
   const windowNav = el(
@@ -47,6 +53,18 @@ export function renderHeader(
       },
       createIcon('wrench', 17),
       s.navBuilder,
+    ),
+    el(
+      'button',
+      {
+        id: 'btn-win-monitor',
+        type: 'button',
+        className: activeWindow === 'monitor' ? 'window-nav-btn window-nav-btn--active' : 'window-nav-btn',
+        'aria-current': activeWindow === 'monitor' ? 'page' : null,
+        onClick: () => onSwitchWindow('monitor'),
+      },
+      createIcon('monitor', 17),
+      s.navMonitor,
     ),
     el(
       'button',
@@ -112,7 +130,7 @@ export function renderHeader(
       onClick: () => onOpenShowcase('__active__', 'btn-open-showcase'),
     },
     createIcon('save', 16),
-    savedCount > 0 ? `${s.showcaseBtn} (${savedCount})` : s.showcaseBtn,
+    savedCount > 0 ? `${s.showcaseBtn} · ${savedCount}` : s.showcaseBtn,
   );
 
   // Tombol Pengaturan jelas dengan ikon gear + label, permukaan & batas tegas (non-primary)
@@ -130,6 +148,86 @@ export function renderHeader(
     s.settingsBtn,
   );
 
+  const quickBuilderBtn =
+    isWelcomeMode && pickedCount > 0
+      ? el(
+          'button',
+          {
+            id: 'btn-header-go-builder',
+            type: 'button',
+            className: 'btn btn-accent-outline btn-header-action',
+            onClick: () => {
+              if (typeof onKeepCurrentBuild === 'function') onKeepCurrentBuild();
+              else onSwitchWindow('builder');
+            },
+          },
+          s.welcome.keepBuildCta(pickedCount),
+        )
+      : isWelcomeMode && canQuickContinue
+        ? el(
+            'button',
+            {
+              id: 'btn-header-go-builder',
+              type: 'button',
+              className: 'btn btn-header-action',
+              onClick: () => onSwitchWindow('builder'),
+            },
+            createIcon('wrench', 15),
+            s.headerGoBuilder,
+          )
+        : null;
+
+  const wordmarkContent = [
+    el('span', { className: 'brand-word-light' }, 'aPart'),
+    ' ',
+    el('span', { className: 'brand-word-heavy' }, 'City'),
+  ];
+
+  let brandTitleNode = null;
+  if (isWelcomeMode) {
+    // Pada welcome/onboarding, H1 halaman berada di dalam kartu utama (R-39: satu H1 per halaman)
+    brandTitleNode =
+      activeWindow === 'onboarding' && typeof onGoWelcome === 'function'
+        ? el(
+            'div',
+            { className: 'brand-title' },
+            el(
+              'button',
+              {
+                id: 'btn-brand-welcome',
+                type: 'button',
+                className: 'brand-home-btn',
+                'aria-label': s.brandWelcomeAria,
+                onClick: onGoWelcome,
+              },
+              wordmarkContent,
+            ),
+          )
+        : el('div', { className: 'brand-title' }, wordmarkContent);
+  } else {
+    brandTitleNode = el(
+      'h1',
+      { className: 'brand-title' },
+      typeof onGoWelcome === 'function'
+        ? el(
+            'button',
+            {
+              id: 'btn-brand-welcome',
+              type: 'button',
+              className: 'brand-home-btn',
+              'aria-label': s.brandWelcomeAria,
+              onClick: onGoWelcome,
+            },
+            wordmarkContent,
+          )
+        : wordmarkContent,
+    );
+  }
+
+  const controlsChildren = isWelcomeMode
+    ? [quickBuilderBtn, langSwitch, settingsBtn]
+    : [windowNav, langSwitch, showcaseBtn, settingsBtn];
+
   const inner = el(
     'div',
     { className: 'container header-inner' },
@@ -142,24 +240,11 @@ export function renderHeader(
         el(
           'div',
           { className: 'brand-title-line' },
-          el(
-            'h1',
-            { className: 'brand-title' },
-            el('span', { className: 'brand-word-light' }, 'aPart'),
-            ' ',
-            el('span', { className: 'brand-word-heavy' }, 'City'),
-          ),
+          brandTitleNode,
           el('span', { className: 'brand-version' }, s.versionTag),
         ),
       ),
-      el(
-        'div',
-        { className: 'header-controls' },
-        windowNav,
-        langSwitch,
-        showcaseBtn,
-        settingsBtn,
-      ),
+      el('div', { className: 'header-controls' }, controlsChildren),
     ),
   );
 

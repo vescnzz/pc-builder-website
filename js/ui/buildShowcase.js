@@ -8,7 +8,7 @@
  *   plus tombol cepat "Buka Model 3D" yang memanggil overlay #model3d-root untuk rakitan terpilih.
  */
 
-import { CATEGORIES } from '../logic/constants.js';
+import { CATEGORIES, SETUP_CATEGORIES } from '../logic/constants.js';
 import { checkCompatibility } from '../logic/compatibility.js';
 import { estimatePower } from '../logic/power.js';
 import { el, clearEl, createIcon } from './dom.js';
@@ -47,9 +47,9 @@ function getFocusableElements(container) {
 export function buildShoppingListText({ name, build, componentsById, power, priceStats, lang }) {
   const s = getStrings(lang);
   const lines = [];
-  lines.push(`=== ${name || s.showcaseActiveBuild} (aPart City) ===`);
+  lines.push(`=== ${name || s.showcaseActiveBuild} | aPart City ===`);
 
-  for (const cat of CATEGORIES) {
+  for (const cat of SETUP_CATEGORIES) {
     const catLabel = s.categories[cat]?.short || cat;
     if (cat === 'storage') {
       const list = Array.isArray(build.storage) ? build.storage : [];
@@ -59,7 +59,7 @@ export function buildShoppingListText({ name, build, componentsById, power, pric
         const title = formatComponentTitle(comp);
         const price = formatOptionalPrice(comp.price_idr, 'idr', lang);
         const tokped = getMarketplaceLinks(comp)[0]?.url || '';
-        lines.push(`- ${catLabel} #${idx + 1}: ${title}${price ? ` (~${price})` : ''}`);
+        lines.push(`- ${catLabel} #${idx + 1}: ${title}${price ? ` ~ ${price}` : ''}`);
         if (tokped) lines.push(`  Tokopedia: ${tokped}`);
       });
     } else if (build[cat]) {
@@ -68,7 +68,7 @@ export function buildShoppingListText({ name, build, componentsById, power, pric
       const title = formatComponentTitle(comp);
       const price = formatOptionalPrice(comp.price_idr, 'idr', lang);
       const tokped = getMarketplaceLinks(comp)[0]?.url || '';
-      lines.push(`- ${catLabel}: ${title}${price ? ` (~${price})` : ''}`);
+      lines.push(`- ${catLabel}: ${title}${price ? ` ~ ${price}` : ''}`);
       if (tokped) lines.push(`  Tokopedia: ${tokped}`);
     }
   }
@@ -79,7 +79,7 @@ export function buildShoppingListText({ name, build, componentsById, power, pric
     if (priceStats.formattedRange) lines.push(priceStats.formattedRange);
   }
   if (power.estimated_w > 0) {
-    lines.push(`${s.summaryEstPower}: ${power.estimated_w} W (${s.summaryRoughEstimate}) | ${s.summaryRecPsu}: >= ${power.recommended_psu_w} W`);
+    lines.push(`${s.summaryEstPower}: ~${power.estimated_w} W | ${s.summaryRecPsu}: >= ${power.recommended_psu_w} W`);
   }
 
   return lines.join('\n');
@@ -216,9 +216,9 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
     ),
   );
 
-  // Daftar komponen & tombol toko online besar
+  // Daftar komponen & tombol toko online besar (termasuk Monitor bila terpilih)
   const partRows = [];
-  for (const cat of CATEGORIES) {
+  for (const cat of SETUP_CATEGORIES) {
     const catInfo = s.categories[cat] || { label: cat, short: cat };
     const ids =
       cat === 'storage'
@@ -254,7 +254,7 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
                 el(
                   'div',
                   { className: 'slot-category-row' },
-                  el('span', { className: 'status-tag status-tag--accent mono' }, cat === 'storage' ? `${catInfo.short} #${idx + 1}` : catInfo.short),
+                  el('span', { className: 'status-tag mono' }, cat === 'storage' ? `${catInfo.short} #${idx + 1}` : catInfo.short),
                   el('span', { className: 'slot-part-title' }, title),
                 ),
                 priceText ? el('span', { className: 'slot-price-strong' }, priceText) : null,
@@ -331,7 +331,7 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
         el(
           'div',
           { className: 'slot-spec-line', style: 'margin-top: 0.45rem;' },
-          `${s.summaryEstPower}: ${power.estimated_w} W (${s.summaryRoughEstimate})`,
+          `${s.summaryEstPower}: ~${power.estimated_w} W`,
         ),
         el(
           'div',
