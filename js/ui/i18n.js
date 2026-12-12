@@ -1,5 +1,5 @@
 /**
- * Kamus antarmuka dwibahasa (Bahasa Indonesia default + English) untuk aPart City v3.3.
+ * Kamus antarmuka dwibahasa (Bahasa Indonesia default + English) untuk aPart City v3.4.
  * Mematuhi Hard Gate R-02 (ZERO em dash) serta aturan bahasa ringkas tanpa penjelasan dalam tanda kurung.
  */
 
@@ -7,7 +7,7 @@ const DICT = {
   id: {
     appTitle: 'aPart City',
     appTagline: 'Perakit PC, pilihan monitor, model 3D casing, dan kalkulator FPS.',
-    versionTag: 'v3.3',
+    versionTag: 'v3.4',
     brandWelcomeAria: 'Kembali ke halaman sambutan aPart City',
     headerGoBuilder: 'Ke PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -405,11 +405,20 @@ const DICT = {
     mobilePower: (w, rec) => (w > 0 ? `~${w} W | PSU >= ${rec} W` : '0 W'),
     bannerStubTitle: 'Mode Data Cadangan:',
     bannerStubBody: (err) =>
-      `Gagal memuat data/components.json${err ? `: ${err}` : ''}. Menampilkan katalog cadangan terbatas.`,
+      `Gagal memuat data/parts-core.json${err ? `: ${err}` : ''}. Menampilkan katalog cadangan terbatas.`,
     bannerClose: 'Tutup pemberitahuan',
     footerLeft: 'Harga dihitung dari marketplace online Indonesia dan FPS bersifat estimasi.',
-    footerRightLive: (n) => `aPart City v3.3 · ${n} komponen`,
+    footerRightLive: (n) => `aPart City v3.4 · ${n} komponen`,
     footerRightStub: (n) => `Mode cadangan · ${n} komponen`,
+    lazyLoadingMonitorTitle: 'Menyiapkan katalog monitor...',
+    lazyLoadingMonitorSub: 'Memuat daftar monitor terkurasi dan filter tampilan.',
+    lazyLoadingFpsTitle: 'Menyiapkan FPS Calculator...',
+    lazyLoadingFpsSub: 'Memuat benchmark estimasi 16 game populer.',
+    lazyLoading3dTitle: 'Menyiapkan tampilan 3D casing...',
+    lazyLoading3dSub: 'Memuat model 3D dan simulasi aliran udara.',
+    lazyLoadingShowcaseTitle: 'Menyiapkan koleksi build tersimpan...',
+    lazyLoadingShowcaseSub: 'Memuat pratinjau build dan tautan toko.',
+    lazyLoadErrorToast: 'Gagal memuat modul tampilan. Coba klik lagi.',
     toastOk: 'Berhasil',
     toastInfo: 'Info',
     toastWarning: 'Peringatan',
@@ -544,7 +553,7 @@ const DICT = {
   en: {
     appTitle: 'aPart City',
     appTagline: 'PC builder, monitor setup, 3D chassis view, and FPS calculator.',
-    versionTag: 'v3.3',
+    versionTag: 'v3.4',
     brandWelcomeAria: 'Return to aPart City welcome page',
     headerGoBuilder: 'Go to PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -942,11 +951,20 @@ const DICT = {
     mobilePower: (w, rec) => (w > 0 ? `~${w} W | PSU >= ${rec} W` : '0 W'),
     bannerStubTitle: 'Fallback Data Notice:',
     bannerStubBody: (err) =>
-      `Failed to load data/components.json${err ? `: ${err}` : ''}. Showing limited fallback catalog.`,
+      `Failed to load data/parts-core.json${err ? `: ${err}` : ''}. Showing limited fallback catalog.`,
     bannerClose: 'Dismiss notice',
     footerLeft: 'Prices are calculated from Indonesian marketplaces and FPS values are estimates.',
-    footerRightLive: (n) => `aPart City v3.3 · ${n} parts`,
+    footerRightLive: (n) => `aPart City v3.4 · ${n} parts`,
     footerRightStub: (n) => `Fallback mode · ${n} parts`,
+    lazyLoadingMonitorTitle: 'Preparing monitor catalog...',
+    lazyLoadingMonitorSub: 'Loading curated displays and quick filters.',
+    lazyLoadingFpsTitle: 'Preparing FPS Calculator...',
+    lazyLoadingFpsSub: 'Loading 16-game performance estimates.',
+    lazyLoading3dTitle: 'Preparing 3D chassis view...',
+    lazyLoading3dSub: 'Loading 3D enclosure and airflow preview.',
+    lazyLoadingShowcaseTitle: 'Preparing saved builds...',
+    lazyLoadingShowcaseSub: 'Loading build showcase and store links.',
+    lazyLoadErrorToast: 'Could not load view module. Please try again.',
     toastOk: 'Done',
     toastInfo: 'Info',
     toastWarning: 'Warning',

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v3.3</title>
+  <title>Pengujian Modul - aPart City v3.4</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v3.3</h1>
+    <h1>Suite Pengujian Browser - aPart City v3.4</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -163,6 +163,31 @@
       MONITOR_QUICK_FILTERS,
       resolveRecommendedMonitorProfile
     } from "../js/ui/monitorView.js";
+    import {
+      mergeCatalogDatabases,
+      buildComponentsIndex,
+      loadFullCatalog,
+      createCatalogManager
+    } from "../js/data/catalogLoader.js";
+    import {
+      WINDOW_PATHS,
+      parseWindowFromPathname,
+      resolveWindowFromLocation,
+      hashMentionsMonitor
+    } from "../js/state/router.js";
+    import {
+      loadUiModule,
+      isModuleLoaded,
+      getLoadedModule,
+      createLazyLoadingView,
+      createLazyStageSkeleton
+    } from "../js/ui/lazyLoader.js";
+
+    const TEST_CATALOG_URLS = {
+      core: "../data/parts-core.json",
+      monitors: "../data/monitors.json"
+    };
+    const fetchMergedCatalog = () => loadFullCatalog(fetch, TEST_CATALOG_URLS);
 
     // Mini assertion helpers
     const assert = {
@@ -442,13 +467,25 @@
       });
     });
 
-    suite("4. Validasi Integrasi data/components.json", () => {
-      test("data/components.json valid, schema lengkap, id unik, bebas em dash, dan seluruh 9 kategori setup (8 PC + monitor) terisi >= 20 item", async () => {
-        const resp = await fetch("../data/components.json");
-        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
-        const rawText = await resp.text();
-        assert.equal(rawText.includes("\u2014"), false, "data/components.json tidak boleh mengandung em dash");
-        const db = JSON.parse(rawText);
+    suite("4. Validasi Integrasi data/parts-core.json & data/monitors.json", () => {
+      test("data/parts-core.json (319) + data/monitors.json (22) valid, schema lengkap, id unik, bebas em dash, dan 9 kategori setup >= 20 item", async () => {
+        const [coreResp, monResp] = await Promise.all([
+          fetch("../data/parts-core.json"),
+          fetch("../data/monitors.json")
+        ]);
+        assert.equal(coreResp.ok, true, "Gagal memuat ../data/parts-core.json");
+        assert.equal(monResp.ok, true, "Gagal memuat ../data/monitors.json");
+        const coreRaw = await coreResp.text();
+        const monRaw = await monResp.text();
+        assert.equal(coreRaw.includes("\u2014"), false, "data/parts-core.json tidak boleh mengandung em dash");
+        assert.equal(monRaw.includes("\u2014"), false, "data/monitors.json tidak boleh mengandung em dash");
+
+        const coreDb = JSON.parse(coreRaw);
+        const monDb = JSON.parse(monRaw);
+        assert.equal(coreDb.components.length, 319, `Jumlah core PC parts diharapkan 319: ${coreDb.components?.length}`);
+        assert.equal(monDb.components.length, 22, `Jumlah monitor diharapkan 22: ${monDb.components?.length}`);
+
+        const db = mergeCatalogDatabases(coreDb, monDb);
         assert.equal(db.schema_version, 1);
         assert.equal(db.currency, "IDR");
         assert.ok(Array.isArray(db.components) && db.components.length === 341, `Jumlah komponen diharapkan 341: ${db.components?.length}`);
@@ -470,7 +507,7 @@
         for (const cat of SETUP_CATEGORIES) {
           assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} minimal 20 komponen`);
         }
-        assert.equal(counts.monitor, 22, "Jumlah monitor v3.3 harus 22");
+        assert.equal(counts.monitor, 22, "Jumlah monitor v3.4 harus 22");
       });
     });
 
@@ -1009,10 +1046,8 @@
         assert.deepEqual(fromArray, meshGreat);
       });
 
-      test("Seluruh 26 casing di data/components.json memiliki dimensi, front_panel, fan_slots, style valid dan skor airflow deterministik", async () => {
-        const resp = await fetch("../data/components.json");
-        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
-        const db = await resp.json();
+      test("Seluruh 26 casing di katalog memiliki dimensi, front_panel, fan_slots, style valid dan skor airflow deterministik", async () => {
+        const db = await fetchMergedCatalog();
         assert.equal(db.components.length, 341);
 
         const cases = db.components.filter((item) => item.category === "case");
@@ -1249,10 +1284,8 @@
       });
 
       test("Seluruh 9 ONBOARDING_PRESETS (Gaming, Editing, Work x Budget, Balanced, High) valid di katalog, 0 issue kompatibilitas, PSU aman, dan harga naik monotonik", async () => {
-        const resp = await fetch("../data/components.json");
-        assert.equal(resp.ok, true, "Gagal memuat ../data/components.json");
-        const db = await resp.json();
-        const byId = new Map(db.components.map((c) => [c.id, c]));
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
 
         assert.equal(ONBOARDING_PRESETS.length, 9);
         const seenIds = new Set();
@@ -1417,10 +1450,8 @@
 
     suite("9. v3.3 Marketplace Pricing, Workstation GPUs, Monitor Setup Tab & Copy Restraint", () => {
       test("Seluruh 8 GPU Workstation (Quadro / RTX Ada / Radeon PRO) & CPU X3D baru terdaftar di katalog dan menghasilkan FPS valid", async () => {
-        const resp = await fetch("../data/components.json");
-        assert.equal(resp.ok, true);
-        const db = await resp.json();
-        const byId = new Map(db.components.map((c) => [c.id, c]));
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
 
         const workstationGpuIds = [
           "gpu-leadtek-quadro-t1000-8gb",
@@ -1453,9 +1484,8 @@
       });
 
       test("Kalibrasi harga marketplace Indonesia v3.3 akurat untuk SSD/RAM/CPU/GPU dan tetap menjaga harga Case/Cooler/PSU tidak berubah", async () => {
-        const resp = await fetch("../data/components.json");
-        const db = await resp.json();
-        const byId = new Map(db.components.map((c) => [c.id, c]));
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
 
         assert.ok(byId.get("sto-kingston-nv3-1tb").price_idr >= 2800000, "SSD NV3 1TB sesuai marketplace 2025-2026");
         assert.ok(byId.get("sto-samsung-990-pro-1tb").price_idr >= 4300000, "Samsung 990 Pro 1TB sesuai Official Store");
@@ -1491,9 +1521,8 @@
         const monitorOnly = { ...createEmptyBuild(), monitor: "mon-oled-1440p" };
         assert.equal(hasUnsavedBuildChanges(monitorOnly, createEmptyActiveBuildMeta()), true);
 
-        const resp = await fetch("../data/components.json");
-        const db = await resp.json();
-        const byId = new Map(db.components.map((c) => [c.id, c]));
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
 
         const recCreator = resolveRecommendedMonitorProfile(
           { ...createEmptyBuild(), gpu: "gpu-leadtek-rtx-4000-ada-20gb" },
@@ -1536,7 +1565,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v3.3");
+          assert.equal(s.versionTag, "v3.4");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);
@@ -1544,6 +1573,99 @@
             assert.equal(str.includes("(") || str.includes(")"), false, `Tanda kurung ditemukan di i18n (${lang}): ${str}`);
             assert.equal(str.includes("\u2014"), false, `Em dash ditemukan di i18n (${lang}): ${str}`);
           }
+        }
+      });
+    });
+
+    suite("10. v3.4 Modular Architecture, Split Catalog Loader, Router & Lazy Views", () => {
+      test("createCatalogManager memuat parts-core.json saja saat boot (319 item) lalu lazy-load monitors.json sekali saat diminta (341 item)", async () => {
+        const fetchedUrls = [];
+        const trackedFetch = (url, opts) => {
+          fetchedUrls.push(url);
+          return fetch(url, opts);
+        };
+        const manager = createCatalogManager({
+          fetchImpl: trackedFetch,
+          coreUrl: "../data/parts-core.json",
+          monitorsUrl: "../data/monitors.json"
+        });
+
+        const coreInit = await manager.initCore();
+        assert.equal(coreInit.usingStubData, false);
+        assert.equal(coreInit.db.components.length, 319);
+        assert.equal(manager.hasMonitorsLoaded(), false);
+        assert.equal(fetchedUrls.length, 1);
+
+        // Pemanggilan paralel ensureMonitorsLoaded wajib dideduplikasi menjadi 1 fetch saja
+        const [m1, m2] = await Promise.all([
+          manager.ensureMonitorsLoaded(),
+          manager.ensureMonitorsLoaded()
+        ]);
+        assert.equal(m1.ok, true);
+        assert.equal(m2.ok, true);
+        assert.equal(manager.hasMonitorsLoaded(), true);
+        assert.equal(manager.getDb().components.length, 341);
+        assert.equal(manager.getComponentsById().size, 341);
+        assert.equal(fetchedUrls.length, 2, `Harus hanya 2 fetch (core + monitors), got: ${fetchedUrls.join(", ")}`);
+
+        // Pemanggilan ulang tidak melakukan fetch tambahan
+        await manager.ensureMonitorsLoaded();
+        assert.equal(fetchedUrls.length, 2);
+      });
+
+      test("js/state/router.js memetakan clean SPA path (/builder, /monitors, /fps), subpath GitHub Pages, dan deteksi mon: di hash", () => {
+        assert.equal(WINDOW_PATHS.monitor, "/monitors");
+        assert.equal(parseWindowFromPathname("/"), null);
+        assert.equal(parseWindowFromPathname("/index.html"), null);
+        assert.equal(parseWindowFromPathname("/pc-builder-website/"), null);
+        assert.equal(parseWindowFromPathname("/builder"), "builder");
+        assert.equal(parseWindowFromPathname("/monitors"), "monitor");
+        assert.equal(parseWindowFromPathname("/monitors/"), "monitor");
+        assert.equal(parseWindowFromPathname("/fps"), "fps");
+
+        assert.equal(
+          resolveWindowFromLocation({ pathname: "/monitors", hash: "", onboarding: { completed: false } }),
+          "monitor"
+        );
+        assert.equal(
+          resolveWindowFromLocation({ pathname: "/monitors", hash: "#build=cpu:cpu-amd-ryzen-5-5600", onboarding: { completed: false } }),
+          "builder"
+        );
+        assert.equal(
+          resolveWindowFromLocation({ pathname: "/pc-builder-website/", hash: "", onboarding: { completed: false } }),
+          "welcome"
+        );
+
+        assert.equal(hashMentionsMonitor("#build=cpu:cpu-amd-ryzen-5-5600;mon:mon-xiaomi-g27qi-27-qhd-180"), true);
+        assert.equal(hashMentionsMonitor("#build=mon:mon-xiaomi-g27qi-27-qhd-180"), true);
+        assert.equal(hashMentionsMonitor("#build=cpu:cpu-amd-ryzen-5-5600;gpu:gpu-rtx-4060"), false);
+        assert.equal(hashMentionsMonitor(""), false);
+      });
+
+      test("js/ui/lazyLoader.js memuat 5 modul sekunder via dynamic import(), meng-cache hasil, dan merender skeleton aksesibel", async () => {
+        const skelView = createLazyLoadingView({ title: "Memuat...", subtitle: "Sebentar" });
+        assert.equal(skelView.querySelector('[role="status"]').getAttribute("aria-busy"), "true");
+        const skelStage = createLazyStageSkeleton({ title: "3D...", subtitle: "Memuat" });
+        assert.equal(skelStage.getAttribute("role"), "status");
+        assert.equal(skelStage.getAttribute("aria-busy"), "true");
+
+        const [pc3d, overlay3d, monView, fpsMod, showcaseMod] = await Promise.all([
+          loadUiModule("pcModel3d"),
+          loadUiModule("model3dOverlay"),
+          loadUiModule("monitorView"),
+          loadUiModule("fpsView"),
+          loadUiModule("buildShowcase")
+        ]);
+
+        assert.equal(typeof pc3d.createPcModel3d, "function");
+        assert.equal(typeof overlay3d.renderModel3dOverlay, "function");
+        assert.equal(typeof monView.createMonitorView, "function");
+        assert.equal(typeof fpsMod.createFpsView, "function");
+        assert.equal(typeof showcaseMod.renderBuildShowcase, "function");
+
+        for (const key of ["pcModel3d", "model3dOverlay", "monitorView", "fpsView", "buildShowcase"]) {
+          assert.equal(isModuleLoaded(key), true, `Module ${key} wajib ter-cache`);
+          assert.ok(getLoadedModule(key), `getLoadedModule(${key}) wajib mengembalikan module`);
         }
       });
     });

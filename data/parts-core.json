@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "currency": "IDR",
+  "generated_at": null,
   "note": "Estimasi harga dihitung dari kisaran pasaran marketplace online Indonesia (status data sampel; beberapa seri lawas mengacu kisaran stok di marketplace). Gunakan tombol Tokopedia, Shopee, atau Blibli untuk mengecek harga live terbaru.",
   "components": [
     {
@@ -3590,11 +3591,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-kingston-nv2-500gb",
@@ -3605,11 +3602,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 500
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 500 }
     },
     {
       "id": "sto-samsung-990-pro-1tb",
@@ -3620,11 +3613,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-crucial-p3-plus-2tb",
@@ -3635,11 +3624,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-teamgroup-gx2-512gb",
@@ -3650,11 +3635,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 512
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 512 }
     },
     {
       "id": "sto-samsung-870-evo-1tb",
@@ -3665,11 +3646,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 1000 }
     },
     {
       "id": "sto-seagate-barracuda-1tb",
@@ -3680,11 +3657,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 1000 }
     },
     {
       "id": "sto-wd-blue-2tb-hdd",
@@ -3695,11 +3668,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 2000 }
     },
     {
       "id": "sto-adata-legend-710-256gb",
@@ -3710,11 +3679,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 256
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 256 }
     },
     {
       "id": "sto-teamgroup-mp33-512gb",
@@ -3725,11 +3690,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 512
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 512 }
     },
     {
       "id": "sto-kioxia-exceria-g2-1tb",
@@ -3740,11 +3701,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-lexar-nm620-1tb",
@@ -3755,11 +3712,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-kingston-nv3-1tb",
@@ -3770,11 +3723,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-wd-black-sn770-1tb",
@@ -3785,11 +3734,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-wd-black-sn850x-2tb",
@@ -3800,11 +3745,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-samsung-980-pro-2tb",
@@ -3815,11 +3756,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-lexar-nm790-2tb",
@@ -3830,11 +3767,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-crucial-t700-2tb-gen5",
@@ -3845,11 +3778,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-samsung-990-pro-4tb",
@@ -3860,11 +3789,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 4000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 4000 }
     },
     {
       "id": "sto-adata-su650-256gb",
@@ -3875,11 +3800,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 256
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 256 }
     },
     {
       "id": "sto-kingston-a400-480gb",
@@ -3890,11 +3811,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 480
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 480 }
     },
     {
       "id": "sto-crucial-bx500-500gb",
@@ -3905,11 +3822,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 500
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 500 }
     },
     {
       "id": "sto-wd-green-sata-1tb",
@@ -3920,11 +3833,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 1000 }
     },
     {
       "id": "sto-crucial-mx500-2tb",
@@ -3935,11 +3844,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "SATA SSD",
-        "interface": "SATA",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "SATA SSD", "interface": "SATA", "capacity_gb": 2000 }
     },
     {
       "id": "sto-toshiba-p300-1tb",
@@ -3950,11 +3855,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 1000 }
     },
     {
       "id": "sto-seagate-barracuda-2tb",
@@ -3965,11 +3866,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 2000 }
     },
     {
       "id": "sto-toshiba-p300-4tb",
@@ -3980,11 +3877,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 4000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 4000 }
     },
     {
       "id": "sto-seagate-ironwolf-8tb",
@@ -3995,11 +3888,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "HDD",
-        "interface": "SATA",
-        "capacity_gb": 8000
-      }
+      "specs": { "type": "HDD", "interface": "SATA", "capacity_gb": 8000 }
     },
     {
       "id": "sto-wd-black-sn850x-1tb",
@@ -4010,11 +3899,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 1000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 1000 }
     },
     {
       "id": "sto-kingston-kc3000-2tb",
@@ -4025,11 +3910,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "sto-samsung-990-pro-2tb",
@@ -4040,11 +3921,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "NVMe",
-        "interface": "M.2",
-        "capacity_gb": 2000
-      }
+      "specs": { "type": "NVMe", "interface": "M.2", "capacity_gb": 2000 }
     },
     {
       "id": "psu-corsair-cv450",
@@ -4055,11 +3932,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 450,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 450, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-msi-mag-a550bn",
@@ -4070,11 +3943,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 550,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 550, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-cooler-master-mwe-650-bronze-v2",
@@ -4085,11 +3954,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-seasonic-g12-gc-650",
@@ -4100,11 +3965,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-msi-mag-a750gl-pcie5",
@@ -4115,11 +3976,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 750,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 750, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-cooler-master-v750-sfx-gold",
@@ -4130,11 +3987,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 750,
-        "efficiency": "80+ Gold",
-        "form_factor": "SFX"
-      }
+      "specs": { "wattage": 750, "efficiency": "80+ Gold", "form_factor": "SFX" }
     },
     {
       "id": "psu-corsair-rm850e",
@@ -4145,11 +3998,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 850,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 850, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-seasonic-focus-gx-1000",
@@ -4160,11 +4009,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 1000,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 1000, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-fsp-hv-pro-450w",
@@ -4175,11 +4020,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 450,
-        "efficiency": "80+ White",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 450, "efficiency": "80+ White", "form_factor": "ATX" }
     },
     {
       "id": "psu-deepcool-pf450",
@@ -4190,11 +4031,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 450,
-        "efficiency": "80+ White",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 450, "efficiency": "80+ White", "form_factor": "ATX" }
     },
     {
       "id": "psu-be-quiet-system-power-10-450w",
@@ -4205,11 +4042,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 450,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 450, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-fsp-hv-pro-550w",
@@ -4220,11 +4053,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 550,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 550, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-deepcool-pk550d",
@@ -4235,11 +4064,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 550,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 550, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-antec-csk-550-bronze",
@@ -4250,11 +4075,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 550,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 550, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-corsair-cx550",
@@ -4265,11 +4086,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 550,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 550, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-msi-mag-a650bn",
@@ -4280,11 +4097,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-asus-tuf-gaming-650b",
@@ -4295,11 +4108,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Bronze",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Bronze", "form_factor": "ATX" }
     },
     {
       "id": "psu-deepcool-dq650-m-v2l",
@@ -4310,11 +4119,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-fsp-dagger-pro-650w-sfx",
@@ -4325,11 +4130,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 650,
-        "efficiency": "80+ Gold",
-        "form_factor": "SFX"
-      }
+      "specs": { "wattage": 650, "efficiency": "80+ Gold", "form_factor": "SFX" }
     },
     {
       "id": "psu-super-flower-leadex-iii-750w",
@@ -4340,11 +4141,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 750,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 750, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-be-quiet-pure-power-12-m-750w",
@@ -4355,11 +4152,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 750,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 750, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-corsair-sf750-platinum",
@@ -4370,11 +4163,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 750,
-        "efficiency": "80+ Platinum",
-        "form_factor": "SFX"
-      }
+      "specs": { "wattage": 750, "efficiency": "80+ Platinum", "form_factor": "SFX" }
     },
     {
       "id": "psu-asus-tuf-gaming-850g",
@@ -4385,11 +4174,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 850,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 850, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-fsp-hydro-g-pro-850w",
@@ -4400,11 +4185,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 850,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 850, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-super-flower-leadex-vii-xg-1000w",
@@ -4415,11 +4196,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 1000,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 1000, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-corsair-hx1200i-platinum",
@@ -4430,11 +4207,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 1200,
-        "efficiency": "80+ Platinum",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 1200, "efficiency": "80+ Platinum", "form_factor": "ATX" }
     },
     {
       "id": "psu-seasonic-vertex-gx-1200",
@@ -4445,11 +4218,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 1200,
-        "efficiency": "80+ Gold",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 1200, "efficiency": "80+ Gold", "form_factor": "ATX" }
     },
     {
       "id": "psu-msi-meg-ai1300p-pcie5",
@@ -4460,11 +4229,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "wattage": 1300,
-        "efficiency": "80+ Platinum",
-        "form_factor": "ATX"
-      }
+      "specs": { "wattage": 1300, "efficiency": "80+ Platinum", "form_factor": "ATX" }
     },
     {
       "id": "case-deepcool-matrexx-30",
@@ -5400,468 +5165,6 @@
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
         "height_mm": null
-      }
-    },
-    {
-      "id": "mon-lg-24mr400-24-fhd-100",
-      "category": "monitor",
-      "brand": "LG",
-      "name": "24MR400-B 24-inch FHD 100Hz",
-      "price_idr": 1390000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 24,
-        "resolution": "1080p",
-        "resolution_px": "1920x1080",
-        "refresh_hz": 100,
-        "panel_type": "IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "work",
-        "color_gamut": "99% sRGB",
-        "hdr": "SDR"
-      }
-    },
-    {
-      "id": "mon-xiaomi-g24i-24-fhd-180",
-      "category": "monitor",
-      "brand": "Xiaomi",
-      "name": "Gaming Monitor G24i 24-inch FHD 180Hz",
-      "price_idr": 1650000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 24,
-        "resolution": "1080p",
-        "resolution_px": "1920x1080",
-        "refresh_hz": 180,
-        "panel_type": "Fast IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% sRGB",
-        "hdr": "HDR10"
-      }
-    },
-    {
-      "id": "mon-msi-g244f-e2-24-fhd-180",
-      "category": "monitor",
-      "brand": "MSI",
-      "name": "G244F E2 24-inch FHD 180Hz",
-      "price_idr": 1890000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 24,
-        "resolution": "1080p",
-        "resolution_px": "1920x1080",
-        "refresh_hz": 180,
-        "panel_type": "Rapid IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% sRGB",
-        "hdr": "SDR"
-      }
-    },
-    {
-      "id": "mon-aoc-24g4-24-fhd-180",
-      "category": "monitor",
-      "brand": "AOC",
-      "name": "24G4 24-inch FHD 180Hz",
-      "price_idr": 2050000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 24,
-        "resolution": "1080p",
-        "resolution_px": "1920x1080",
-        "refresh_hz": 180,
-        "panel_type": "Fast IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% sRGB",
-        "hdr": "HDR10"
-      }
-    },
-    {
-      "id": "mon-asus-rog-strix-xg259qns-25-fhd-380",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "ROG Strix XG259QNS 24.5-inch FHD 380Hz",
-      "price_idr": 6750000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 24.5,
-        "resolution": "1080p",
-        "resolution_px": "1920x1080",
-        "refresh_hz": 380,
-        "panel_type": "Fast IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% sRGB",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-xiaomi-g27qi-27-qhd-180",
-      "category": "monitor",
-      "brand": "Xiaomi",
-      "name": "Gaming Monitor G27Qi 27-inch QHD 180Hz",
-      "price_idr": 3090000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 180,
-        "panel_type": "Fast IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "95% DCI-P3",
-        "hdr": "HDR10"
-      }
-    },
-    {
-      "id": "mon-xiaomi-curved-g34wqi-34-uwqhd-180",
-      "category": "monitor",
-      "brand": "Xiaomi",
-      "name": "Curved Gaming G34WQi 34-inch UWQHD 180Hz",
-      "price_idr": 4190000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 34,
-        "resolution": "1440p",
-        "resolution_px": "3440x1440",
-        "refresh_hz": 180,
-        "panel_type": "VA",
-        "aspect_ratio": "21:9",
-        "purpose": "gaming",
-        "color_gamut": "95% DCI-P3",
-        "hdr": "HDR10"
-      }
-    },
-    {
-      "id": "mon-msi-mag-274qrf-qd-e2-27-qhd-180",
-      "category": "monitor",
-      "brand": "MSI",
-      "name": "MAG 274QRF QD E2 27-inch QHD 180Hz",
-      "price_idr": 4350000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 180,
-        "panel_type": "Rapid IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "98% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-asus-tuf-vg27aql3a-27-qhd-180",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "TUF Gaming VG27AQL3A 27-inch QHD 180Hz",
-      "price_idr": 4950000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 180,
-        "panel_type": "Fast IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "96% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-gigabyte-m27q-x-27-qhd-240",
-      "category": "monitor",
-      "brand": "Gigabyte",
-      "name": "M27Q X 27-inch QHD 240Hz KVM",
-      "price_idr": 6150000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 240,
-        "panel_type": "IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "92% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-lg-ultragear-27gr83q-27-qhd-240",
-      "category": "monitor",
-      "brand": "LG",
-      "name": "UltraGear 27GR83Q-B 27-inch QHD 240Hz",
-      "price_idr": 6450000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 240,
-        "panel_type": "IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "95% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-msi-mag-271qpx-e2-27-qhd-oled-240",
-      "category": "monitor",
-      "brand": "MSI",
-      "name": "MAG 271QPX QD-OLED E2 27-inch QHD 240Hz",
-      "price_idr": 8850000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 240,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "True Black 400"
-      }
-    },
-    {
-      "id": "mon-lg-ultragear-27gs95qe-27-qhd-oled-240",
-      "category": "monitor",
-      "brand": "LG",
-      "name": "UltraGear OLED 27GS95QE 27-inch QHD 240Hz",
-      "price_idr": 9650000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 240,
-        "panel_type": "WOLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "98.5% DCI-P3",
-        "hdr": "True Black 400"
-      }
-    },
-    {
-      "id": "mon-asus-rog-strix-xg27aqdmg-27-qhd-oled-240",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "ROG Strix OLED XG27AQDMG 27-inch QHD 240Hz",
-      "price_idr": 10250000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 240,
-        "panel_type": "WOLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "True Black 400"
-      }
-    },
-    {
-      "id": "mon-samsung-odyssey-oled-g6-27-qhd-360",
-      "category": "monitor",
-      "brand": "Samsung",
-      "name": "Odyssey OLED G6 G60SD 27-inch QHD 360Hz",
-      "price_idr": 12450000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "1440p",
-        "resolution_px": "2560x1440",
-        "refresh_hz": 360,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "HDR10+"
-      }
-    },
-    {
-      "id": "mon-dell-alienware-aw3423dwf-34-uwqhd-oled-165",
-      "category": "monitor",
-      "brand": "Dell",
-      "name": "Alienware AW3423DWF 34-inch UWQHD QD-OLED 165Hz",
-      "price_idr": 14900000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 34,
-        "resolution": "1440p",
-        "resolution_px": "3440x1440",
-        "refresh_hz": 165,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "21:9",
-        "purpose": "creator",
-        "color_gamut": "99.3% DCI-P3",
-        "hdr": "True Black 400"
-      }
-    },
-    {
-      "id": "mon-dell-ultrasharp-u2723qe-27-4k-60",
-      "category": "monitor",
-      "brand": "Dell",
-      "name": "UltraSharp U2723QE 27-inch 4K IPS Black USB-C Hub",
-      "price_idr": 9850000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 60,
-        "panel_type": "IPS Black",
-        "aspect_ratio": "16:9",
-        "purpose": "work",
-        "color_gamut": "98% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-asus-proart-pa279crv-27-4k-60",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "ProArt Display PA279CRV 27-inch 4K USB-C",
-      "price_idr": 10250000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 27,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 60,
-        "panel_type": "IPS",
-        "aspect_ratio": "16:9",
-        "purpose": "creator",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-dell-ultrasharp-u3223qe-32-4k-60",
-      "category": "monitor",
-      "brand": "Dell",
-      "name": "UltraSharp U3223QE 32-inch 4K IPS Black USB-C Hub",
-      "price_idr": 13450000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 32,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 60,
-        "panel_type": "IPS Black",
-        "aspect_ratio": "16:9",
-        "purpose": "work",
-        "color_gamut": "98% DCI-P3",
-        "hdr": "DisplayHDR 400"
-      }
-    },
-    {
-      "id": "mon-msi-mpg-321urx-32-4k-oled-240",
-      "category": "monitor",
-      "brand": "MSI",
-      "name": "MPG 321URX QD-OLED 32-inch 4K 240Hz",
-      "price_idr": 20900000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 32,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 240,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "True Black 400"
-      }
-    },
-    {
-      "id": "mon-asus-proart-pa32ucdm-32-4k-oled-240",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "ProArt Display PA32UCDM 32-inch 4K QD-OLED 240Hz",
-      "price_idr": 25900000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 32,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 240,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "16:9",
-        "purpose": "creator",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "HDR10 / HLG"
-      }
-    },
-    {
-      "id": "mon-asus-rog-swift-pg32ucdm-32-4k-oled-240",
-      "category": "monitor",
-      "brand": "ASUS",
-      "name": "ROG Swift OLED PG32UCDM 32-inch 4K 240Hz",
-      "price_idr": 26800000,
-      "buy_url": null,
-      "image": null,
-      "data_status": "sample",
-      "specs": {
-        "size_inch": 32,
-        "resolution": "4k",
-        "resolution_px": "3840x2160",
-        "refresh_hz": 240,
-        "panel_type": "QD-OLED",
-        "aspect_ratio": "16:9",
-        "purpose": "gaming",
-        "color_gamut": "99% DCI-P3",
-        "hdr": "True Black 400"
       }
     }
   ]

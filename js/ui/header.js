@@ -254,7 +254,7 @@ export function renderHeader(
 
 /**
  * #app-banner dibiarkan KOSONG pada pemakaian normal (ZERO banner/pop-up di bawah header).
- * Hanya tampil apabila fetch('./data/components.json') gagal total (mode cadangan stub).
+ * Hanya tampil apabila fetch('./data/parts-core.json') gagal total (mode cadangan stub).
  */
 export function renderBanner(container, { lang, usingStubData, loadError }) {
   if (!container) return;

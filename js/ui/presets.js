@@ -2,7 +2,7 @@
  * Starter Presets 1-Klik di PC Builder (STARTER_PRESETS) dan
  * 9 Preset Rekomendasi Pertanyaan Cepat v3.2 (ONBOARDING_PRESETS:
  * 3 tujuan gaming / editing / work x 3 kelas budget / balanced / high).
- * Seluruh ID diverifikasi terhadap data/components.json dengan 0 error & 0 warning kompatibilitas.
+ * Seluruh ID diverifikasi terhadap data/parts-core.json dengan 0 error & 0 warning kompatibilitas.
  */
 
 export const STARTER_PRESETS = [

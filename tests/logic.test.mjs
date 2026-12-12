@@ -31,6 +31,7 @@ import {
   calculateCaseVolumeLiters,
   estimateAirflow
 } from "../js/logic/airflow.js";
+import { mergeCatalogDatabases } from "../js/data/catalogLoader.js";
 
 /**
  * Fixture data mandiri (tidak bergantung pada data/components.json)
@@ -1645,9 +1646,13 @@ describe("fps.js - canCalculateFps() & estimateFps()", () => {
   });
 });
 
-const CATALOG_DB = JSON.parse(
-  readFileSync(new URL("../data/components.json", import.meta.url), "utf8")
+const CORE_CATALOG_DB = JSON.parse(
+  readFileSync(new URL("../data/parts-core.json", import.meta.url), "utf8")
 );
+const MONITOR_CATALOG_DB = JSON.parse(
+  readFileSync(new URL("../data/monitors.json", import.meta.url), "utf8")
+);
+const CATALOG_DB = mergeCatalogDatabases(CORE_CATALOG_DB, MONITOR_CATALOG_DB);
 
 const AIRFLOW_TEST_COMPONENTS = [
   {
@@ -1863,7 +1868,7 @@ const AIRFLOW_TEST_DB = {
   components: AIRFLOW_TEST_COMPONENTS
 };
 
-describe("data/components.json - spesifikasi fisik, 341 komponen v3.3, monitor, workstation GPU & airflow 26 casing", () => {
+describe("data/parts-core.json + data/monitors.json - spesifikasi fisik, 341 komponen v3.4, monitor, workstation GPU & airflow 26 casing", () => {
   it("memuat 341 komponen v3.3 (termasuk 22 monitor & 8 GPU workstation) dan melengkapi seluruh 26 casing dengan dimensi, panel, fan_slots, dan style valid", () => {
     assert.equal(CATALOG_DB.components.length, 341);
     assert.deepEqual(PERIPHERAL_CATEGORIES, ["monitor"]);

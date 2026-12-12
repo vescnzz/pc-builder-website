@@ -1,12 +1,12 @@
 /**
  * Data cadangan (stub) kecil di memori.
- * HANYA dipakai jika fetch('./data/components.json') gagal saat pengujian terisolasi.
+ * HANYA dipakai jika fetch('./data/parts-core.json') gagal saat pengujian terisolasi.
  */
 
 export const STUB_DB = {
   schema_version: 1,
   currency: 'IDR',
-  note: 'Data cadangan (fallback stub) di memori dengan estimasi referensi pasar Indonesia karena data/components.json tidak dapat dimuat.',
+  note: 'Data cadangan (fallback stub) di memori dengan estimasi referensi pasar Indonesia karena data/parts-core.json tidak dapat dimuat.',
   components: [
     {
       id: 'cpu-amd-ryzen-5-5600',

@@ -12,10 +12,14 @@
 import { CATEGORIES, MAX_STORAGE_ITEMS } from '../logic/constants.js';
 import { filterCompatibleOptions } from '../logic/compatibility.js';
 import { calculateCaseVolumeLiters } from '../logic/airflow.js';
-import { el, createIcon } from './dom.js';
+import { el, clearEl, createIcon } from './dom.js';
 import { createPartVisual } from './partArt.js';
 import { createChassisPreview } from './chassisPreview.js';
-import { createPcModel3d } from './pcModel3d.js';
+import {
+  getLoadedModule,
+  loadPcModel3d,
+  createLazyStageSkeleton,
+} from './lazyLoader.js';
 import { getStrings } from './i18n.js';
 import { ONBOARDING_PURPOSES, getOnboardingPresetsByPurpose } from './presets.js';
 import {
@@ -991,19 +995,65 @@ function createCaseFinalTier({
     if (shopBar) cardChildren.push(shopBar);
   }
 
-  cardChildren.push(
-    el(
-      'div',
-      { className: 'tier-case-3d-wrap' },
-      createPcModel3d({
+  const stageWrap = el('div', { className: 'tier-case-3d-wrap' });
+  const cachedPc3d = getLoadedModule('pcModel3d');
+  if (cachedPc3d && typeof cachedPc3d.createPcModel3d === 'function') {
+    stageWrap.appendChild(
+      cachedPc3d.createPcModel3d({
         build,
         db,
         componentsById,
         lang: prefs.lang,
         embedded: true,
       }),
-    ),
-  );
+    );
+  } else {
+    stageWrap.appendChild(
+      createLazyStageSkeleton({
+        title: s.lazyLoading3dTitle,
+        subtitle: s.lazyLoading3dSub,
+      }),
+    );
+    let triggered = false;
+    const hydrateStage = () => {
+      if (triggered) return;
+      triggered = true;
+      loadPcModel3d()
+        .then((mod) => {
+          if (!stageWrap.isConnected || !mod || typeof mod.createPcModel3d !== 'function') return;
+          clearEl(stageWrap);
+          stageWrap.appendChild(
+            mod.createPcModel3d({
+              build,
+              db,
+              componentsById,
+              lang: prefs.lang,
+              embedded: true,
+            }),
+          );
+        })
+        .catch(() => {
+          // Keep calm skeleton placeholder if dynamic import fails offline
+        });
+    };
+
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            hydrateStage();
+          }
+        },
+        { rootMargin: '240px 0px' },
+      );
+      observer.observe(stageWrap);
+    } else {
+      hydrateStage();
+    }
+  }
+
+  cardChildren.push(stageWrap);
 
   return el(
     'section',

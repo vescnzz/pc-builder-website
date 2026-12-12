@@ -1,6 +1,6 @@
-# Kontrak Antarmuka - aPart City (v3.3)
+# Kontrak Antarmuka - aPart City (v3.4)
 
-Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v3.3**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
+Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v3.4**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
 
 ---
 
@@ -8,11 +8,11 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 
 | Pemilik | File | Aturan Khusus |
 |---|---|---|
-| **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html` | Menjaga kontrak, spesifikasi desain v3.0-v3.3, roadmap, dokumentasi, dan integrasi lintas modul. |
-| **@data** | `data/components.json`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid, mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
+| **Koordinator** | `README.md`, `package.json`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html` | Menjaga kontrak, spesifikasi desain v3.0-v3.4, roadmap, dokumentasi, dan integrasi lintas modul. |
+| **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand), mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
 | **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
-| **@ui** | `css/base.css`, `css/theme.css`, `css/components.css`, `js/main.js`, `js/ui/*.js` (termasuk `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`. |
+| **@ui** | `css/base.css`, `css/theme.css`, `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, `css/monitors.css`, `js/main.js`, `js/state/*.js` (`store.js`, `router.js`, `actions.js`), `js/ui/*.js` (termasuk `renderController.js`, `lazyLoader.js`, `effects.js`, `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`, lazy `import()` untuk modul sekunder. |
 
 ### Aturan Global (WAJIB)
 - Vanilla HTML5, CSS3, dan JavaScript (ES modules). Tanpa framework, bundler, library eksternal, WebGL, font eksternal, atau CDN.
@@ -22,7 +22,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 
 ---
 
-## 2. Schema Data (`data/components.json`)
+## 2. Schema Data (`data/parts-core.json` & `data/monitors.json`)
 
 ### 2.1 Bentuk Root JSON
 
@@ -516,20 +516,26 @@ export function deleteBuild(name, storageOverride);
 
 ---
 
-## 6. Kontrak UI & Shell HTML (`index.html` & `@ui` - aPart City v3.3)
+## 6. Kontrak UI & Shell HTML (`index.html` & `@ui` - aPart City v3.4)
 
 ### 6.1 Mount Points di `index.html`
-`index.html` menggunakan default `<html lang="id" data-theme="dark" data-accent="cyan" data-density="comfortable">`, favicon monogram minimal `aP`, skrip inline anti-FOUC (`pcbuilder_id_prefs_v1`), serta memuat aset cache-busted v3.3:
-- `./css/base.css?v=3.3`
-- `./css/theme.css?v=3.3`
-- `./css/components.css?v=3.3`
-- `<script type="module" src="./js/main.js?v=3.3"></script>`
+`index.html` menggunakan default `<html lang="id" data-theme="dark" data-accent="cyan" data-density="comfortable">`, favicon monogram minimal `aP`, skrip inline anti-FOUC (`pcbuilder_id_prefs_v1`), serta memuat aset modular cache-busted v3.4 dalam urutan cascade terkontrol:
+- `./css/base.css?v=3.4`
+- `./css/theme.css?v=3.4`
+- `./css/controls.css?v=3.4`
+- `./css/builder.css?v=3.4`
+- `./css/pc3d.css?v=3.4`
+- `./css/overlays.css?v=3.4`
+- `./css/fps.css?v=3.4`
+- `./css/welcome.css?v=3.4`
+- `./css/monitors.css?v=3.4`
+- `<script type="module" src="./js/main.js?v=3.4"></script>`
 
 Elemen landmark yang tersedia di `index.html`:
 - `.side-rail--left` & `.side-rail--right` (`<aside aria-hidden="true">`) - Rel dekoratif blueprint milimeter di margin kiri/kanan pada layar desktop lebar (`>= 1280px`, non-interaktif, tanpa overflow).
-- `#app-header` (`<header>`) - Header atas dengan wordmark tipografis `aPart City` + `v3.3`, navigasi **3 jendela utama** (`PC Builder` | `Monitor` | `FPS Calculator`), tombol bahasa `ID|EN`, tombol **Build Tersimpan**, dan tombol **Tab Pengaturan**.
+- `#app-header` (`<header>`) - Header atas dengan wordmark tipografis `aPart City` + `v3.4`, navigasi **3 jendela utama** (`PC Builder` | `Monitor` | `FPS Calculator`), tombol bahasa `ID|EN`, tombol **Build Tersimpan**, dan tombol **Tab Pengaturan**.
 - `#active-build-window` (`<section>`) - **Bar Status Rakitan Aktif** terpisah tepat di bawah `#app-header` dan di atas `#app-banner` (dikelola `js/ui/activeBuildBar.js`), menampilkan nama rakitan aktif dengan inline rename, status `Tersimpan` / `Diubah`, progres slot, serta tombol cepat Simpan/Kelola pada ketiga jendela utama.
-- `#app-banner` (`<div>`) - Kosong pada operasi normal; hanya menampilkan pemberitahuan fallback kritis bila `data/components.json` gagal dimuat.
+- `#app-banner` (`<div>`) - Kosong pada operasi normal; hanya menampilkan pemberitahuan fallback kritis bila `data/parts-core.json` gagal dimuat.
 - `#app-main` (`<main>`) - Menampung tampilan aktif (`activeWindow`):
   - **`welcome`**: Halaman sambutan (`js/ui/welcomeView.js`) dengan permukaan kartu solid bersih, intro 1.5 detik `"Make it yourself"`, dan 4-slide animated SVG showcase tanpa tombol jeda/panah sesuai override pemilik (`R-37`).
   - **`builder`**: **PC Builder** (layout 2 kolom desktop / bertumpuk mobile berisi 4-Tier Hardware Workbench 8 slot + panel ringkasan setup, telemetri daya, skema casing interaktif, dan Tier 04 3D Case + skor airflow).
@@ -544,11 +550,12 @@ Elemen landmark yang tersedia di `index.html`:
 - `#modal-root` - Dialog Simpan/Kelola/Impor Build (`apart-city-builds.json`), Konfirmasi Timpa Rakitan Belum Disimpan (`confirm-overwrite`), Konfirmasi Reset, dan Salin Tautan Cadangan dengan latar buram.
 - `#toast-root` - Notifikasi umpan balik bubble pojok kanan bawah.
 
-### 6.2 Persyaratan Wajib `@ui` (v3.3 - aPart City Studio Workbench)
-- Memuat `./data/components.json` lewat `fetch('./data/components.json')` (fallback `js/ui/stubData.js` hanya bila fetch gagal) dan `./assets/parts/manifest.json` saat boot untuk pendaftaran slot foto lokal via `setPartPhotoManifest()`.
+### 6.2 Persyaratan Wajib `@ui` (v3.4 - aPart City Modular Architecture)
+- Memuat `./data/parts-core.json` saat boot melalui `js/data/catalogLoader.js` (fallback `js/ui/stubData.js` hanya bila fetch gagal), memuat `./data/monitors.json` secara on-demand saat membuka tab Monitor Setup atau mendekode/memuat rakitan bermonitor, serta memuat `./assets/parts/manifest.json` untuk pendaftaran slot foto lokal via `setPartPhotoManifest()`.
+- Modul sekunder (`pcModel3d.js`, `model3dOverlay.js`, `monitorView.js`, `fpsView.js`, `buildShowcase.js`) dimuat secara dinamis lewat `js/ui/lazyLoader.js` (`import()`) dengan skeleton aksesibel (`role="status"`, `aria-busy="true"`).
 - **Visual Direction (`docs/DESIGN.md` Section 9-10):**
   - Default **v2.1 Dark** (`data-theme="dark"`, `#0D1016` canvas, `#151A23` surface, `#0B0E14` recessed slot) dan opsi **v2.1 Light** (`data-theme="light"`, `#F4F6F9` canvas, `#FFFFFF` surface, `#E8EDF4` recessed slot), keduanya mendukung **4 warna aksen tunggal** (`data-accent="cyan|crimson|emerald|amber"`) berstandar **WCAG 2.1 AA** dan **kepadatan** (`data-density="comfortable|compact"`).
-  - Seluruh komponen di `css/base.css`, `css/components.css`, `js/ui/partArt.js`, dan `js/ui/pcModel3d.js` wajib memakai semantic CSS tokens (`var(...)`), **tanpa raw hex** di luar `css/theme.css`.
+  - Seluruh komponen di seluruh CSS selain `css/theme.css`, `js/ui/partArt.js`, dan `js/ui/pcModel3d.js` wajib memakai semantic CSS tokens (`var(...)`), **tanpa raw hex** di luar `css/theme.css`.
   - Patuhi `antislop` & `antislop-ui` (Mode DURING): tanpa em dash (`U+2014`) dan tanpa emoji dekoratif di teks UI, tanpa decorative colored left stripe, tanpa `backdrop-filter` pada `#app-header` atau `#active-build-window`, tanpa `innerHTML`, seluruh tombol & kontrol interaktif memenuhi target sentuh `>= 44px` di mobile (`375x812` zero horizontal overflow), mendukung `prefers-reduced-motion: reduce`, dan update DOM menjaga posisi scroll serta fokus halaman utama.
 - **Bespoke Offline SVG Hardware Art & Slot Foto Lokal (`js/ui/partArt.js`):**
   - Merender ilustrasi SVG native (`viewBox="0 0 120 80"`, `document.createElementNS`) berbasis spesifikasi untuk seluruh 8 kategori komponen PC, 26 siluet casing, dan monitor di Build Slots, Monitor Setup, Catalog Drawer, dan Saved Build Showcase.

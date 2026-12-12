@@ -2,7 +2,7 @@
  * Model 3D Casing PC Interaktif Tier 04 Final Tier (100% Pure CSS 3D preserve-3d + DOM/SVG native).
  * ZERO WebGL, ZERO library eksternal, ZERO CDN, DOM-native aman, ZERO raw hex.
  *
- * Mencakup seluruh 26 casing pada data/components.json ke dalam 8 arketipe nyata
+ * Mencakup seluruh 26 casing pada data/parts-core.json ke dalam 8 arketipe nyata
  * (docs/DESIGN.md Section 7) beserta fallback Siluet Referensi Mid-Tower:
  * - Dimensi proporsional per casing (--rig-w, --rig-h, --rig-d)
  * - Material & ciri visual panel autentik (kayu walnut, all-mesh, carry handle,
@@ -32,7 +32,7 @@ const BOX_D_MIN = 82;
 const BOX_D_MAX = 156;
 
 /**
- * Pemetaan lengkap 26 casing di data/components.json sesuai docs/DESIGN.md Section 7.3.
+ * Pemetaan lengkap 26 casing di data/parts-core.json sesuai docs/DESIGN.md Section 7.3.
  */
 const TIER04_CASE_PROFILES = {
   'case-deepcool-matrexx-30': {

@@ -14,6 +14,18 @@ import { getStrings } from './i18n.js';
 import { formatComponentTitle } from './format.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const COMPACT_MEDIA =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 479px)')
+    : null;
+
+function isCompactViewport() {
+  if (COMPACT_MEDIA && COMPACT_MEDIA.matches) return true;
+  if (typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth > 0) {
+    return window.innerWidth <= 479;
+  }
+  return false;
+}
 
 function svgEl(tag, attrs = {}, text = null) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -127,11 +139,7 @@ export function createChassisPreview({
   const caseComp = build.case ? componentsById.get(build.case) : null;
   const caseLabel = caseComp ? caseComp.brand.toUpperCase() : 'CASE';
 
-  const compactMedia =
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-width: 479px)')
-      : null;
-  const isCompactNow = () => Boolean(compactMedia && compactMedia.matches);
+  const isCompactNow = () => isCompactViewport();
   const zoneEntries = [];
 
   const svg = svgEl('svg', {
@@ -377,28 +385,37 @@ export function createChassisPreview({
     ),
   );
 
-  if (compactMedia && typeof compactMedia.addEventListener === 'function') {
-    const handleViewportChange = (ev) => {
-      if (!svg.isConnected) {
-        compactMedia.removeEventListener('change', handleViewportChange);
-        return;
+  const syncInteractivityForViewport = () => {
+    if (!svg.isConnected) {
+      if (COMPACT_MEDIA && typeof COMPACT_MEDIA.removeEventListener === 'function') {
+        COMPACT_MEDIA.removeEventListener('change', syncInteractivityForViewport);
       }
-      const compact = Boolean(ev.matches);
-      svg.setAttribute('role', compact ? 'img' : 'group');
-      if (compact) hideTooltip();
-      for (const entry of zoneEntries) {
-        if (compact) {
-          entry.node.removeAttribute('tabindex');
-          entry.node.removeAttribute('role');
-          entry.node.removeAttribute('aria-label');
-        } else {
-          entry.node.setAttribute('tabindex', '0');
-          entry.node.setAttribute('role', 'button');
-          entry.node.setAttribute('aria-label', entry.ariaLabel);
-        }
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('resize', syncInteractivityForViewport);
       }
-    };
-    compactMedia.addEventListener('change', handleViewportChange);
+      return;
+    }
+    const compact = isCompactViewport();
+    svg.setAttribute('role', compact ? 'img' : 'group');
+    if (compact) hideTooltip();
+    for (const entry of zoneEntries) {
+      if (compact) {
+        entry.node.removeAttribute('tabindex');
+        entry.node.removeAttribute('role');
+        entry.node.removeAttribute('aria-label');
+      } else {
+        entry.node.setAttribute('tabindex', '0');
+        entry.node.setAttribute('role', 'button');
+        entry.node.setAttribute('aria-label', entry.ariaLabel);
+      }
+    }
+  };
+
+  if (COMPACT_MEDIA && typeof COMPACT_MEDIA.addEventListener === 'function') {
+    COMPACT_MEDIA.addEventListener('change', syncInteractivityForViewport);
+  }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', syncInteractivityForViewport);
   }
 
   const open3dBtn = onOpen3dViewer

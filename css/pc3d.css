@@ -1,0 +1,1103 @@
+/* ==========================================================================
+   Tier 04 Pure CSS 3D Chassis & Airflow: aPart City (v3.4)
+   26 real-spec cases, 8 architectural archetypes, hinged side panels,
+   internal 3D components, and animated airflow streamlines.
+   100% semantic tokens from css/theme.css (ZERO raw hex colors).
+   ========================================================================== */
+
+/* Pure CSS 3D PC Stage (Tier 04 Final Tier: 26 Cases, 8 Archetypes, Airflow) */
+.pc3d-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-slot-empty);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-slot);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pc3d-panel--embedded {
+  padding: var(--space-3);
+  background-color: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-slot);
+}
+
+@media (min-width: 720px) {
+  .pc3d-panel--embedded {
+    padding: var(--space-4);
+  }
+}
+
+.pc3d-embedded-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pc3d-dim-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.airflow-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.airflow-rating-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.airflow-rating-badge--great {
+  background-color: var(--airflow-great-soft);
+  border-color: var(--airflow-great);
+  color: var(--airflow-great-text);
+}
+
+.airflow-rating-badge--great::before {
+  background-color: var(--airflow-great);
+}
+
+.airflow-rating-badge--okay {
+  background-color: var(--airflow-okay-soft);
+  border-color: var(--airflow-okay);
+  color: var(--airflow-okay-text);
+}
+
+.airflow-rating-badge--okay::before {
+  background-color: var(--airflow-okay);
+}
+
+.airflow-rating-badge--tight {
+  background-color: var(--airflow-tight-soft);
+  border-color: var(--airflow-tight);
+  color: var(--airflow-tight-text);
+}
+
+.airflow-rating-badge--tight::before {
+  background-color: var(--airflow-tight);
+}
+
+.pc3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.pc3d-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 280px;
+}
+
+.pc3d-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.pc3d-title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pc3d-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pc3d-case-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.pc3d-hint {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  max-width: 44ch;
+}
+
+.pc3d-stage {
+  position: relative;
+  width: 100%;
+  height: 392px;
+  background-color: var(--pc3d-stage-bg);
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  perspective: 1120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.pc3d-stage:active { cursor: grabbing; }
+
+.pc3d-stage:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+.pc3d-stage-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.24rem 0.55rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.pc3d-stage-angle {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-3);
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-chip);
+  padding: 0.14rem 0.45rem;
+  pointer-events: none;
+}
+
+.pc3d-rig-scaler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.pc3d-rig {
+  --rig-w: 224px;
+  --rig-h: 256px;
+  --rig-d: 124px;
+  position: relative;
+  width: var(--rig-w);
+  height: var(--rig-h);
+  transform-style: preserve-3d;
+  transition: transform var(--transition-base);
+}
+
+.pc3d-rig--dragging {
+  transition: none;
+}
+
+.pc3d-rig--reference .pc3d-face {
+  border-style: solid;
+  opacity: 0.88;
+}
+
+/* 6 Sisi Casing 3D */
+.pc3d-face {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--pc3d-case-edge);
+  backface-visibility: visible;
+}
+
+.pc3d-face--back {
+  width: var(--rig-w);
+  height: var(--rig-h);
+  background-color: var(--pc3d-case-metal-dark);
+  transform: translateZ(calc(var(--rig-d) * -0.5));
+  overflow: hidden;
+}
+
+.pc3d-face--top {
+  width: var(--rig-w);
+  height: var(--rig-d);
+  background-color: var(--pc3d-case-metal);
+  transform: rotateX(90deg) translateZ(calc(var(--rig-d) * 0.5));
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 6px 14px;
+  overflow: hidden;
+}
+
+.pc3d-face--bottom {
+  width: var(--rig-w);
+  height: var(--rig-d);
+  background-color: var(--pc3d-case-metal-dark);
+  transform: rotateX(-90deg) translateZ(calc(var(--rig-h) - var(--rig-d) * 0.5));
+  top: 0;
+  box-shadow: 0 20px 36px var(--pc3d-shadow);
+}
+
+.pc3d-face--right {
+  width: var(--rig-d);
+  height: var(--rig-h);
+  background-color: var(--pc3d-case-metal);
+  transform: rotateY(90deg) translateZ(calc(var(--rig-w) - var(--rig-d) * 0.5));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 12px 6px;
+  overflow: hidden;
+}
+
+.pc3d-face--left {
+  width: var(--rig-d);
+  height: var(--rig-h);
+  background-color: var(--pc3d-case-metal-dark);
+  transform: rotateY(-90deg) translateZ(calc(var(--rig-d) * 0.5));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 16px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* Panel Samping Berengsel (Tempered Glass / All-Mesh / Slotted Gull-Wing) */
+.pc3d-face--glass {
+  width: var(--rig-w);
+  height: var(--rig-h);
+  background-color: var(--pc3d-glass-bg);
+  border: 2px solid var(--pc3d-glass-border);
+  transform-origin: left center;
+  transform: translateZ(calc(var(--rig-d) * 0.5)) rotateY(0deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  overflow: hidden;
+}
+
+.pc3d-face--glass.pc3d-glass--open {
+  transform: translateZ(calc(var(--rig-d) * 0.5)) rotateY(-116deg);
+  opacity: 0.58;
+}
+
+/* Material & Ciri Visual Autentik Per Arketipe / Casing */
+.pc3d-surface--mesh {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 4px, var(--pc3d-case-edge) 4px, var(--pc3d-case-edge) 5px),
+    repeating-linear-gradient(90deg, transparent, transparent 4px, var(--pc3d-case-edge) 4px, var(--pc3d-case-edge) 5px);
+}
+
+.pc3d-surface--micro-mesh {
+  background-color: var(--pc3d-mesh-bg);
+  background-image: radial-gradient(var(--pc3d-case-edge) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+.pc3d-surface--geo-mesh {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 6px, var(--pc3d-case-edge) 6px, var(--pc3d-case-edge) 7.5px),
+    repeating-linear-gradient(-45deg, transparent, transparent 6px, var(--pc3d-case-edge) 6px, var(--pc3d-case-edge) 7.5px);
+}
+
+.pc3d-surface--diamond-mesh {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(60deg, transparent, transparent 5px, var(--pc3d-case-edge) 5px, var(--pc3d-case-edge) 6px),
+    repeating-linear-gradient(-60deg, transparent, transparent 5px, var(--pc3d-case-edge) 5px, var(--pc3d-case-edge) 6px);
+}
+
+.pc3d-surface--square-grid {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 7px, var(--pc3d-case-edge) 7px, var(--pc3d-case-edge) 8.5px),
+    repeating-linear-gradient(90deg, transparent, transparent 7px, var(--pc3d-case-edge) 7px, var(--pc3d-case-edge) 8.5px);
+}
+
+.pc3d-surface--slotted-front {
+  background-color: var(--pc3d-case-metal);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 6px,
+    var(--pc3d-case-edge) 6px,
+    var(--pc3d-case-edge) 8px
+  );
+}
+
+.pc3d-surface--tri-mesh {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(30deg, transparent, transparent 7px, var(--pc3d-case-edge) 7px, var(--pc3d-case-edge) 8.5px),
+    repeating-linear-gradient(150deg, transparent, transparent 7px, var(--pc3d-case-edge) 7px, var(--pc3d-case-edge) 8.5px);
+}
+
+.pc3d-surface--dual-zone {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    linear-gradient(180deg, transparent 48%, var(--pc3d-case-edge) 48%, var(--pc3d-case-edge) 52%, transparent 52%),
+    radial-gradient(var(--pc3d-case-edge) 1px, transparent 1px);
+  background-size: 100% 100%, 6px 6px;
+}
+
+.pc3d-surface--honeycomb {
+  background-color: var(--pc3d-mesh-bg);
+  background-image:
+    repeating-linear-gradient(60deg, transparent, transparent 6px, var(--pc3d-case-edge) 6px, var(--pc3d-case-edge) 7px),
+    repeating-linear-gradient(-60deg, transparent, transparent 6px, var(--pc3d-case-edge) 6px, var(--pc3d-case-edge) 7px),
+    repeating-linear-gradient(0deg, transparent, transparent 10px, var(--pc3d-case-edge) 10px, var(--pc3d-case-edge) 11px);
+}
+
+.pc3d-surface--chamfer {
+  box-shadow: inset 6px 0 0 var(--pc3d-case-metal-dark), inset -6px 0 0 var(--pc3d-case-metal-dark);
+}
+
+.pc3d-surface--brushed {
+  background-color: var(--pc3d-case-metal);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 3px,
+    var(--border-subtle) 3px,
+    var(--border-subtle) 4px
+  );
+}
+
+.pc3d-surface--tinted-glass {
+  background-color: var(--pc3d-case-metal-dark);
+  border: 2px solid var(--pc3d-glass-border);
+  opacity: 0.88;
+}
+
+.pc3d-surface--glass-side {
+  background-color: var(--pc3d-glass-bg);
+  border: 2px solid var(--pc3d-glass-border);
+}
+
+.pc3d-side--mesh {
+  opacity: 0.78;
+}
+
+.pc3d-side--slotted {
+  background-color: var(--pc3d-case-metal);
+  border-color: var(--pc3d-case-edge);
+  opacity: 0.84;
+}
+
+/* Signature Visual Cues: Wood Slats, Terra Walnut Strip, Carry Handle, Plinth, Duct, Drawer */
+.pc3d-wood-slats {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pc3d-wood-slat {
+  flex: 1;
+  height: 100%;
+  background-color: var(--pc3d-wood-slat);
+  border-right: 1.5px solid var(--pc3d-wood-trim);
+  border-radius: 1px;
+}
+
+.pc3d-wood-top-trim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background-color: var(--pc3d-wood-slat);
+  border-bottom: 1px solid var(--pc3d-wood-trim);
+  pointer-events: none;
+}
+
+.pc3d-terra-walnut-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background-color: var(--pc3d-wood-slat);
+  border-top: 2px solid var(--pc3d-wood-trim);
+  pointer-events: none;
+}
+
+.pc3d-terra-slots {
+  position: absolute;
+  inset: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pc3d-terra-slot {
+  height: 4px;
+  border-radius: 3px;
+  background-color: var(--pc3d-case-edge);
+  opacity: 0.65;
+}
+
+.pc3d-carry-handle {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  width: 92px;
+  height: 19px;
+  transform: translateX(-50%) translateZ(0px);
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pc3d-carry-post {
+  width: 7px;
+  height: 19px;
+  background-color: var(--pc3d-case-metal-dark);
+  border: 1.5px solid var(--pc3d-case-edge);
+}
+
+.pc3d-carry-bar {
+  flex: 1;
+  height: 9px;
+  background-color: var(--pc3d-case-metal);
+  border-top: 1.5px solid var(--pc3d-case-edge);
+  border-bottom: 1.5px solid var(--pc3d-case-edge);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.06em;
+}
+
+.pc3d-front-mesh-strip {
+  position: absolute;
+  inset: 8px 26%;
+  z-index: 0;
+  border-left: 2px solid var(--pc3d-case-edge);
+  border-right: 2px solid var(--pc3d-case-edge);
+  background-color: var(--pc3d-mesh-bg);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.pc3d-front-drawer {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 26px;
+  background-color: var(--pc3d-case-metal-dark);
+  border: 1.5px solid var(--pc3d-case-edge);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  z-index: 2;
+}
+
+.pc3d-lower-mesh-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background-color: var(--pc3d-mesh-bg);
+  background-image: radial-gradient(var(--pc3d-case-edge) 1px, transparent 1px);
+  background-size: 5px 5px;
+  border-top: 1.5px solid var(--pc3d-case-edge);
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.pc3d-plinth-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  background-color: var(--pc3d-case-metal-dark);
+  border-top: 2px solid var(--pc3d-case-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+/* Fan Mounts on Exterior Faces */
+.pc3d-front-fan {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--pc3d-fan-blade);
+  background-color: var(--pc3d-case-metal-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pc3d-front-fan::after {
+  content: "";
+  width: 32%;
+  height: 32%;
+  border-radius: 50%;
+  background-color: var(--pc3d-fan-blade);
+  border: 1.5px solid var(--accent-border);
+}
+
+.pc3d-front-fan--140,
+.pc3d-front-fan--160 {
+  border-color: var(--accent-border);
+}
+
+.pc3d-rear-fan {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pc3d-case-edge);
+  background-color: var(--pc3d-fan-blade);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.pc3d-rear-io {
+  width: 24px;
+  height: 44px;
+  border-radius: 2px;
+  border: 1px solid var(--pc3d-case-edge);
+  background-color: var(--pc3d-pcb);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.pc3d-top-vent {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pc3d-case-edge);
+  background-color: var(--pc3d-mesh-bg);
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+/* Komponen 3D Internal (Diposisikan Dinamis Proporsional dalam Kotak Casing) */
+.pc3d-spine {
+  position: absolute;
+  inset: 8px 10px;
+  background-color: var(--pc3d-case-metal-dark);
+  border: 1px solid var(--pc3d-case-edge);
+  transform: translateZ(0px);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.pc3d-part {
+  position: absolute;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--pc3d-part-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  overflow: hidden;
+}
+
+.pc3d-mb {
+  background-color: var(--pc3d-pcb);
+  border: 1.5px solid var(--border-strong);
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 5px;
+}
+
+.pc3d-mb--active { border-color: var(--accent); }
+
+.pc3d-cpu {
+  background-color: var(--pc3d-heatsink);
+  border: 1.5px solid var(--accent);
+}
+
+.pc3d-cooler-air {
+  background-color: var(--pc3d-heatsink);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.pc3d-aio-rad {
+  background-color: var(--pc3d-heatsink);
+  border: 1.5px solid var(--accent);
+}
+
+.pc3d-aio-pump {
+  border-radius: 50%;
+  background-color: var(--pc3d-gpu-body);
+  border: 2px solid var(--accent);
+}
+
+.pc3d-ram-bank {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  transform-style: preserve-3d;
+}
+
+.pc3d-ram-stick {
+  width: 6px;
+  height: 40px;
+  background-color: var(--pc3d-gpu-body);
+  border-top: 3px solid var(--accent);
+  border-left: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.pc3d-gpu {
+  background-color: var(--pc3d-gpu-body);
+  border: 1.5px solid var(--accent);
+  justify-content: space-between;
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.pc3d-gpu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc3d-gpu--sandwich {
+  border-width: 2px;
+}
+
+.pc3d-gpu--vertical {
+  flex-direction: column;
+  padding: 6px 2px;
+}
+
+.pc3d-gpu-fans {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pc3d-gpu--vertical .pc3d-gpu-fans {
+  flex-direction: column;
+}
+
+.pc3d-gpu-fan {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-border);
+}
+
+.pc3d-storage-bay {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform-style: preserve-3d;
+}
+
+.pc3d-storage-unit {
+  width: 32px;
+  height: 18px;
+  background-color: var(--bg-surface-elevated);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pc3d-psu {
+  background-color: var(--pc3d-psu-body);
+  border: 1.5px solid var(--border-strong);
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.pc3d-psu--active { border-color: var(--accent); }
+
+.pc3d-psu--vented {
+  background-image: radial-gradient(var(--pc3d-case-edge) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.pc3d-psu--vertical {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px;
+}
+
+.pc3d-angled-duct {
+  background-color: var(--pc3d-mesh-bg);
+  border: 1.5px solid var(--airflow-intake);
+  color: var(--text-primary);
+  font-size: 7px;
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+  padding-left: 8px;
+}
+
+/* 3D Airflow Streamlines Layer & Legend (Section 7.4 - 7.5) */
+.pc3d-airflow-layer {
+  position: absolute;
+  inset: -42px -56px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--rig-d) * 0.16));
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.pc3d-airflow-layer--cross {
+  inset: auto;
+  top: -32px;
+  left: 50%;
+  width: calc(var(--rig-d) + 96px);
+  height: calc(var(--rig-h) + 64px);
+  transform: translateX(-50%) rotateY(90deg);
+}
+
+.pc3d-rig--airflow-on .pc3d-airflow-layer {
+  opacity: 1;
+}
+
+.pc3d-airflow-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.airflow-ribbon-intake {
+  fill: none;
+  stroke: var(--airflow-intake-soft);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.airflow-ribbon-exhaust {
+  fill: none;
+  stroke: var(--airflow-exhaust-soft);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.airflow-path-intake {
+  fill: none;
+  stroke: var(--airflow-intake);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.airflow-path-exhaust {
+  fill: none;
+  stroke: var(--airflow-exhaust);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.airflow-head-intake {
+  fill: var(--airflow-intake);
+}
+
+.airflow-head-exhaust {
+  fill: var(--airflow-exhaust);
+}
+
+/* Rating-colored moving airflow arrows from estimateAirflow() */
+.pc3d-rig--airflow-rating-great .airflow-ribbon-intake,
+.pc3d-rig--airflow-rating-great .airflow-ribbon-exhaust {
+  stroke: var(--airflow-great-soft);
+}
+
+.pc3d-rig--airflow-rating-great .airflow-path-intake,
+.pc3d-rig--airflow-rating-great .airflow-path-exhaust {
+  stroke: var(--airflow-great);
+}
+
+.pc3d-rig--airflow-rating-great .airflow-head-intake,
+.pc3d-rig--airflow-rating-great .airflow-head-exhaust {
+  fill: var(--airflow-great);
+}
+
+.pc3d-rig--airflow-rating-okay .airflow-ribbon-intake,
+.pc3d-rig--airflow-rating-okay .airflow-ribbon-exhaust {
+  stroke: var(--airflow-okay-soft);
+}
+
+.pc3d-rig--airflow-rating-okay .airflow-path-intake,
+.pc3d-rig--airflow-rating-okay .airflow-path-exhaust {
+  stroke: var(--airflow-okay);
+}
+
+.pc3d-rig--airflow-rating-okay .airflow-head-intake,
+.pc3d-rig--airflow-rating-okay .airflow-head-exhaust {
+  fill: var(--airflow-okay);
+}
+
+.pc3d-rig--airflow-rating-tight .airflow-ribbon-intake,
+.pc3d-rig--airflow-rating-tight .airflow-ribbon-exhaust {
+  stroke: var(--airflow-tight-soft);
+}
+
+.pc3d-rig--airflow-rating-tight .airflow-path-intake,
+.pc3d-rig--airflow-rating-tight .airflow-path-exhaust {
+  stroke: var(--airflow-tight);
+}
+
+.pc3d-rig--airflow-rating-tight .airflow-head-intake,
+.pc3d-rig--airflow-rating-tight .airflow-head-exhaust {
+  fill: var(--airflow-tight);
+}
+
+.pc3d-rig--airflow-rating-great .airflow-path-exhaust,
+.pc3d-rig--airflow-rating-okay .airflow-path-exhaust,
+.pc3d-rig--airflow-rating-tight .airflow-path-exhaust {
+  opacity: 0.86;
+}
+
+@keyframes pc3d-flow-pulse {
+  0%, 100% { opacity: 0.76; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc3d-rig--airflow-on .airflow-path-intake,
+  .pc3d-rig--airflow-on .airflow-path-exhaust {
+    animation: pc3d-flow-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+.pc3d-airflow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  max-width: 100%;
+}
+
+.pc3d-airflow-legend[hidden] {
+  display: none;
+}
+
+.airflow-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.airflow-legend-item--intake { color: var(--airflow-intake-text); }
+.airflow-legend-item--exhaust { color: var(--airflow-exhaust-text); }
+
+.pc3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+
+.pc3d-kbd-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .overlay-tab-sheet--model3d .overlay-tab-header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .overlay-tab-sheet--model3d .overlay-tab-body {
+    padding: var(--space-3);
+  }
+
+  .pc3d-panel {
+    padding: var(--space-3);
+  }
+
+  .pc3d-stage {
+    height: 312px;
+  }
+
+  .pc3d-panel--embedded .pc3d-stage {
+    height: 304px;
+  }
+
+  .pc3d-rig-scaler {
+    transform: scale(0.76);
+  }
+
+  .pc3d-controls .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 479px) {
+  .pc3d-rig-scaler {
+    transform: scale(0.70);
+  }
+
+  .tier-case-identity {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-snap-in,
+  .chassis-zone--just-added .zone-shape,
+  .btn-click-pop,
+  .welcome-rise-1,
+  .welcome-rise-2,
+  .welcome-rise-3,
+  .welcome-rise-4,
+  .welcome-intro-splash,
+  .welcome-showcase-stage,
+  .builder-enter-anim,
+  .onboard-popup-backdrop,
+  .onboard-popup-sheet,
+  .whoosh-in-fwd,
+  .whoosh-in-back,
+  .whoosh-out-fwd,
+  .whoosh-out-back {
+    animation: none !important;
+  }
+
+  .welcome-dot-btn--active .welcome-dot-fill {
+    animation: none !important;
+    transform: scaleX(1);
+  }
+
+  .telemetry-bar-fill,
+  .part-visual--empty .part-visual-svg,
+  .pc3d-rig,
+  .pc3d-face--glass,
+  .pc3d-airflow-layer {
+    transition-duration: 0.01ms !important;
+  }
+
+  .pc3d-rig--airflow-on .airflow-path-intake,
+  .pc3d-rig--airflow-on .airflow-path-exhaust,
+  .airflow-path-intake,
+  .airflow-path-exhaust {
+    animation: none !important;
+  }
+}

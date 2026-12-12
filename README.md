@@ -1,12 +1,17 @@
-# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.3)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.4)
 
 Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC dan memilih monitor secara statis dan offline, diawali **Halaman Sambutan + Intro 1,5 Detik `"Make it yourself"` + Slideshow SVG 4-Slide & Pop-Up Tab 3 Langkah Pertanyaan Cepat** dengan proteksi rakitan belum disimpan, dilanjutkan meja kerja **PC Builder** 4-Tier (10 aturan kompatibilitas otomatis, perkiraan konsumsi daya & PSU, harga marketplace online Indonesia, **pictures-first Live Build Hero**, **Tier 04 Embedded 3D Casing & Skor Airflow**), tab **Monitor Setup** (22 monitor dengan sinkronisasi resolusi), serta **Kalkulator Estimasi FPS 16 game**.
 
-> **Catatan Data:** Seluruh **341 item** di [`data/components.json`](./data/components.json) (319 komponen inti PC termasuk 8 GPU Workstation Quadro/RTX Ada/Radeon PRO dan 26 casing berspesifikasi fisik lengkap + 22 monitor) berstatus `sample` dengan kalibrasi harga rata-rata Official Store / Box Resmi marketplace online Indonesia (non-scraping, non-afiliasi). Tautan beli langsung/afiliasi (`buy_url: null`) disiapkan untuk pembaruan berikutnya, sementara tombol pencarian live ke Tokopedia, Shopee, dan Blibli tersedia otomatis. Lihat [docs/DATA_GUIDE.md](./docs/DATA_GUIDE.md), [assets/parts/README.md](./assets/parts/README.md), [docs/ROADMAP.md](./docs/ROADMAP.md), dan [docs/SKILLS_CURATION.md](./docs/SKILLS_CURATION.md).
+> **Catatan Data:** Seluruh **341 item** kini dipisah menjadi [`data/parts-core.json`](./data/parts-core.json) (319 komponen inti PC termasuk 8 GPU Workstation Quadro/RTX Ada/Radeon PRO dan 26 casing berspesifikasi fisik lengkap) dan [`data/monitors.json`](./data/monitors.json) (22 monitor, dimuat lazy on-demand via `js/data/catalogLoader.js`). Semua item berstatus `sample` dengan kalibrasi harga rata-rata Official Store / Box Resmi marketplace online Indonesia (non-scraping, non-afiliasi). Tautan beli langsung/afiliasi (`buy_url: null`) disiapkan untuk pembaruan berikutnya, sementara tombol pencarian live ke Tokopedia, Shopee, dan Blibli tersedia otomatis. Lihat [docs/DATA_GUIDE.md](./docs/DATA_GUIDE.md), [assets/parts/README.md](./assets/parts/README.md), [docs/ROADMAP.md](./docs/ROADMAP.md), dan [docs/SKILLS_CURATION.md](./docs/SKILLS_CURATION.md).
 
 ---
 
-## Fitur Utama (v3.3)
+## Fitur Utama (v3.4)
+
+- **Arsitektur Modular, Data Split & Dynamic `import()` Lazy Loading (v3.4):**
+  - **7 Stylesheet Modular:** `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, dan `css/monitors.css` (seluruh warna tetap terpusat di `css/theme.css`).
+  - **State, Router & Actions Terpisah:** `js/main.js` ramping (~118 baris bootstrap) dengan `js/state/store.js`, `js/state/router.js` (`#build=...` + dukungan path bersih `/builder`, `/monitors`, `/fps` yang kompatibel penuh dengan GitHub Pages & Cloudflare Pages), `js/state/actions.js`, `js/ui/renderController.js`, dan `js/data/catalogLoader.js`.
+  - **Lazy Loading On-Demand (`js/ui/lazyLoader.js`):** Modul sekunder berat (`pcModel3d.js`, `model3dOverlay.js`, `monitorView.js`, `fpsView.js`, `buildShowcase.js`) dan `data/monitors.json` dimuat lewat dynamic `import()` dan `IntersectionObserver` saat dibutuhkan dengan skeleton aksesibel yang tenang.
 
 - **Halaman Sambutan, Intro `"Make it yourself"` & Pop-Up Tab 3 Langkah Pertanyaan Cepat (`js/ui/welcomeView.js`, `js/ui/onboarding.js`, `js/ui/presets.js`):**
   - Kunjungan pertama menampilkan kartu panggung terhubung tema `css/theme.css` (Dark/Light x 4 aksen) dengan animasi masuk bertahap, intro 1,5 detik **`"Make it yourself"`**, lalu loop 4 slide SVG animasi (*Rakit PC sendiri*, *Semua komponen dicek cocok*, *Lihat estimasi FPS duluan*, *Referensi harga marketplace*) dengan 4 titik indikator progres (`>= 44x44px`, tanpa tombol panah/jeda sesuai override pemilik `R-37`; `prefers-reduced-motion: reduce` dihormati).
@@ -14,7 +19,7 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu penggun
   - **Safeguard 1 & 2:** Tombol **"Pertahankan rakitanku"** tampil saat sudah ada part terpilih; aksi yang akan menimpa rakitan belum disimpan (`hasUnsavedBuildChanges`) memunculkan dialog konfirmasi 3 pilihan (*Pertahankan Rakitanku* / *Simpan Dulu* / *Ganti Rakitan*). Baris **Mulai cepat** di Hero PC Builder otomatis menampilkan 3 preset sesuai tujuan aktif ditambah chip **Ubah tujuan / preset** untuk membuka kembali Langkah 3.
   - Pengunjung kembali dan tautan `#build=...` langsung membuka `PC Builder`; klik wordmark `aPart City` membuka kembali Halaman Sambutan kapan saja.
 
-- **Monitor Setup Tab & Kalibrasi Katalog v3.3 (`js/ui/monitorView.js`, `data/components.json`):**
+- **Monitor Setup Tab & Kalibrasi Katalog (`js/ui/monitorView.js`, `data/monitors.json`):**
   - Jendela utama kedua (**Monitor**) menghadirkan **22 monitor** terkurasi (Gaming High-Hz, QD-OLED / WOLED, 4K Creator & Work) lengkap dengan filter cepat (`Semua`, `Gaming High-Hz`, `OLED`, `Editing & Kerja`, `1080p`, `1440p`, `4K`), pratinjau total biaya setup (PC + Monitor), pencocokan rekomendasi layar terhadap GPU/tujuan aktif, serta sinkronisasi resolusi langsung ke **FPS Calculator**.
   - Menambahkan **8 GPU Workstation** (NVIDIA Quadro, RTX Ada, AMD Radeon PRO) dan CPU X3D terbaru dengan dukungan penuh di kalkulator FPS dan codec tautan `#build=...;mon:<id>`.
 
@@ -22,9 +27,9 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu penggun
   - Default **v2.1 Dark** (`#0D1016` canvas / `#151A23` surface / `#1C2330` elevated) + **Cyan**, serta opsi **Light** (`#F4F6F9` / `#FFFFFF` / `#EDF1F6`) dan **4 aksen WCAG 2.1 AA** (*Cyan*, *Crimson*, *Emerald*, *Amber*), kepadatan (`comfortable` / `compact`), bahasa `ID / EN`, tampilan harga (`IDR` / `USD` / `Tersembunyi`), toggle peringatan CPU tanpa iGPU, dan toggle deskripsi pemula.
 
 - **Header Tipografis, Navigasi 3 Jendela, Bar Rakitan Aktif & Footer Ringkas:**
-  - Wordmark tipografis `aPart City v3.3` dengan favicon monogram gelap `aP`, dot-grid halus, garis circuit trace `1px`, dan rel blueprint milimeter di layar `>= 1280px` (`aria-hidden="true"`).
+  - Wordmark tipografis `aPart City v3.4` dengan favicon monogram gelap `aP`, dot-grid halus, garis circuit trace `1px`, dan rel blueprint milimeter di layar `>= 1280px` (`aria-hidden="true"`).
   - Navigasi 3 jendela utama (**PC Builder** | **Monitor** | **FPS Calculator**) dalam satu pill switch, tombol **Build Tersimpan**, tombol **Pengaturan**, serta bar terpisah `#active-build-window` dengan inline pencil rename (`Enter` simpan, `Escape` batal) dan indikator status solid (*Tersimpan* / *Diubah*).
-  - Aset cache-busted `?v=3.3` (`css/base.css?v=3.3`, `css/theme.css?v=3.3`, `css/components.css?v=3.3`, `js/main.js?v=3.3`).
+  - Aset cache-busted `?v=3.4` (`css/base.css`, `css/theme.css`, 7 modul CSS domain, dan `js/main.js?v=3.4`).
 
 - **Live Build Hero Pictures-First, 4-Tier Workbench & Tier 04 3D Casing + Airflow (`js/logic/airflow.js`, `js/ui/pcModel3d.js`):**
   - **Live Build Hero** memadukan cutaway PC live (interaktif pada `>= 480px`, pratinjau bersih pada mobile `< 480px` agar seluruh target sentuh tetap `>= 44x44px`), harga total, progres slot, status kompatibilitas, dan baris Mulai cepat sesuai tujuan.
@@ -42,7 +47,7 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu penggun
 ## Tech Stack
 
 - **HTML5, CSS3, dan JavaScript Vanilla (ES Modules):** tanpa framework, tanpa bundler, tanpa library eksternal, tanpa WebGL, tanpa font eksternal, tanpa CDN, tanpa `innerHTML`, dan tanpa warna hex mentah di luar `css/theme.css`.
-- **Data statis** di [`data/components.json`](./data/components.json) dan [`assets/parts/manifest.json`](./assets/parts/manifest.json): tanpa backend, tanpa scraping, tanpa request API pihak ketiga.
+- **Data statis terpisah** di [`data/parts-core.json`](./data/parts-core.json), [`data/monitors.json`](./data/monitors.json), dan [`assets/parts/manifest.json`](./assets/parts/manifest.json): tanpa backend, tanpa scraping, tanpa request API pihak ketiga.
 
 ---
 
@@ -65,7 +70,7 @@ npx serve .
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:8000/")
 $listener.Start()
-Write-Host "aPart City v3.3 server running at http://localhost:8000/ (Ctrl+C to stop)"
+Write-Host "aPart City v3.4 server running at http://localhost:8000/ (Ctrl+C to stop)"
 $mime = @{ ".html"="text/html; charset=utf-8"; ".css"="text/css; charset=utf-8"; ".js"="application/javascript; charset=utf-8"; ".mjs"="application/javascript; charset=utf-8"; ".json"="application/json; charset=utf-8"; ".svg"="image/svg+xml"; ".webp"="image/webp"; ".png"="image/png"; ".jpg"="image/jpeg"; ".jpeg"="image/jpeg" }
 $root = (Get-Location).Path
 try {
@@ -100,16 +105,17 @@ node --test tests/
 ```
 atau `npm test`.
 
-### Pengujian Lengkap di Browser (Suites 1-9)
+### Pengujian Lengkap di Browser (Suites 1-10)
 Jalankan static server lokal seperti di atas, lalu buka:
 `http://localhost:8000/tests/test.html`
 
-Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
-- **Suites 1-5:** konstanta & estimasi daya, 10 aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/components.json` (341 item), serta kalkulator estimasi FPS 16 game.
+Halaman tersebut menjalankan **Suites 1-10** langsung di browser:
+- **Suites 1-5:** konstanta & estimasi daya, 10 aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/parts-core.json` (319 item) + `data/monitors.json` (22 monitor), serta kalkulator estimasi FPS 16 game.
 - **Suite 6:** `DEFAULT_PREFS` (`dark` + `cyan` default), 5 state `#active-build-window`, sanitasi path foto `assets/parts/`, dan validitas `assets/parts/manifest.json`.
-- **Suite 7:** modul `js/logic/airflow.js`, spesifikasi fisik seluruh 26 casing di `data/components.json`, serta state *Untitled build* dan inline rename pada `#active-build-window`.
+- **Suite 7:** modul `js/logic/airflow.js`, spesifikasi fisik seluruh 26 casing di katalog, serta state *Untitled build* dan inline rename pada `#active-build-window`.
 - **Suite 8:** `js/ui/onboarding.js` (`hasUnsavedBuildChanges`, persistensi, patch preferensi, routing), 9 `ONBOARDING_PRESETS` (0 issue kompatibilitas & PSU aman), resolusi preset per tujuan, lokalisasi active bar, dan paritas kamus v3.2.
-- **Suite 9:** 8 GPU Workstation & CPU X3D, kalibrasi harga marketplace v3.3, round-trip Monitor (`#build=...;mon:...`, `storage`, `hasUnsavedBuildChanges`, `resolveRecommendedMonitorProfile`), dan disiplin kamus UI v3.3.
+- **Suite 9:** 8 GPU Workstation & CPU X3D, kalibrasi harga marketplace v3.3, round-trip Monitor (`#build=...;mon:...`, `storage`, `hasUnsavedBuildChanges`, `resolveRecommendedMonitorProfile`), dan disiplin kamus UI bebas tanda kurung & em dash.
+- **Suite 10:** arsitektur modular v3.4 (`createCatalogManager` on-demand + deduplikasi fetch, `js/state/router.js` clean SPA paths & `mon:` detection, serta `js/ui/lazyLoader.js` dynamic `import()` cache & skeleton aksesibel).
 
 ---
 
@@ -128,9 +134,16 @@ Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
 ├── css/
 │   ├── base.css
 │   ├── theme.css
-│   └── components.css
+│   ├── controls.css
+│   ├── builder.css
+│   ├── pc3d.css
+│   ├── overlays.css
+│   ├── fps.css
+│   ├── welcome.css
+│   └── monitors.css
 ├── data/
-│   └── components.json
+│   ├── parts-core.json
+│   └── monitors.json
 ├── docs/
 │   ├── CONTRACT.md
 │   ├── DATA_GUIDE.md
@@ -140,6 +153,12 @@ Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
 │   └── SKILLS_CURATION.md
 ├── js/
 │   ├── main.js
+│   ├── data/
+│   │   └── catalogLoader.js
+│   ├── state/
+│   │   ├── store.js
+│   │   ├── router.js
+│   │   └── actions.js
 │   ├── logic/
 │   │   ├── airflow.js
 │   │   ├── constants.js
@@ -155,10 +174,12 @@ Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
 │       ├── buildShowcase.js
 │       ├── chassisPreview.js
 │       ├── dom.js
+│       ├── effects.js
 │       ├── format.js
 │       ├── fpsView.js
 │       ├── header.js
 │       ├── i18n.js
+│       ├── lazyLoader.js
 │       ├── modals.js
 │       ├── model3dOverlay.js
 │       ├── monitorView.js
@@ -168,6 +189,7 @@ Halaman tersebut menjalankan **Suites 1-9** langsung di browser:
 │       ├── pickerDrawer.js
 │       ├── prefs.js
 │       ├── presets.js
+│       ├── renderController.js
 │       ├── settingsTab.js
 │       ├── sideRails.js
 │       ├── stubData.js
