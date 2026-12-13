@@ -14,6 +14,9 @@ const MODULE_SPECS = {
   monitorView: () => import('./monitorView.js'),
   fpsView: () => import('./fpsView.js'),
   buildShowcase: () => import('./buildShowcase.js'),
+  autoBuilderModal: () => import('./autoBuilderModal.js'),
+  upgradeAdvisorView: () => import('./upgradeAdvisorView.js'),
+  compareView: () => import('./compareView.js'),
 };
 
 const loadedModules = new Map();
@@ -71,6 +74,18 @@ export function loadFpsView() {
 
 export function loadBuildShowcase() {
   return loadUiModule('buildShowcase');
+}
+
+export function loadAutoBuilderModal() {
+  return loadUiModule('autoBuilderModal');
+}
+
+export function loadUpgradeAdvisorView() {
+  return loadUiModule('upgradeAdvisorView');
+}
+
+export function loadCompareView() {
+  return loadUiModule('compareView');
 }
 
 /**

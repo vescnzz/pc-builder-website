@@ -42,6 +42,7 @@ export function createInitialState({ initialOnboarding, initialWindow, initialPr
     model3dOverlay: null,
     settingsTab: null,
     showcaseTab: null,
+    advisorOverlay: null,
     build: createEmptyBuild(),
     activeBuildMeta: createEmptyActiveBuildMeta(),
     drawer: null,

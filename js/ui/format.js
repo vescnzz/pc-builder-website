@@ -85,7 +85,10 @@ export function formatOptionalPrice(priceIdr, priceMode, lang = 'id') {
 /**
  * Format angka Rupiah ringkas untuk rentang pasar (mis. Rp 11,8 jt / Rp 850 rb).
  */
-function formatCompactIdr(amount, lang = 'id') {
+export function formatCompactIdr(amount, lang = 'id') {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return 'Rp 0';
+  }
   if (amount >= 1000000) {
     const jt = Math.round((amount / 1000000) * 10) / 10;
     const str = lang === 'en' ? `${jt.toFixed(1)}M` : `${jt.toFixed(1).replace('.', ',')} jt`;

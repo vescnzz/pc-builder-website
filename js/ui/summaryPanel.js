@@ -83,6 +83,8 @@ export function createSummaryPanel({
   onOpenSaveModal,
   onCopyLink,
   onOpenResetModal,
+  onOpenUpgradeAdvisor,
+  onOpenCompareBuilds,
 }) {
   const s = getStrings(prefs.lang);
   const { filledCategories, totalItems } = countBuildSelection(build);
@@ -271,9 +273,46 @@ export function createSummaryPanel({
     issuesContent,
   );
 
+  const advisorRow =
+    typeof onOpenUpgradeAdvisor === 'function' || typeof onOpenCompareBuilds === 'function'
+      ? el(
+          'div',
+          { className: 'summary-advisor-row' },
+          typeof onOpenUpgradeAdvisor === 'function'
+            ? el(
+                'button',
+                {
+                  id: 'btn-open-upgrade-advisor',
+                  type: 'button',
+                  className: 'btn btn-accent-outline btn-sm',
+                  'aria-haspopup': 'dialog',
+                  onClick: onOpenUpgradeAdvisor,
+                },
+                createIcon('bolt', 14),
+                s.advisor.summaryUpgradeBtn,
+              )
+            : null,
+          typeof onOpenCompareBuilds === 'function'
+            ? el(
+                'button',
+                {
+                  id: 'btn-open-compare',
+                  type: 'button',
+                  className: 'btn btn-sm',
+                  'aria-haspopup': 'dialog',
+                  onClick: onOpenCompareBuilds,
+                },
+                createIcon('compare', 14),
+                s.advisor.summaryCompareBtn,
+              )
+            : null,
+        )
+      : null;
+
   const actionsBar = el(
     'div',
     { className: 'summary-actions' },
+    advisorRow,
     el(
       'button',
       {

@@ -1077,6 +1077,7 @@ export function renderOnboardingPopup(
     onChangePurposeFilter,
     onSelectPreset,
     onStartEmpty,
+    onOpenAutoBuilder,
   },
 ) {
   if (!root) return;
@@ -1368,6 +1369,19 @@ export function renderOnboardingPopup(
                 onClick: onKeepCurrentBuild,
               },
               ob.keepCurrentBtn(pickedCount),
+            )
+          : null,
+        typeof onOpenAutoBuilder === 'function'
+          ? el(
+              'button',
+              {
+                id: 'btn-onboard-autobuilder',
+                type: 'button',
+                className: 'btn btn-accent-outline',
+                onClick: onOpenAutoBuilder,
+              },
+              createIcon('wand', 15),
+              s.advisor.step3AutoBuildBtn,
             )
           : null,
         el(

@@ -12,7 +12,11 @@
 import { loadBuilds } from './share/storage.js';
 import { createCatalogManager, CORE_PARTS_URL, MONITORS_URL } from './data/catalogLoader.js';
 import { createAppStore } from './state/store.js';
-import { createRouter, resolveWindowFromLocation } from './state/router.js';
+import {
+  createRouter,
+  parseWindowFromPathname,
+  resolveWindowFromLocation,
+} from './state/router.js';
 import { createActions } from './state/actions.js';
 import { STUB_DB } from './ui/stubData.js';
 import { applyPrefsToDocument } from './ui/prefs.js';
@@ -35,6 +39,7 @@ const mounts = {
   model3d: document.getElementById('model3d-root'),
   settings: document.getElementById('settings-root'),
   showcase: document.getElementById('showcase-root'),
+  advisor: document.getElementById('advisor-root'),
   onboarding: document.getElementById('onboarding-root'),
   modal: document.getElementById('modal-root'),
 };
@@ -114,6 +119,14 @@ async function init() {
 
   router.bindHashChangeListener();
   render.all();
+
+  if (
+    typeof window !== 'undefined' &&
+    parseWindowFromPathname(window.location.pathname) === 'compare' &&
+    !window.location.hash
+  ) {
+    actions.openCompareBuilds({}, 'btn-open-compare');
+  }
 }
 
 init();

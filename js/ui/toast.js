@@ -15,8 +15,9 @@ let toastCounter = 0;
  * @param {'ok' | 'info' | 'warning' | 'error'} [type='info']
  * @param {'id' | 'en'} [lang='id']
  * @param {number} [durationMs=3500]
+ * @param {{ actionLabel?: string, onAction?: Function }} [options]
  */
-export function showToast(message, type = 'info', lang = 'id', durationMs = 3500) {
+export function showToast(message, type = 'info', lang = 'id', durationMs = 3500, options = {}) {
   const root = document.getElementById('toast-root');
   if (!root || !message) return;
 
@@ -54,6 +55,24 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 3500
     window.setTimeout(removeNow, 300);
   };
 
+  const actionBtn =
+    options && typeof options.actionLabel === 'string' && typeof options.onAction === 'function'
+      ? el(
+          'button',
+          {
+            type: 'button',
+            className: 'toast-action-btn',
+            onClick: () => {
+              const fn = options.onAction;
+              dismiss();
+              fn();
+            },
+          },
+          createIcon('undo', 13),
+          options.actionLabel,
+        )
+      : null;
+
   const closeBtn = el(
     'button',
     {
@@ -83,7 +102,7 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 3500
         document.createTextNode(message),
       ),
     ),
-    closeBtn,
+    el('div', { className: 'toast-controls' }, actionBtn, closeBtn),
   );
 
   while (root.children.length >= 3) {

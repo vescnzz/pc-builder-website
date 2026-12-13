@@ -33,6 +33,9 @@ import {
   loadMonitorView,
   loadFpsView,
   loadBuildShowcase,
+  loadAutoBuilderModal,
+  loadUpgradeAdvisorView,
+  loadCompareView,
   createLazyLoadingView,
   createLazyStageSkeleton,
 } from './lazyLoader.js';
@@ -73,7 +76,7 @@ function renderOverlaySkeleton(root, { title, subtitle, sheetClass }) {
 export function createRenderController({ store, mounts, getActions }) {
   const { state } = store;
   const priceAnim = createPriceCountUpController(() => mounts.main, store.prefersReducedMotion);
-  const tokens = { workspace: 0, model3d: 0, showcase: 0 };
+  const tokens = { workspace: 0, model3d: 0, showcase: 0, advisor: 0 };
 
   function syncBodyOverlayLock() {
     const anyOpen = Boolean(
@@ -81,6 +84,7 @@ export function createRenderController({ store, mounts, getActions }) {
         state.model3dOverlay ||
         state.settingsTab ||
         state.showcaseTab ||
+        state.advisorOverlay ||
         state.onboardingPopup ||
         state.modal,
     );
@@ -329,6 +333,7 @@ export function createRenderController({ store, mounts, getActions }) {
         prefs: state.prefs,
         onApplyPreset: actions.handleHeroApplyPreset,
         onOpenPresetPicker: () => actions.openOnboardingPopup(3, 'btn-hero-change-presets'),
+        onOpenAutoBuilder: () => actions.openAutoBuilder('btn-open-autobuilder'),
         onOpenDrawer: actions.openDrawer,
         onOpen3dViewer: actions.openModel3dViewer,
         onRemoveComponent: actions.removeSingleComponent,
@@ -351,6 +356,8 @@ export function createRenderController({ store, mounts, getActions }) {
         onOpenSaveModal: actions.openSaveModal,
         onCopyLink: () => actions.handleCopyLink(state.build),
         onOpenResetModal: actions.openResetModal,
+        onOpenUpgradeAdvisor: () => actions.openUpgradeAdvisor(null, 'btn-open-upgrade-advisor'),
+        onOpenCompareBuilds: () => actions.openCompareBuilds({}, 'btn-open-compare'),
       }),
     );
 
@@ -473,6 +480,7 @@ export function createRenderController({ store, mounts, getActions }) {
       onChangePurposeFilter: actions.handleChangeOnboardingPurposeFilter,
       onSelectPreset: actions.handlePickOnboardingPreset,
       onStartEmpty: actions.handleStartEmptyFromOnboarding,
+      onOpenAutoBuilder: () => actions.openAutoBuilder('btn-onboard-autobuilder'),
     });
     if (state.onboardingPopup) {
       state.onboardingPopup = { ...state.onboardingPopup, reuseSheet: true, dir: 'none', focusTargetId: null };
@@ -500,6 +508,12 @@ export function createRenderController({ store, mounts, getActions }) {
       onOpen3dViewer: actions.openModel3dViewer,
       onCopyShoppingList: actions.handleCopyShoppingList,
       onCopyBuildLink: (targetBuild) => actions.handleCopyLink(targetBuild),
+      onOpenUpgradeAdvisor: (targetBuild) => actions.openUpgradeAdvisor(targetBuild, 'btn-showcase-upgrade'),
+      onOpenCompareBuilds: (selectedName) =>
+        actions.openCompareBuilds(
+          { buildAKey: selectedName && selectedName !== '__active__' ? `saved:${selectedName}` : '__active__' },
+          'btn-showcase-compare',
+        ),
     };
 
     if (!state.showcaseTab) {
@@ -575,6 +589,104 @@ export function createRenderController({ store, mounts, getActions }) {
     });
   }
 
+  function renderAdvisorOnly() {
+    if (!mounts.advisor) return;
+    const actions = getActions();
+    const token = ++tokens.advisor;
+    const advState = state.advisorOverlay;
+
+    if (!advState) {
+      for (const key of ['autoBuilderModal', 'upgradeAdvisorView', 'compareView']) {
+        const mod = getLoadedModule(key);
+        if (mod) {
+          const fn = mod.renderAutoBuilderModal || mod.renderUpgradeAdvisorView || mod.renderCompareView;
+          if (typeof fn === 'function') fn(mounts.advisor, null, {});
+        }
+      }
+      clearEl(mounts.advisor);
+      return;
+    }
+
+    const modeMap = {
+      autobuilder: {
+        key: 'autoBuilderModal',
+        loader: loadAutoBuilderModal,
+        sheetClass: 'overlay-tab-sheet--advisor',
+        mountFn: (mod) =>
+          mod.renderAutoBuilderModal(mounts.advisor, state.advisorOverlay, {
+            db: state.db,
+            componentsById: state.componentsById,
+            prefs: state.prefs,
+            onClose: actions.closeAdvisorOverlay,
+            onUpdateAdvisor: actions.updateAdvisorOverlay,
+            onEnsureMonitors: actions.ensureMonitorsForAdvisor,
+            onApplyAutoBuild: actions.handleApplyAutoBuild,
+          }),
+      },
+      upgrade: {
+        key: 'upgradeAdvisorView',
+        loader: loadUpgradeAdvisorView,
+        sheetClass: 'overlay-tab-sheet--advisor',
+        mountFn: (mod) =>
+          mod.renderUpgradeAdvisorView(mounts.advisor, state.advisorOverlay, {
+            build: state.advisorOverlay?.targetBuild || state.build,
+            db: state.db,
+            componentsById: state.componentsById,
+            prefs: state.prefs,
+            onClose: actions.closeAdvisorOverlay,
+            onUpdateAdvisor: actions.updateAdvisorOverlay,
+            onApplyUpgrade: actions.handleApplyUpgrade,
+          }),
+      },
+      compare: {
+        key: 'compareView',
+        loader: loadCompareView,
+        sheetClass: 'overlay-tab-sheet--compare',
+        mountFn: (mod) =>
+          mod.renderCompareView(mounts.advisor, state.advisorOverlay, {
+            activeBuild: state.build,
+            savedBuilds: state.savedBuilds,
+            db: state.db,
+            prefs: state.prefs,
+            onClose: actions.closeAdvisorOverlay,
+            onUpdateAdvisor: actions.updateAdvisorOverlay,
+            onLoadComparedBuild: actions.handleLoadComparedBuild,
+          }),
+      },
+    };
+
+    const spec = modeMap[advState.mode];
+    if (!spec) {
+      clearEl(mounts.advisor);
+      return;
+    }
+
+    const cachedMod = getLoadedModule(spec.key);
+    if (cachedMod) {
+      spec.mountFn(cachedMod);
+      return;
+    }
+
+    const s = getStrings(state.prefs.lang);
+    renderOverlaySkeleton(mounts.advisor, {
+      title: s.advisor.loadingTitle,
+      subtitle: s.advisor.loadingSub,
+      sheetClass: spec.sheetClass,
+    });
+    spec
+      .loader()
+      .then((mod) => {
+        if (token !== tokens.advisor || !state.advisorOverlay || state.advisorOverlay.mode !== advState.mode) {
+          return;
+        }
+        spec.mountFn(mod);
+      })
+      .catch(() => {
+        actions.closeAdvisorOverlay();
+        showToast(s.lazyLoadErrorToast, 'error', state.prefs.lang);
+      });
+  }
+
   function renderAll() {
     store.ensureValidActiveWindow();
     renderHeaderOnly();
@@ -585,6 +697,7 @@ export function createRenderController({ store, mounts, getActions }) {
     renderModel3dOnly();
     renderSettingsOnly();
     renderShowcaseOnly();
+    renderAdvisorOnly();
     renderOnboardingPopupOnly();
     renderModalOnly();
     syncBodyOverlayLock();
@@ -599,6 +712,7 @@ export function createRenderController({ store, mounts, getActions }) {
     model3d: renderModel3dOnly,
     settings: renderSettingsOnly,
     showcase: renderShowcaseOnly,
+    advisor: renderAdvisorOnly,
     onboardingPopup: renderOnboardingPopupOnly,
     modal: renderModalOnly,
     all: renderAll,

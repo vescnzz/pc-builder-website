@@ -137,6 +137,7 @@ function createBuildHero({
   prefs,
   onApplyPreset,
   onOpenPresetPicker,
+  onOpenAutoBuilder,
   onOpenDrawer,
   onOpen3dViewer,
 }) {
@@ -188,6 +189,24 @@ function createBuildHero({
       createHeroStatusTag(totalItems, issues, prefs.lang),
     ),
     priceBlock,
+    typeof onOpenAutoBuilder === 'function'
+      ? el(
+          'div',
+          { className: 'hero-advisor-bar' },
+          el(
+            'button',
+            {
+              id: 'btn-open-autobuilder',
+              type: 'button',
+              className: 'btn btn-accent-outline btn-sm',
+              'aria-haspopup': 'dialog',
+              onClick: onOpenAutoBuilder,
+            },
+            createIcon('wand', 14),
+            s.advisor.heroAutoBuildBtn,
+          ),
+        )
+      : null,
   );
 
   const safePurpose = ONBOARDING_PURPOSES.includes(purpose) ? purpose : 'gaming';
@@ -1089,6 +1108,7 @@ export function createBuildSheet({
   prefs,
   onApplyPreset,
   onOpenPresetPicker,
+  onOpenAutoBuilder,
   onOpenDrawer,
   onOpen3dViewer,
   onRemoveComponent,
@@ -1108,6 +1128,7 @@ export function createBuildSheet({
       prefs,
       onApplyPreset,
       onOpenPresetPicker,
+      onOpenAutoBuilder,
       onOpenDrawer,
       onOpen3dViewer,
     }),

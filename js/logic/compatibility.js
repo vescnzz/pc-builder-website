@@ -272,19 +272,24 @@ export function checkCompatibility(build, db) {
         ...(gpu ? [gpu.id] : [])
       ];
 
+      const psuName = formatName(psu);
+      const psuWattLabel = new RegExp(`\\b${psu.specs.wattage}\\s*w\\b`, "i").test(psuName)
+        ? psuName
+        : `${psuName} ${psu.specs.wattage}W`;
+
       if (psu.specs.wattage < power.estimated_w) {
         issues.push({
           id: "psu-wattage-insufficient",
           severity: "error",
           parts: psuParts,
-          message: `Daya PSU ${formatName(psu)} ${psu.specs.wattage}W lebih rendah dari estimasi konsumsi daya sistem ${power.estimated_w}W. Pilih PSU minimal ${power.recommended_psu_w}W agar PC berjalan aman.`
+          message: `Daya PSU ${psuWattLabel} lebih rendah dari estimasi konsumsi daya sistem ${power.estimated_w}W. Pilih PSU minimal ${power.recommended_psu_w}W agar PC berjalan aman.`
         });
       } else if (psu.specs.wattage < power.recommended_psu_w) {
         issues.push({
           id: "psu-wattage-low-headroom",
           severity: "warning",
           parts: psuParts,
-          message: `Daya PSU ${formatName(psu)} ${psu.specs.wattage}W mencukupi daya dasar ${power.estimated_w}W, namun masih di bawah saran ${power.recommended_psu_w}W untuk ruang cadangan aman.`
+          message: `Daya PSU ${psuWattLabel} mencukupi daya dasar ${power.estimated_w}W, namun masih di bawah saran ${power.recommended_psu_w}W untuk ruang cadangan aman.`
         });
       }
     }

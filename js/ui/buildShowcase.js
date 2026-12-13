@@ -122,6 +122,8 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
     onOpen3dViewer,
     onCopyShoppingList,
     onCopyBuildLink,
+    onOpenUpgradeAdvisor,
+    onOpenCompareBuilds,
   } = callbacks;
 
   const s = getStrings(prefs.lang);
@@ -200,6 +202,32 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
               onClick: () => onLoadIntoWorkbench(selectedEntry),
             },
             s.modalLoadBtn,
+          )
+        : null,
+      typeof onOpenUpgradeAdvisor === 'function'
+        ? el(
+            'button',
+            {
+              id: 'btn-showcase-upgrade',
+              type: 'button',
+              className: 'btn btn-accent-outline btn-sm',
+              onClick: () => onOpenUpgradeAdvisor(viewBuild),
+            },
+            createIcon('bolt', 14),
+            s.advisor.showcaseUpgradeBtn,
+          )
+        : null,
+      typeof onOpenCompareBuilds === 'function'
+        ? el(
+            'button',
+            {
+              id: 'btn-showcase-compare',
+              type: 'button',
+              className: 'btn btn-sm',
+              onClick: () => onOpenCompareBuilds(selectedEntry ? selectedEntry.name : '__active__'),
+            },
+            createIcon('compare', 14),
+            s.advisor.showcaseCompareBtn,
           )
         : null,
       el(

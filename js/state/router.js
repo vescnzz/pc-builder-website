@@ -27,10 +27,11 @@ export const WINDOW_PATHS = Object.freeze({
   builder: '/builder',
   monitor: '/monitors',
   fps: '/fps',
+  compare: '/compare',
 });
 
 /**
- * Parses a clean SPA pathname (/builder, /monitors, /fps) into a window key.
+ * Parses a clean SPA pathname (/builder, /monitors, /fps, /compare) into a window key.
  * Returns null for /, /index.html, or unknown paths (e.g. GitHub Pages subpaths).
  */
 export function parseWindowFromPathname(pathname) {
@@ -43,6 +44,7 @@ export function parseWindowFromPathname(pathname) {
   if (last === 'builder') return 'builder';
   if (last === 'monitors' || last === 'monitor') return 'monitor';
   if (last === 'fps') return 'fps';
+  if (last === 'compare') return 'compare';
   return null;
 }
 
@@ -54,6 +56,7 @@ export function resolveWindowFromLocation({ pathname = '/', hash = '', onboardin
   if (payload) return 'builder';
 
   const fromPath = parseWindowFromPathname(pathname);
+  if (fromPath === 'compare') return 'builder';
   if (fromPath) return fromPath;
 
   return resolveInitialWindow({ hash, onboarding });

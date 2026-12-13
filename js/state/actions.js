@@ -11,7 +11,7 @@ import { encodeBuild } from '../share/buildCodec.js';
 import { saveBuild, loadBuilds, deleteBuild } from '../share/storage.js';
 import { savePrefs, applyPrefsToDocument } from '../ui/prefs.js';
 import { getStrings } from '../ui/i18n.js';
-import { formatComponentTitle } from '../ui/format.js';
+import { formatComponentTitle, formatCompactIdr } from '../ui/format.js';
 import { createEmptyActiveBuildMeta } from '../ui/activeBuildBar.js';
 import { countBuildSelection } from '../ui/summaryPanel.js';
 import { showToast } from '../ui/toast.js';
@@ -58,6 +58,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     state.settingsTab = null;
     state.showcaseTab = null;
     state.model3dOverlay = null;
+    state.advisorOverlay = null;
     state.activeWindow = 'welcome';
     router.syncCleanPathForWindow('welcome');
     render.all();
@@ -69,6 +70,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     state.settingsTab = null;
     state.showcaseTab = null;
     state.model3dOverlay = null;
+    state.advisorOverlay = null;
     const safeStep = initialStep === 2 || initialStep === 3 ? initialStep : 1;
     state.onboardingPopup = {
       step: safeStep,
@@ -82,6 +84,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     render.settings();
     render.showcase();
     render.model3d();
+    render.advisor();
     render.onboardingPopup();
     render.syncBodyOverlayLock();
   }
@@ -101,6 +104,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     state.settingsTab = null;
     state.showcaseTab = null;
     state.model3dOverlay = null;
+    state.advisorOverlay = null;
     if (markCompleted && !state.onboarding.completed) {
       state.onboarding = saveOnboardingState({
         ...state.onboarding,
@@ -1023,10 +1027,215 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     state.drawer = null;
     state.modal = null;
     state.model3dOverlay = null;
+    state.advisorOverlay = null;
     store.ensureValidActiveWindow();
     router.syncUrlHashWithBuild();
     showToast(s.toastResetDone, 'info', state.prefs.lang);
     render.all();
+  }
+
+  /* ==================== Smart PC Advisor Tools (v4.1 - v4.2) ==================== */
+
+  function openAutoBuilder(triggerId = 'btn-open-autobuilder') {
+    destroyOnboardingPopup();
+    state.onboardingPopup = null;
+    state.drawer = null;
+    state.settingsTab = null;
+    state.showcaseTab = null;
+    state.model3dOverlay = null;
+    state.advisorOverlay = {
+      mode: 'autobuilder',
+      triggerId,
+      budgetIdr: 15_000_000,
+      purpose: state.onboarding.purpose || 'gaming',
+      includeMonitor: false,
+      preferCompact: false,
+    };
+    render.header();
+    render.drawer();
+    render.settings();
+    render.showcase();
+    render.model3d();
+    render.onboardingPopup();
+    render.advisor();
+    render.syncBodyOverlayLock();
+  }
+
+  function openUpgradeAdvisor(targetBuild = null, triggerId = 'btn-open-upgrade-advisor') {
+    state.drawer = null;
+    state.settingsTab = null;
+    state.showcaseTab = null;
+    state.model3dOverlay = null;
+    state.advisorOverlay = {
+      mode: 'upgrade',
+      triggerId,
+      targetBuild: targetBuild || null,
+      upgradeBudgetIdr: 7_000_000,
+      resolution: state.fpsResolution || '1080p',
+      purpose: state.onboarding.purpose || 'gaming',
+    };
+    render.header();
+    render.drawer();
+    render.settings();
+    render.showcase();
+    render.model3d();
+    render.advisor();
+    render.syncBodyOverlayLock();
+  }
+
+  async function openCompareBuilds(options = {}, triggerId = 'btn-open-compare') {
+    state.savedBuilds = loadBuilds();
+    const needsMonitors =
+      Boolean(state.build.monitor) ||
+      state.savedBuilds.some((entry) => Boolean(entry?.build?.monitor));
+    if (needsMonitors && !state.monitorsLoaded) {
+      await store.ensureMonitorsLoaded();
+      render.bannerAndFooter();
+    }
+    state.drawer = null;
+    state.settingsTab = null;
+    state.showcaseTab = null;
+    state.model3dOverlay = null;
+    state.advisorOverlay = {
+      mode: 'compare',
+      triggerId,
+      buildAKey: options.buildAKey || '__active__',
+      buildBKey: options.buildBKey || null,
+      resolution: state.fpsResolution || '1080p',
+      changedOnly: false,
+    };
+    router.syncCleanPathForWindow('compare');
+    render.header();
+    render.drawer();
+    render.settings();
+    render.showcase();
+    render.model3d();
+    render.advisor();
+    render.syncBodyOverlayLock();
+  }
+
+  function closeAdvisorOverlay() {
+    state.advisorOverlay = null;
+    router.syncCleanPathForWindow(state.activeWindow);
+    render.advisor();
+    render.syncBodyOverlayLock();
+  }
+
+  function updateAdvisorOverlay(patch) {
+    if (!state.advisorOverlay) return;
+    state.advisorOverlay = { ...state.advisorOverlay, ...patch };
+  }
+
+  async function ensureMonitorsForAdvisor() {
+    if (state.monitorsLoaded) {
+      return false;
+    }
+    await store.ensureMonitorsLoaded();
+    render.bannerAndFooter();
+    render.advisor();
+    return true;
+  }
+
+  function handleApplyAutoBuild(result) {
+    if (!result || !result.build) return;
+    const s = getStrings(state.prefs.lang);
+    const budgetTxt = formatCompactIdr(result.budgetIdr, state.prefs.lang);
+    const targetTitle = s.advisor.autoBuildTitle(budgetTxt);
+
+    requestOverwriteOrRun(targetTitle, () => {
+      const wasWelcome = state.activeWindow === 'welcome';
+      destroyWelcomeView();
+      destroyOnboardingPopup();
+      state.onboardingPopup = null;
+      state.advisorOverlay = null;
+      state.onboarding = saveOnboardingState({
+        ...state.onboarding,
+        purpose: result.purpose || state.onboarding.purpose || 'gaming',
+        completed: true,
+      });
+      store.captureBuildFeedbackSnapshot('all');
+      const sanitized = store.sanitizeBuildAgainstDb(result.build);
+      state.build = sanitized;
+      if (sanitized.monitor) {
+        const monComp = state.componentsById.get(sanitized.monitor);
+        if (monComp && FPS_RESOLUTIONS.includes(monComp.specs?.resolution)) {
+          state.fpsResolution = monComp.specs.resolution;
+        }
+      }
+      state.activeBuildMeta = {
+        source: 'custom',
+        sourceId: null,
+        name: targetTitle,
+        isRenamed: true,
+        baselineEncoded: '',
+        detachedFrom: null,
+      };
+      state.activeWindow = 'builder';
+      state.builderJustEntered = wasWelcome;
+      router.syncCleanPathForWindow('builder');
+      router.syncUrlHashWithBuild();
+      showToast(s.advisor.toastAutoApplied(budgetTxt), 'ok', state.prefs.lang);
+      render.all();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+  }
+
+  function handleApplyUpgrade(rec) {
+    if (!rec || !rec.nextBuild) return;
+    const s = getStrings(state.prefs.lang);
+    const prevBuildSnapshot = {
+      ...state.build,
+      storage: Array.isArray(state.build.storage) ? [...state.build.storage] : [],
+    };
+    const prevMetaSnapshot = { ...state.activeBuildMeta };
+
+    store.captureBuildFeedbackSnapshot('all');
+    const sanitized = store.sanitizeBuildAgainstDb(rec.nextBuild);
+    state.build = sanitized;
+    state.advisorOverlay = null;
+    store.syncActiveBuildMetaAfterEdit();
+    router.syncUrlHashWithBuild();
+
+    const firstChange = rec.changes?.[0];
+    const toComp = firstChange ? state.componentsById.get(firstChange.toId) : null;
+    const label = toComp ? formatComponentTitle(toComp) : 'Upgrade';
+
+    showToast(s.advisor.toastUpgradeApplied(label), 'ok', state.prefs.lang, 5500, {
+      actionLabel: s.advisor.undoBtn,
+      onAction: () => {
+        store.captureBuildFeedbackSnapshot('all');
+        state.build = prevBuildSnapshot;
+        state.activeBuildMeta = prevMetaSnapshot;
+        router.syncUrlHashWithBuild();
+        showToast(s.advisor.toastUpgradeUndone, 'info', state.prefs.lang);
+        render.all();
+      },
+    });
+    render.all();
+  }
+
+  function handleLoadComparedBuild(label, targetBuild) {
+    if (!targetBuild) return;
+    const s = getStrings(state.prefs.lang);
+    requestOverwriteOrRun(label, () => {
+      store.captureBuildFeedbackSnapshot('all');
+      const sanitized = store.sanitizeBuildAgainstDb(targetBuild);
+      state.build = sanitized;
+      state.advisorOverlay = null;
+      state.activeBuildMeta = {
+        source: 'custom',
+        sourceId: null,
+        name: label,
+        isRenamed: true,
+        baselineEncoded: '',
+        detachedFrom: null,
+      };
+      state.activeWindow = 'builder';
+      router.syncCleanPathForWindow('builder');
+      router.syncUrlHashWithBuild();
+      showToast(s.advisor.toastCompareLoaded(label), 'ok', state.prefs.lang);
+      render.all();
+    });
   }
 
   return {
@@ -1051,6 +1260,15 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     closeSettingsTab,
     openShowcaseTab,
     closeShowcaseTab,
+    openAutoBuilder,
+    openUpgradeAdvisor,
+    openCompareBuilds,
+    closeAdvisorOverlay,
+    updateAdvisorOverlay,
+    ensureMonitorsForAdvisor,
+    handleApplyAutoBuild,
+    handleApplyUpgrade,
+    handleLoadComparedBuild,
     openDrawer,
     closeDrawer,
     updateDrawerFilters,

@@ -1,6 +1,6 @@
-# Kontrak Antarmuka - aPart City (v4.0)
+# Kontrak Antarmuka - aPart City (v4.2)
 
-Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v4.0**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
+Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v4.2**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
 
 ---
 
@@ -10,7 +10,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 |---|---|---|
 | **Koordinator** | `README.md`, `package.json`, `.github/workflows/*.yml`, `scripts/verify-repo.mjs`, `scripts/stamp-cache-bust.mjs`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html`, `tests/onboarding.test.mjs` | Menjaga kontrak, spesifikasi desain v3.0-v3.5, CI/CD quality gates, roadmap, dokumentasi, dan integrasi lintas modul. |
 | **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand), mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
-| **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `js/logic/value.js`, `tests/logic.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
+| **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `js/logic/value.js`, `js/logic/autoBuilder.js`, `js/logic/upgradeAdvisor.js`, `js/logic/compare.js`, `tests/logic.test.mjs`, `tests/advisor.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
 | **@ui** | `css/base.css`, `css/theme.css`, `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, `css/monitors.css`, `js/main.js`, `js/state/*.js` (`store.js`, `router.js`, `actions.js`), `js/ui/*.js` (termasuk `renderController.js`, `lazyLoader.js`, `effects.js`, `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`, lazy `import()` untuk modul sekunder. |
 
@@ -545,7 +545,8 @@ Elemen landmark yang tersedia di `index.html`:
 - `#drawer-root` - **Slide-Over Catalog Drawer** dengan latar belakang buram (`backdrop-filter: blur`).
 - `#model3d-root` - **Overlay Model 3D Casing Tier 04 & Airflow** terpisah (`js/ui/model3dOverlay.js` + `js/ui/pcModel3d.js`) dengan latar buram, geometri pure-CSS `preserve-3d` akurat untuk seluruh 26 casing (8 arketipe) + siluet fallback netral, panel samping berengsel, toggle aliran udara intake/exhaust SVG 3D + legenda, serta kontrol drag & keyboard (`Arrow`, `g`/`G`, `a`/`A`, `0`/`Home`).
 - `#settings-root` - **Tab Pengaturan Penuh (Ikon Gear)** dengan latar belakang buram (`backdrop-filter: blur`), mencakup tema **Dark** (default v2.1) & **Light**, 4 aksen, kepadatan, bahasa `ID / EN`, tampilan harga, **toggle peringatan CPU tanpa iGPU (`showIgpuWarning`)**, **toggle deskripsi pengenalan komponen (`showComponentDescriptions`)**, serta tombol **Ulangi Pertanyaan Awal** dan **Buka Halaman Sambutan**.
-- `#showcase-root` - **Tab Saved Build Showcase** dengan latar belakang buram (`backdrop-filter: blur`), menampilkan seluruh komponen rakitan tersimpan dengan ilustrasi hardware/foto lokal, salin daftar belanja teks, tombol pencarian toko (**Tokopedia**, **Shopee**, **Blibli**), serta tombol buka Model 3D.
+- `#showcase-root` - **Tab Saved Build Showcase** dengan latar belakang buram (`backdrop-filter: blur`), menampilkan seluruh komponen rakitan tersimpan dengan ilustrasi hardware/foto lokal, salin daftar belanja teks, tombol pencarian toko (**Tokopedia**, **Shopee**, **Blibli**), tombol buka Model 3D, serta pintasan ke **Upgrade Advisor** dan **Compare Builds**.
+- `#advisor-root` - **Overlay Smart PC Advisor** (dimuat lazy via dynamic `import()`): **Budget Auto-Builder** (`js/ui/autoBuilderModal.js`), **Upgrade Advisor** (`js/ui/upgradeAdvisorView.js`), dan **Side-by-Side Build Compare** (`js/ui/compareView.js`), lengkap dengan Escape + focus trap + Safeguard 1 / Undo toast.
 - `#onboarding-root` - **Pop-Up Tab 3 Langkah Pertanyaan Cepat** (`js/ui/welcomeView.js` + `js/ui/onboarding.js`) di atas latar belakang buram (`backdrop-filter: blur(10px)`), berada di bawah `#modal-root`, mendukung transisi whoosh per langkah, Escape untuk menutup, focus trap, serta Safeguard 1 (`hasUnsavedBuildChanges` & tombol Pertahankan rakitanku).
 - `#modal-root` - Dialog Simpan/Kelola/Impor Build (`apart-city-builds.json`), Konfirmasi Timpa Rakitan Belum Disimpan (`confirm-overwrite`), Konfirmasi Reset, dan Salin Tautan Cadangan dengan latar buram.
 - `#toast-root` - Notifikasi umpan balik bubble pojok kanan bawah.

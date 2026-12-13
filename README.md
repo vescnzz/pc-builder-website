@@ -1,4 +1,4 @@
-# aPart City (PC Builder, Monitor Setup & FPS Calculator v4.0)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v4.2)
 
 [![CI Quality Gates](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml) [![Deploy Static Site](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml)
 
@@ -8,7 +8,13 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu penggun
 
 ---
 
-## Fitur Utama (v4.0)
+## Fitur Utama (v4.2)
+
+- **Smart PC Advisor Tools Offline 0ms (`js/logic/autoBuilder.js`, `js/logic/upgradeAdvisor.js`, `js/logic/compare.js`):**
+  - **Budget Auto-Builder (`js/ui/autoBuilderModal.js`):** Pilih chip budget cepat (`8 Jt` - `40 Jt`) atau nominal Rupiah kustom, tujuan (*Gaming*, *Editing*, *Kerja*), opsi *Sertakan Monitor* dan *Casing Ringkas SFF/Mini*, langsung merakit konfigurasi 100% kompatibel dengan alasan pemilihan setiap komponen serta estimasi FPS/daya/airflow. Dilindungi Safeguard 1 saat menerapkan ke PC Builder.
+  - **Upgrade Advisor (`js/ui/upgradeAdvisorView.js`):** Menganalisis rakitan aktif atau tersimpan sesuai budget upgrade & resolusi target, mensimulasikan upgrade tunggal (GPU, CPU, RAM, NVMe) maupun **paket otomatis GPU + PSU** saat Aturan 9 membutuhkan daya lebih besar, menampilkan bar selisih FPS sebelum/sesudah, dan 1-klik **Terapkan Upgrade** dengan tombol **Urungkan (Undo)** di notifikasi toast.
+  - **Side-by-Side Build Compare (`js/ui/compareView.js`):** Bandingkan rakitan aktif, build tersimpan, atau preset manapun secara berdampingan (harga, rata-rata FPS 16 game, konsumsi daya, skor aliran udara, kompatibilitas, dan diff per slot) dengan tata letak responsif 2 kolom desktop / kartu bertumpuk di mobile `375x812`.
+  - Seluruh 3 tampilan Advisor dimuat secara lazy via dynamic `import()` (`js/ui/lazyLoader.js`) di `#advisor-root`.
 
 - **Compatibility Engine v2 (13 Aturan) & Skor Nilai Performa per Rupiah (`js/logic/compatibility.js`, `js/logic/value.js`):**
   - Menambahkan 3 aturan kecocokan fisik & platform nyata: **Aturan 11 (`psu-case-form-factor`)** mencegah PSU ATX masuk casing SFX-only (seperti Fractal Terra, Lian Li A4-H2O, NZXT H1 V2), **Aturan 12 (`cooler-case-radiator`)** mengecek ukuran radiator AIO (`240` / `280` / `360 mm`) terhadap dukungan top/front casing, dan **Aturan 13 (`cpu-ram-memory-type`)** mengecek tipe memori CPU vs RAM bahkan sebelum motherboard dipilih.
@@ -115,11 +121,11 @@ npm run ci
 
 GitHub Actions menjalankan kedua gerbang otomatis ini pada setiap push dan pull request ke `main` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)), dan secara otomatis merakit bundle statis dengan cache-busting `?v=<git-sha>` ke GitHub Pages saat seluruh pemeriksaan lulus ([`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml)).
 
-### Pengujian Lengkap di Browser (Suites 1-11)
+### Pengujian Lengkap di Browser (Suites 1-12)
 Jalankan static server lokal seperti di atas, lalu buka:
 `http://localhost:8000/tests/test.html`
 
-Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
+Halaman tersebut menjalankan **Suites 1-12** langsung di browser:
 - **Suites 1-5:** konstanta & estimasi daya, aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/parts-core.json` (319 item) + `data/monitors.json` (22 monitor), serta kalkulator estimasi FPS 16 game.
 - **Suite 6:** `DEFAULT_PREFS` (`dark` + `cyan` default), 5 state `#active-build-window`, sanitasi path foto `assets/parts/`, dan validitas `assets/parts/manifest.json`.
 - **Suite 7:** modul `js/logic/airflow.js`, spesifikasi fisik seluruh 26 casing di katalog, serta state *Untitled build* dan inline rename pada `#active-build-window`.
@@ -127,6 +133,7 @@ Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
 - **Suite 9:** 8 GPU Workstation & CPU X3D, kalibrasi harga marketplace v3.3, round-trip Monitor (`#build=...;mon:...`, `storage`, `hasUnsavedBuildChanges`, `resolveRecommendedMonitorProfile`), dan disiplin kamus UI bebas tanda kurung & em dash.
 - **Suite 10:** arsitektur modular v3.4 (`createCatalogManager` on-demand + deduplikasi fetch, `js/state/router.js` clean SPA paths & `mon:` detection, `js/ui/lazyLoader.js` dynamic `import()`, serta paritas kunci ID/EN & 4 `STARTER_PRESETS`).
 - **Suite 11:** Compatibility Rules 11-13 (`psu-case-form-factor`, `cooler-case-radiator`, `cpu-ram-memory-type`) dan modul nilai Performa per Rupiah `js/logic/value.js`.
+- **Suite 12:** Smart PC Advisor (`generateBudgetBuild`, `recommendUpgrades` termasuk paket GPU+PSU & iGPU rig, dan `compareBuilds` diff 9 slot & 16 game).
 
 ---
 
@@ -158,7 +165,8 @@ Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
 │   ├── overlays.css
 │   ├── fps.css
 │   ├── welcome.css
-│   └── monitors.css
+│   ├── monitors.css
+│   └── advisor.css
 ├── data/
 │   ├── parts-core.json
 │   └── monitors.json
@@ -179,10 +187,13 @@ Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
 │   │   └── actions.js
 │   ├── logic/
 │   │   ├── airflow.js
+│   │   ├── autoBuilder.js
+│   │   ├── compare.js
 │   │   ├── constants.js
 │   │   ├── compatibility.js
 │   │   ├── power.js
 │   │   ├── fps.js
+│   │   ├── upgradeAdvisor.js
 │   │   └── value.js
 │   ├── share/
 │   │   ├── buildCodec.js
@@ -218,6 +229,7 @@ Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
 ├── mockup/
 │   └── index.html
 └── tests/
+    ├── advisor.test.mjs
     ├── logic.test.mjs
     ├── onboarding.test.mjs
     ├── share.test.mjs
