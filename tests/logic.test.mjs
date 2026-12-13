@@ -24,13 +24,23 @@ import {
   FPS_QUALITIES,
   FPS_RESOLUTIONS,
   canCalculateFps,
-  estimateFps
+  estimateFps,
+  getGpuScore,
+  getCpuScore
 } from "../js/logic/fps.js";
 import {
   AIRFLOW_RATINGS,
   calculateCaseVolumeLiters,
   estimateAirflow
 } from "../js/logic/airflow.js";
+import {
+  VALUE_CATEGORIES,
+  getPerformanceTier,
+  getComponentPerformanceScore,
+  computeRawValueIndex,
+  evaluateCategoryValue,
+  getComponentValueInfo
+} from "../js/logic/value.js";
 import { mergeCatalogDatabases } from "../js/data/catalogLoader.js";
 
 /**
@@ -2196,5 +2206,203 @@ describe("airflow.js - calculateCaseVolumeLiters() & estimateAirflow()", () => {
     assert.equal(fromObj.factors.clearancePenalty, 21);
     assert.equal(fromObj.score, 79);
     assert.equal(fromObj.rating, "great");
+  });
+});
+
+describe("Compatibility v2 - Aturan 11-13 (PSU form factor, AIO radiator, CPU-RAM memory type)", () => {
+  it("Aturan 11: psu-case-form-factor memblokir PSU ATX di casing SFX-only dan meloloskan SFX & dual-support", () => {
+    for (const sfxCase of ["case-fractal-design-terra", "case-lian-li-a4-h2o", "case-nzxt-h1-v2"]) {
+      const fail = checkCompatibility(
+        { ...createEmptyBuild(), psu: "psu-msi-mag-a750gl-pcie5", case: sfxCase },
+        CATALOG_DB
+      );
+      const issue = fail.issues.find((i) => i.id === "psu-case-form-factor");
+      assert.ok(issue, `ATX PSU harus error di ${sfxCase}`);
+      assert.equal(issue.severity, "error");
+      assert.deepEqual(issue.parts, ["psu-msi-mag-a750gl-pcie5", sfxCase]);
+
+      const pass = checkCompatibility(
+        { ...createEmptyBuild(), psu: "psu-corsair-sf750-platinum", case: sfxCase },
+        CATALOG_DB
+      );
+      assert.equal(pass.issues.some((i) => i.id === "psu-case-form-factor"), false);
+    }
+
+    const dualPass = checkCompatibility(
+      { ...createEmptyBuild(), psu: "psu-msi-mag-a750gl-pcie5", case: "case-asus-prime-ap201" },
+      CATALOG_DB
+    );
+    assert.equal(dualPass.issues.length, 0);
+
+    const psuOpts = filterCompatibleOptions(
+      "psu",
+      { ...createEmptyBuild(), case: "case-fractal-design-terra" },
+      CATALOG_DB
+    );
+    const byId = new Map(psuOpts.map((o) => [o.component.id, o]));
+    assert.equal(byId.get("psu-msi-mag-a750gl-pcie5").compatible, false);
+    assert.equal(byId.get("psu-corsair-sf750-platinum").compatible, true);
+  });
+
+  it("Aturan 12: cooler-case-radiator memeriksa ukuran radiator AIO terhadap top/front casing", () => {
+    const tooLarge = checkCompatibility(
+      { ...createEmptyBuild(), cooler: "cool-deepcool-lt720-360", case: "case-lian-li-a4-h2o" },
+      CATALOG_DB
+    );
+    const issue360 = tooLarge.issues.find((i) => i.id === "cooler-case-radiator");
+    assert.ok(issue360);
+    assert.equal(issue360.severity, "error");
+    assert.deepEqual(issue360.parts, ["cool-deepcool-lt720-360", "case-lian-li-a4-h2o"]);
+
+    const ok240 = checkCompatibility(
+      { ...createEmptyBuild(), cooler: "cool-arctic-liquid-freezer-iii-240", case: "case-lian-li-a4-h2o" },
+      CATALOG_DB
+    );
+    assert.equal(ok240.issues.length, 0);
+
+    const noRadCase = checkCompatibility(
+      { ...createEmptyBuild(), cooler: "cool-arctic-liquid-freezer-iii-240", case: "case-fractal-design-terra" },
+      CATALOG_DB
+    );
+    assert.ok(noRadCase.issues.some((i) => i.id === "cooler-case-radiator" && i.severity === "error"));
+
+    const ok360 = checkCompatibility(
+      { ...createEmptyBuild(), cooler: "cool-deepcool-lt720-360", case: "case-lian-li-lancool-216" },
+      CATALOG_DB
+    );
+    assert.equal(ok360.issues.length, 0);
+
+    // Air cooler tidak memicu Aturan 12
+    const airOk = checkCompatibility(
+      { ...createEmptyBuild(), cooler: "cool-noctua-nh-l9a-am4", case: "case-fractal-design-terra" },
+      CATALOG_DB
+    );
+    assert.equal(airOk.issues.length, 0);
+  });
+
+  it("Aturan 13: cpu-ram-memory-type memeriksa tipe memori CPU vs RAM bahkan sebelum motherboard dipilih", () => {
+    const am5WithDdr4 = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-7600", ram: "ram-kingston-fury-beast-16gb-ddr4-3200" },
+      CATALOG_DB
+    );
+    const issueAm5 = am5WithDdr4.issues.find((i) => i.id === "cpu-ram-memory-type");
+    assert.ok(issueAm5);
+    assert.equal(issueAm5.severity, "error");
+    assert.deepEqual(issueAm5.parts, ["cpu-amd-ryzen-5-7600", "ram-kingston-fury-beast-16gb-ddr4-3200"]);
+
+    const am4WithDdr5 = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-5600", ram: "ram-gskill-flare-x5-32gb-ddr5-6000" },
+      CATALOG_DB
+    );
+    assert.ok(am4WithDdr5.issues.some((i) => i.id === "cpu-ram-memory-type" && i.severity === "error"));
+
+    // Intel LGA1700 mendukung DDR4 dan DDR5
+    const intelDdr4 = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-intel-core-i5-13400f", ram: "ram-kingston-fury-beast-16gb-ddr4-3200" },
+      CATALOG_DB
+    );
+    const intelDdr5 = checkCompatibility(
+      { ...createEmptyBuild(), cpu: "cpu-intel-core-i5-13400f", ram: "ram-gskill-flare-x5-32gb-ddr5-6000" },
+      CATALOG_DB
+    );
+    assert.equal(intelDdr4.issues.some((i) => i.id === "cpu-ram-memory-type"), false);
+    assert.equal(intelDdr5.issues.some((i) => i.id === "cpu-ram-memory-type"), false);
+  });
+
+  it("melengkapi seluruh 26 casing dan 9 AIO cooler di parts-core.json dengan spesifikasi fisik fit v4.0", () => {
+    const cases = CATALOG_DB.components.filter((c) => c.category === "case");
+    const aios = CATALOG_DB.components.filter((c) => c.category === "cooler" && c.specs?.type === "aio");
+    assert.equal(cases.length, 26);
+    assert.equal(aios.length, 9);
+
+    for (const c of cases) {
+      assert.ok(
+        Array.isArray(c.specs.psu_form_factors_supported) && c.specs.psu_form_factors_supported.length > 0,
+        `${c.id} wajib punya psu_form_factors_supported`
+      );
+      assert.ok(
+        c.specs.radiator_support_mm &&
+          Array.isArray(c.specs.radiator_support_mm.top) &&
+          Array.isArray(c.specs.radiator_support_mm.front),
+        `${c.id} wajib punya radiator_support_mm { top, front }`
+      );
+    }
+    for (const aio of aios) {
+      assert.ok([240, 280, 360].includes(aio.specs.radiator_mm), `${aio.id} radiator_mm tidak valid`);
+    }
+  });
+});
+
+describe("js/logic/value.js - Performance-per-Rupiah scoring & Best Value flags", () => {
+  it("mengekspor VALUE_CATEGORIES beku dan memakai ulang skor benchmark dari fps.js secara monoton", () => {
+    assert.deepEqual(VALUE_CATEGORIES, ["cpu", "gpu"]);
+    assert.equal(Object.isFrozen(VALUE_CATEGORIES), true);
+    assert.equal(getPerformanceTier("gpu", 100), "1080p");
+    assert.equal(getPerformanceTier("gpu", 172), "1440p");
+    assert.equal(getPerformanceTier("gpu", 260), "4k");
+    assert.equal(getPerformanceTier("cpu", 100), "entry");
+    assert.equal(getPerformanceTier("cpu", 135), "mid");
+    assert.equal(getPerformanceTier("cpu", 172), "high");
+
+    const sampleGpuCheap = {
+      id: "gpu-val-cheap",
+      category: "gpu",
+      brand: "Test",
+      name: "RTX 4060 Cheap",
+      price_idr: 4500000,
+      specs: { chipset: "RTX 4060", vram_gb: 8, tgp_w: 115, length_mm: 240 }
+    };
+    const sampleGpuPricy = {
+      ...sampleGpuCheap,
+      id: "gpu-val-pricy",
+      name: "RTX 4060 Pricy",
+      price_idr: 6000000
+    };
+    const sampleGpuUnpriced = { ...sampleGpuCheap, id: "gpu-val-null", price_idr: null };
+
+    assert.equal(getComponentPerformanceScore(sampleGpuCheap), getGpuScore(sampleGpuCheap));
+    assert.ok(computeRawValueIndex(sampleGpuCheap) > computeRawValueIndex(sampleGpuPricy));
+    assert.equal(computeRawValueIndex(sampleGpuUnpriced), null);
+
+    const valMap = evaluateCategoryValue("gpu", [sampleGpuCheap, sampleGpuPricy, sampleGpuUnpriced]);
+    assert.equal(valMap.size, 2);
+    assert.equal(valMap.get("gpu-val-cheap").valueScore, 100);
+    assert.equal(valMap.get("gpu-val-cheap").isBestValue, true);
+    assert.equal(valMap.get("gpu-val-pricy").isBestValue, false);
+    assert.equal(valMap.has("gpu-val-null"), false);
+    assert.equal(evaluateCategoryValue("ram", CATALOG_DB).size, 0);
+  });
+
+  it("menghasilkan skor 1..100 dan badge Best Value terkendali pada seluruh CPU & GPU katalog nyata", () => {
+    for (const cat of VALUE_CATEGORIES) {
+      const map = evaluateCategoryValue(cat, CATALOG_DB);
+      const pricedItems = CATALOG_DB.components.filter(
+        (c) => c.category === cat && typeof c.price_idr === "number" && c.price_idr > 0
+      );
+      assert.equal(map.size, pricedItems.length);
+
+      let maxScore = 0;
+      let bestCount = 0;
+      for (const info of map.values()) {
+        assert.ok(Number.isInteger(info.valueScore) && info.valueScore >= 1 && info.valueScore <= 100);
+        if (info.valueScore > maxScore) maxScore = info.valueScore;
+        if (info.isBestValue) bestCount += 1;
+      }
+      assert.equal(maxScore, 100);
+      assert.ok(bestCount >= 2 && bestCount <= 6, `${cat} bestCount=${bestCount} harus selektif (2..6)`);
+    }
+
+    // Workstation GPU tidak boleh mendapat badge gaming Best Value
+    const gpuMap = evaluateCategoryValue("gpu", CATALOG_DB);
+    const wsGpus = CATALOG_DB.components.filter((c) => c.category === "gpu" && c.specs?.workstation === true);
+    for (const ws of wsGpus) {
+      const info = gpuMap.get(ws.id);
+      assert.ok(info, `${ws.id} tetap punya valueScore`);
+      assert.equal(info.isBestValue, false, `${ws.id} workstation tidak boleh diberi badge gaming Best Value`);
+    }
+
+    const r5600 = CATALOG_DB.components.find((c) => c.id === "cpu-amd-ryzen-5-5600");
+    const singleInfo = getComponentValueInfo(r5600, CATALOG_DB);
+    assert.ok(singleInfo && singleInfo.perfScore === getCpuScore(r5600));
   });
 });

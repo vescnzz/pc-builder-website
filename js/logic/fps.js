@@ -338,7 +338,7 @@ function formatName(comp) {
  * @param {object} gpu
  * @returns {number}
  */
-function getGpuScore(gpu) {
+export function getGpuScore(gpu) {
   const chipsetKey = normalizeKey(gpu?.specs?.chipset);
   const vram =
     typeof gpu?.specs?.vram_gb === "number" && Number.isFinite(gpu.specs.vram_gb)
@@ -391,7 +391,7 @@ function getIgpuProfile(cpu) {
  * @param {object} cpu
  * @returns {number}
  */
-function getCpuScore(cpu) {
+export function getCpuScore(cpu) {
   const nameKey = normalizeKey(cpu?.name);
   if (nameKey && CPU_SCORES[nameKey] !== undefined) {
     return CPU_SCORES[nameKey];

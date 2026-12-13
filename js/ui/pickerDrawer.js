@@ -11,6 +11,7 @@
 
 import { MAX_STORAGE_ITEMS } from '../logic/constants.js';
 import { filterCompatibleOptions } from '../logic/compatibility.js';
+import { VALUE_CATEGORIES, evaluateCategoryValue } from '../logic/value.js';
 import { el, clearEl, createIcon } from './dom.js';
 import { createPartVisual } from './partArt.js';
 import { getStrings } from './i18n.js';
@@ -42,13 +43,16 @@ function getFocusableElements(container) {
   );
 }
 
-function applyDrawerFilters(evaluatedOptions, filters, priceMode) {
+function applyDrawerFilters(evaluatedOptions, filters, priceMode, valueMap = null) {
   const query = (filters.query || '').trim().toLowerCase();
   const brand = filters.brand || 'all';
   const quickChip = filters.quickChip || 'all';
   const onlyCompatible = Boolean(filters.onlyCompatible);
   let sort = filters.sort || 'compatible-first';
-  if (priceMode === 'off' && (sort === 'price-asc' || sort === 'price-desc')) {
+  if (priceMode === 'off' && (sort === 'price-asc' || sort === 'price-desc' || sort === 'best-value')) {
+    sort = 'compatible-first';
+  }
+  if (!valueMap && sort === 'best-value') {
     sort = 'compatible-first';
   }
 
@@ -67,6 +71,18 @@ function applyDrawerFilters(evaluatedOptions, filters, priceMode) {
     const priceB = typeof b.component.price_idr === 'number' ? b.component.price_idr : Number.MAX_SAFE_INTEGER;
 
     switch (sort) {
+      case 'best-value': {
+        const valA = valueMap ? valueMap.get(a.component.id) : null;
+        const valB = valueMap ? valueMap.get(b.component.id) : null;
+        const rawA = valA ? valA.rawValue : -1;
+        const rawB = valB ? valB.rawValue : -1;
+        if (rawB !== rawA) return rawB - rawA;
+        if (a.compatible !== b.compatible) return a.compatible ? -1 : 1;
+        const perfA = valA ? valA.perfScore : -1;
+        const perfB = valB ? valB.perfScore : -1;
+        if (perfB !== perfA) return perfB - perfA;
+        return priceA !== priceB ? priceA - priceB : titleA.localeCompare(titleB, 'id-ID');
+      }
       case 'price-asc':
         return priceA !== priceB ? priceA - priceB : titleA.localeCompare(titleB, 'id-ID');
       case 'price-desc':
@@ -92,6 +108,7 @@ function renderCatalogRows(listMount, countEl, props) {
     category,
     build,
     evaluatedOptions,
+    valueMap,
     filters,
     prefs,
     storageReplaceIndex,
@@ -101,7 +118,8 @@ function renderCatalogRows(listMount, countEl, props) {
   } = props;
 
   const s = getStrings(prefs.lang);
-  const filtered = applyDrawerFilters(evaluatedOptions, filters, prefs.priceMode);
+  const showValue = prefs.priceMode !== 'off' && Boolean(valueMap);
+  const filtered = applyDrawerFilters(evaluatedOptions, filters, prefs.priceMode, showValue ? valueMap : null);
 
   if (countEl) {
     countEl.textContent = s.drawerShowing(filtered.length, evaluatedOptions.length);
@@ -256,6 +274,7 @@ function renderCatalogRows(listMount, countEl, props) {
       const priceText = formatOptionalPrice(component.price_idr, prefs.priceMode, prefs.lang);
       const partTitle = formatComponentTitle(component);
       const marketLinks = getMarketplaceLinks(component);
+      const valueInfo = showValue && valueMap ? valueMap.get(component.id) : null;
 
       const rowClass = [
         'catalog-row',
@@ -283,6 +302,18 @@ function renderCatalogRows(listMount, countEl, props) {
                 { className: 'catalog-row-head' },
                 el('span', { className: 'catalog-brand' }, component.brand),
                 el('h3', { className: 'catalog-name' }, component.name),
+                valueInfo?.isBestValue
+                  ? el(
+                      'span',
+                      {
+                        className: 'value-badge',
+                        'aria-label': s.badgeBestValueAria(valueInfo.valueScore),
+                        title: s.badgeBestValueAria(valueInfo.valueScore),
+                      },
+                      createIcon('trendingUp', 12),
+                      s.badgeBestValue,
+                    )
+                  : null,
               ),
               el(
                 'ul',
@@ -369,6 +400,8 @@ export function renderPickerDrawer(root, drawerState, props) {
       ? { replaceIndex: storageReplaceIndex }
       : undefined;
   const evaluatedOptions = filterCompatibleOptions(category, build, db, filterOpts);
+  const supportsValue = prefs.priceMode !== 'off' && VALUE_CATEGORIES.includes(category);
+  const valueMap = supportsValue ? evaluateCategoryValue(category, db) : null;
 
   const brands = Array.from(
     new Set(evaluatedOptions.map((o) => o.component.brand).filter(Boolean)),
@@ -388,6 +421,7 @@ export function renderPickerDrawer(root, drawerState, props) {
       category,
       build,
       evaluatedOptions,
+      valueMap,
       filters: nextFilters,
       prefs: nextPrefs,
       storageReplaceIndex,
@@ -426,6 +460,11 @@ export function renderPickerDrawer(root, drawerState, props) {
   const sortOptions = [
     el('option', { value: 'compatible-first', selected: filters.sort === 'compatible-first' }, s.drawerSortCompat),
   ];
+  if (supportsValue) {
+    sortOptions.push(
+      el('option', { value: 'best-value', selected: filters.sort === 'best-value' }, s.drawerSortBestValue),
+    );
+  }
   if (prefs.priceMode !== 'off') {
     sortOptions.push(
       el('option', { value: 'price-asc', selected: filters.sort === 'price-asc' }, s.drawerSortPriceAsc),

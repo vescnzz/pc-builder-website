@@ -158,6 +158,22 @@ function verifyCatalogAndManifest() {
       if (!sp.fan_slots || typeof sp.fan_slots !== "object") {
         fail("catalog", `Case ${item.id} missing fan_slots`);
       }
+      if (!Array.isArray(sp.psu_form_factors_supported) || sp.psu_form_factors_supported.length === 0) {
+        fail("catalog", `Case ${item.id} missing psu_form_factors_supported`);
+      }
+      if (
+        !sp.radiator_support_mm ||
+        !Array.isArray(sp.radiator_support_mm.top) ||
+        !Array.isArray(sp.radiator_support_mm.front)
+      ) {
+        fail("catalog", `Case ${item.id} missing radiator_support_mm { top, front }`);
+      }
+    }
+
+    if (item.category === "cooler" && item.specs?.type === "aio") {
+      if (![240, 280, 360].includes(item.specs?.radiator_mm)) {
+        fail("catalog", `AIO cooler ${item.id} missing valid radiator_mm (240/280/360)`);
+      }
     }
   }
 

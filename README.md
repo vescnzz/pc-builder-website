@@ -1,14 +1,18 @@
-# aPart City (PC Builder, Monitor Setup & FPS Calculator v3.5)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v4.0)
 
 [![CI Quality Gates](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml) [![Deploy Static Site](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml)
 
-Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC dan memilih monitor secara statis dan offline, diawali **Halaman Sambutan + Intro 1,5 Detik `"Make it yourself"` + Slideshow SVG 4-Slide & Pop-Up Tab 3 Langkah Pertanyaan Cepat** dengan proteksi rakitan belum disimpan, dilanjutkan meja kerja **PC Builder** 4-Tier (10 aturan kompatibilitas otomatis, perkiraan konsumsi daya & PSU, harga marketplace online Indonesia, **pictures-first Live Build Hero**, **Tier 04 Embedded 3D Casing & Skor Airflow**), tab **Monitor Setup** (22 monitor dengan sinkronisasi resolusi), serta **Kalkulator Estimasi FPS 16 game**.
+Aplikasi web **aPart City** (dukungan bahasa **ID / EN**) untuk membantu pengguna merakit PC dan memilih monitor secara statis dan offline, diawali **Halaman Sambutan + Intro 1,5 Detik `"Make it yourself"` + Slideshow SVG 4-Slide & Pop-Up Tab 3 Langkah Pertanyaan Cepat** dengan proteksi rakitan belum disimpan, dilanjutkan meja kerja **PC Builder** 4-Tier (**13 aturan kompatibilitas otomatis**, perkiraan konsumsi daya & PSU, skor nilai **Performa per Rupiah** di katalog CPU/GPU, harga marketplace online Indonesia, **pictures-first Live Build Hero**, **Tier 04 Embedded 3D Casing & Skor Airflow**), tab **Monitor Setup** (22 monitor dengan sinkronisasi resolusi), serta **Kalkulator Estimasi FPS 16 game**.
 
 > **Catatan Data:** Seluruh **341 item** kini dipisah menjadi [`data/parts-core.json`](./data/parts-core.json) (319 komponen inti PC termasuk 8 GPU Workstation Quadro/RTX Ada/Radeon PRO dan 26 casing berspesifikasi fisik lengkap) dan [`data/monitors.json`](./data/monitors.json) (22 monitor, dimuat lazy on-demand via `js/data/catalogLoader.js`). Semua item berstatus `sample` dengan kalibrasi harga rata-rata Official Store / Box Resmi marketplace online Indonesia (non-scraping, non-afiliasi). Tautan beli langsung/afiliasi (`buy_url: null`) disiapkan untuk pembaruan berikutnya, sementara tombol pencarian live ke Tokopedia, Shopee, dan Blibli tersedia otomatis. Lihat [docs/DATA_GUIDE.md](./docs/DATA_GUIDE.md), [assets/parts/README.md](./assets/parts/README.md), [docs/ROADMAP.md](./docs/ROADMAP.md), dan [docs/SKILLS_CURATION.md](./docs/SKILLS_CURATION.md).
 
 ---
 
-## Fitur Utama (v3.4)
+## Fitur Utama (v4.0)
+
+- **Compatibility Engine v2 (13 Aturan) & Skor Nilai Performa per Rupiah (`js/logic/compatibility.js`, `js/logic/value.js`):**
+  - Menambahkan 3 aturan kecocokan fisik & platform nyata: **Aturan 11 (`psu-case-form-factor`)** mencegah PSU ATX masuk casing SFX-only (seperti Fractal Terra, Lian Li A4-H2O, NZXT H1 V2), **Aturan 12 (`cooler-case-radiator`)** mengecek ukuran radiator AIO (`240` / `280` / `360 mm`) terhadap dukungan top/front casing, dan **Aturan 13 (`cpu-ram-memory-type`)** mengecek tipe memori CPU vs RAM bahkan sebelum motherboard dipilih.
+  - Modul murni `js/logic/value.js` menghitung rasio **Performa per Rupiah** langsung dari skor benchmark `js/logic/fps.js` tanpa duplikasi rumus, menampilkan opsi urut **Nilai Terbaik / Best Value** dan lencana ringkas **Paling Worth It / Best Value** di drawer katalog CPU & GPU (otomatis tersembunyi saat harga dimatikan).
 
 - **Arsitektur Modular, Data Split & Dynamic `import()` Lazy Loading (v3.4):**
   - **7 Stylesheet Modular:** `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, dan `css/monitors.css` (seluruh warna tetap terpusat di `css/theme.css`).
@@ -111,17 +115,18 @@ npm run ci
 
 GitHub Actions menjalankan kedua gerbang otomatis ini pada setiap push dan pull request ke `main` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)), dan secara otomatis merakit bundle statis dengan cache-busting `?v=<git-sha>` ke GitHub Pages saat seluruh pemeriksaan lulus ([`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml)).
 
-### Pengujian Lengkap di Browser (Suites 1-10)
+### Pengujian Lengkap di Browser (Suites 1-11)
 Jalankan static server lokal seperti di atas, lalu buka:
 `http://localhost:8000/tests/test.html`
 
-Halaman tersebut menjalankan **Suites 1-10** langsung di browser:
-- **Suites 1-5:** konstanta & estimasi daya, 10 aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/parts-core.json` (319 item) + `data/monitors.json` (22 monitor), serta kalkulator estimasi FPS 16 game.
+Halaman tersebut menjalankan **Suites 1-11** langsung di browser:
+- **Suites 1-5:** konstanta & estimasi daya, aturan kompatibilitas & filter, codec URL hash & `localStorage`, integrasi `data/parts-core.json` (319 item) + `data/monitors.json` (22 monitor), serta kalkulator estimasi FPS 16 game.
 - **Suite 6:** `DEFAULT_PREFS` (`dark` + `cyan` default), 5 state `#active-build-window`, sanitasi path foto `assets/parts/`, dan validitas `assets/parts/manifest.json`.
 - **Suite 7:** modul `js/logic/airflow.js`, spesifikasi fisik seluruh 26 casing di katalog, serta state *Untitled build* dan inline rename pada `#active-build-window`.
 - **Suite 8:** `js/ui/onboarding.js` (`hasUnsavedBuildChanges`, persistensi, patch preferensi, routing), 9 `ONBOARDING_PRESETS` (0 issue kompatibilitas & PSU aman), resolusi preset per tujuan, lokalisasi active bar, dan paritas kamus v3.2.
 - **Suite 9:** 8 GPU Workstation & CPU X3D, kalibrasi harga marketplace v3.3, round-trip Monitor (`#build=...;mon:...`, `storage`, `hasUnsavedBuildChanges`, `resolveRecommendedMonitorProfile`), dan disiplin kamus UI bebas tanda kurung & em dash.
-- **Suite 10:** arsitektur modular v3.4 (`createCatalogManager` on-demand + deduplikasi fetch, `js/state/router.js` clean SPA paths & `mon:` detection, serta `js/ui/lazyLoader.js` dynamic `import()` cache & skeleton aksesibel).
+- **Suite 10:** arsitektur modular v3.4 (`createCatalogManager` on-demand + deduplikasi fetch, `js/state/router.js` clean SPA paths & `mon:` detection, `js/ui/lazyLoader.js` dynamic `import()`, serta paritas kunci ID/EN & 4 `STARTER_PRESETS`).
+- **Suite 11:** Compatibility Rules 11-13 (`psu-case-form-factor`, `cooler-case-radiator`, `cpu-ram-memory-type`) dan modul nilai Performa per Rupiah `js/logic/value.js`.
 
 ---
 
@@ -177,7 +182,8 @@ Halaman tersebut menjalankan **Suites 1-10** langsung di browser:
 │   │   ├── constants.js
 │   │   ├── compatibility.js
 │   │   ├── power.js
-│   │   └── fps.js
+│   │   ├── fps.js
+│   │   └── value.js
 │   ├── share/
 │   │   ├── buildCodec.js
 │   │   └── storage.js

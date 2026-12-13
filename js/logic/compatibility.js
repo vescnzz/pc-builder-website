@@ -1,5 +1,5 @@
 /**
- * Mesin pengecekan kompatibilitas 10 aturan dan pemfilteran kandidat komponen.
+ * Mesin pengecekan kompatibilitas 13 aturan dan pemfilteran kandidat komponen.
  * Modul murni ES module tanpa ketergantungan DOM.
  */
 
@@ -95,7 +95,7 @@ function normalizeBuild(build) {
 }
 
 /**
- * Mengecek 10 aturan kompatibilitas pada sebuah build.
+ * Mengecek 13 aturan kompatibilitas pada sebuah build.
  * Hanya mengecek pasangan yang kedua sisinya sudah dipilih (kecuali aturan 10
  * untuk CPU tanpa iGPU saat GPU belum dipilih). Bagian belum dipilih tidak
  * menimbulkan error.
@@ -298,6 +298,76 @@ export function checkCompatibility(build, db) {
       parts: [cpu.id],
       message: `Prosesor ${formatName(cpu)} tidak memiliki grafis bawaan dan kartu grafis belum dipilih. Tambahkan GPU agar PC dapat menampilkan gambar ke monitor.`
     });
+  }
+
+  // 11. PSU form factor vs Case supported PSU form factors
+  if (
+    psu &&
+    caseComp &&
+    typeof psu.specs?.form_factor === "string" &&
+    psu.specs.form_factor.length > 0 &&
+    Array.isArray(caseComp.specs?.psu_form_factors_supported) &&
+    caseComp.specs.psu_form_factors_supported.length > 0
+  ) {
+    const supportedPsu = caseComp.specs.psu_form_factors_supported;
+    if (!supportedPsu.includes(psu.specs.form_factor)) {
+      issues.push({
+        id: "psu-case-form-factor",
+        severity: "error",
+        parts: [psu.id, caseComp.id],
+        message: `Ukuran PSU ${formatName(psu)} ${psu.specs.form_factor} tidak cocok dengan casing ${formatName(caseComp)} yang mendukung PSU ${supportedPsu.join(", ")}.`
+      });
+    }
+  }
+
+  // 12. AIO radiator size vs Case radiator support (top or front)
+  if (
+    cooler &&
+    caseComp &&
+    cooler.specs?.type === "aio" &&
+    typeof cooler.specs?.radiator_mm === "number" &&
+    Number.isFinite(cooler.specs.radiator_mm) &&
+    caseComp.specs?.radiator_support_mm &&
+    typeof caseComp.specs.radiator_support_mm === "object"
+  ) {
+    const radSupport = caseComp.specs.radiator_support_mm;
+    const topList = Array.isArray(radSupport.top) ? radSupport.top : [];
+    const frontList = Array.isArray(radSupport.front) ? radSupport.front : [];
+    const supportedRadiators = Array.from(new Set([...topList, ...frontList])).filter(
+      (v) => typeof v === "number" && Number.isFinite(v)
+    );
+    if (!supportedRadiators.includes(cooler.specs.radiator_mm)) {
+      const sorted = [...supportedRadiators].sort((a, b) => a - b);
+      const supportText =
+        sorted.length > 0
+          ? `yang mendukung radiator ${sorted.join(", ")} mm`
+          : "yang tidak mendukung radiator AIO 240 mm ke atas";
+      issues.push({
+        id: "cooler-case-radiator",
+        severity: "error",
+        parts: [cooler.id, caseComp.id],
+        message: `Radiator AIO ${formatName(cooler)} ${cooler.specs.radiator_mm} mm tidak muat pada casing ${formatName(caseComp)} ${supportText}.`
+      });
+    }
+  }
+
+  // 13. CPU supported memory types vs RAM type (active even before motherboard is chosen)
+  if (
+    cpu &&
+    ram &&
+    Array.isArray(cpu.specs?.memory_types) &&
+    cpu.specs.memory_types.length > 0 &&
+    typeof ram.specs?.type === "string" &&
+    ram.specs.type.length > 0
+  ) {
+    if (!cpu.specs.memory_types.includes(ram.specs.type)) {
+      issues.push({
+        id: "cpu-ram-memory-type",
+        severity: "error",
+        parts: [cpu.id, ram.id],
+        message: `Tipe RAM ${formatName(ram)} ${ram.specs.type} tidak didukung prosesor ${formatName(cpu)} yang mendukung ${cpu.specs.memory_types.join(", ")}.`
+      });
+    }
   }
 
   return { issues };

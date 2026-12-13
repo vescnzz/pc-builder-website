@@ -254,17 +254,29 @@ export function formatSpecsChips(comp, lang = 'id') {
     case 'psu':
       return [`${s.wattage}W`, s.efficiency, s.form_factor].filter(Boolean);
 
-    case 'case':
+    case 'case': {
+      const radTop = Array.isArray(s.radiator_support_mm?.top) ? s.radiator_support_mm.top : [];
+      const radFront = Array.isArray(s.radiator_support_mm?.front) ? s.radiator_support_mm.front : [];
+      const maxRad = [...radTop, ...radFront].reduce((m, v) => (typeof v === 'number' && v > m ? v : m), 0);
       return [
         Array.isArray(s.form_factors_supported) ? s.form_factors_supported.join('/') : null,
+        Array.isArray(s.psu_form_factors_supported) && s.psu_form_factors_supported.length > 0
+          ? `PSU ${s.psu_form_factors_supported.join('/')}`
+          : null,
         `GPU <= ${s.max_gpu_length_mm}mm`,
         `Cooler <= ${s.max_cooler_height_mm}mm`,
+        maxRad > 0 ? `AIO <= ${maxRad}mm` : null,
       ].filter(Boolean);
+    }
 
     case 'cooler':
       return [
         s.type === 'aio' ? (en ? 'AIO Liquid' : 'Liquid AIO') : (en ? 'Air Cooler' : 'Kipas Menara'),
-        s.type === 'air' && typeof s.height_mm === 'number' ? `${s.height_mm} mm` : 'Radiator AIO',
+        s.type === 'air' && typeof s.height_mm === 'number'
+          ? `${s.height_mm} mm`
+          : typeof s.radiator_mm === 'number'
+            ? `Radiator ${s.radiator_mm} mm`
+            : 'Radiator AIO',
         formatCoolerSocketsSummary(s.sockets_supported, lang),
       ].filter(Boolean);
 

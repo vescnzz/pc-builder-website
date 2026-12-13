@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v3.4</title>
+  <title>Pengujian Modul - aPart City v4.0</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v3.4</h1>
+    <h1>Suite Pengujian Browser - aPart City v4.0</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -110,13 +110,23 @@
       FPS_QUALITIES,
       FPS_GAMES,
       canCalculateFps,
-      estimateFps
+      estimateFps,
+      getGpuScore,
+      getCpuScore
     } from "../js/logic/fps.js";
     import {
       AIRFLOW_RATINGS,
       calculateCaseVolumeLiters,
       estimateAirflow
     } from "../js/logic/airflow.js";
+    import {
+      VALUE_CATEGORIES,
+      getPerformanceTier,
+      getComponentPerformanceScore,
+      computeRawValueIndex,
+      evaluateCategoryValue,
+      getComponentValueInfo
+    } from "../js/logic/value.js";
     import {
       encodeBuild,
       decodeBuild,
@@ -1565,7 +1575,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v3.4");
+          assert.equal(s.versionTag, "v4.0");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);
@@ -1700,6 +1710,68 @@
           const psu = byId.get(b.psu);
           assert.ok(psu && psu.specs.wattage >= power.recommended_psu_w, `${preset.id} PSU headroom`);
           assert.equal(canCalculateFps(b, db).ready, true, `${preset.id} FPS ready`);
+        }
+      });
+    });
+
+    suite("11. v4.0 Compatibility Rules 11-13 & Performance-per-Rupiah Value Engine", () => {
+      test("Aturan 11 (psu-case-form-factor): memblokir ATX PSU di casing SFX-only & meloloskan SFX / dual-support", async () => {
+        const db = await fetchMergedCatalog();
+        for (const sfxCase of ["case-fractal-design-terra", "case-lian-li-a4-h2o", "case-nzxt-h1-v2"]) {
+          const fail = checkCompatibility({ ...createEmptyBuild(), psu: "psu-msi-mag-a750gl-pcie5", case: sfxCase }, db);
+          assert.ok(fail.issues.some((i) => i.id === "psu-case-form-factor" && i.severity === "error"), sfxCase);
+          const pass = checkCompatibility({ ...createEmptyBuild(), psu: "psu-corsair-sf750-platinum", case: sfxCase }, db);
+          assert.equal(pass.issues.some((i) => i.id === "psu-case-form-factor"), false, sfxCase);
+        }
+        const dual = checkCompatibility({ ...createEmptyBuild(), psu: "psu-msi-mag-a750gl-pcie5", case: "case-asus-prime-ap201" }, db);
+        assert.equal(dual.issues.length, 0);
+      });
+
+      test("Aturan 12 (cooler-case-radiator) & Aturan 13 (cpu-ram-memory-type tanpa motherboard)", async () => {
+        const db = await fetchMergedCatalog();
+        const failRad = checkCompatibility({ ...createEmptyBuild(), cooler: "cool-deepcool-lt720-360", case: "case-lian-li-a4-h2o" }, db);
+        assert.ok(failRad.issues.some((i) => i.id === "cooler-case-radiator" && i.severity === "error"));
+        const okRad = checkCompatibility({ ...createEmptyBuild(), cooler: "cool-arctic-liquid-freezer-iii-240", case: "case-lian-li-a4-h2o" }, db);
+        assert.equal(okRad.issues.length, 0);
+        const failNoRad = checkCompatibility({ ...createEmptyBuild(), cooler: "cool-arctic-liquid-freezer-iii-240", case: "case-fractal-design-terra" }, db);
+        assert.ok(failNoRad.issues.some((i) => i.id === "cooler-case-radiator" && i.severity === "error"));
+
+        const am5Ddr4 = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-7600", ram: "ram-kingston-fury-beast-16gb-ddr4-3200" }, db);
+        assert.ok(am5Ddr4.issues.some((i) => i.id === "cpu-ram-memory-type" && i.severity === "error"));
+        const am4Ddr5 = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-5600", ram: "ram-gskill-flare-x5-32gb-ddr5-6000" }, db);
+        assert.ok(am4Ddr5.issues.some((i) => i.id === "cpu-ram-memory-type" && i.severity === "error"));
+        const lga1700Ddr4 = checkCompatibility({ ...createEmptyBuild(), cpu: "cpu-intel-core-i5-13400f", ram: "ram-kingston-fury-beast-16gb-ddr4-3200" }, db);
+        assert.equal(lga1700Ddr4.issues.some((i) => i.id === "cpu-ram-memory-type"), false);
+      });
+
+      test("js/logic/value.js memakai skor fps.js, memberi valueScore 1..100, dan menandai Best Value secara selektif", async () => {
+        const db = await fetchMergedCatalog();
+        assert.deepEqual(VALUE_CATEGORIES, ["cpu", "gpu"]);
+        assert.equal(getPerformanceTier("gpu", 100), "1080p");
+        assert.equal(getPerformanceTier("gpu", 172), "1440p");
+        assert.equal(getPerformanceTier("gpu", 260), "4k");
+
+        const cpuMap = evaluateCategoryValue("cpu", db);
+        const gpuMap = evaluateCategoryValue("gpu", db);
+        assert.ok(cpuMap.size >= 60 && gpuMap.size >= 70);
+
+        const cpuBest = [...cpuMap.values()].filter((v) => v.isBestValue);
+        const gpuBest = [...gpuMap.values()].filter((v) => v.isBestValue);
+        assert.ok(cpuBest.length >= 2 && cpuBest.length <= 6, `CPU best count=${cpuBest.length}`);
+        assert.ok(gpuBest.length >= 2 && gpuBest.length <= 6, `GPU best count=${gpuBest.length}`);
+
+        const r5600 = db.components.find((c) => c.id === "cpu-amd-ryzen-5-5600");
+        assert.equal(getComponentPerformanceScore(r5600), getCpuScore(r5600));
+        assert.ok(getComponentValueInfo(r5600, db).rawValue === computeRawValueIndex(r5600));
+
+        const rtx4060 = db.components.find((c) => c.id === "gpu-msi-rtx-4060-ventus-2x-black");
+        assert.equal(getComponentPerformanceScore(rtx4060), getGpuScore(rtx4060));
+
+        for (const lang of ["id", "en"]) {
+          const s = getStrings(lang);
+          assert.ok(typeof s.drawerSortBestValue === "string" && s.drawerSortBestValue.length > 0);
+          assert.ok(typeof s.badgeBestValue === "string" && s.badgeBestValue.length > 0);
+          assert.ok(typeof s.badgeBestValueAria === "function" && s.badgeBestValueAria(98).includes("98"));
         }
       });
     });

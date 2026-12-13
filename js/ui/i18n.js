@@ -1,5 +1,5 @@
 /**
- * Kamus antarmuka dwibahasa (Bahasa Indonesia default + English) untuk aPart City v3.4.
+ * Kamus antarmuka dwibahasa (Bahasa Indonesia default + English) untuk aPart City v4.0.
  * Mematuhi Hard Gate R-02 (ZERO em dash) serta aturan bahasa ringkas tanpa penjelasan dalam tanda kurung.
  */
 
@@ -7,7 +7,7 @@ const DICT = {
   id: {
     appTitle: 'aPart City',
     appTagline: 'Perakit PC, pilihan monitor, model 3D casing, dan kalkulator FPS.',
-    versionTag: 'v3.4',
+    versionTag: 'v4.0',
     brandWelcomeAria: 'Kembali ke halaman sambutan aPart City',
     headerGoBuilder: 'Ke PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -358,10 +358,13 @@ const DICT = {
     drawerAllBrands: 'Semua Merek',
     drawerSortLabel: 'Urutkan',
     drawerSortCompat: 'Cocok Dulu',
+    drawerSortBestValue: 'Nilai Terbaik',
     drawerSortPriceAsc: 'Harga Terendah',
     drawerSortPriceDesc: 'Harga Tertinggi',
     drawerSortAsc: 'Nama A-Z',
     drawerSortDesc: 'Nama Z-A',
+    badgeBestValue: 'Paling Worth It',
+    badgeBestValueAria: (score) => `Nilai performa per rupiah terbaik, skor ${score} dari 100`,
     drawerOnlyCompat: 'Hanya yang cocok',
     drawerCompatLockLabel: 'Mode Pilihan:',
     drawerStrictMode: 'Kunci Cocok',
@@ -408,7 +411,7 @@ const DICT = {
       `Gagal memuat data/parts-core.json${err ? `: ${err}` : ''}. Menampilkan katalog cadangan terbatas.`,
     bannerClose: 'Tutup pemberitahuan',
     footerLeft: 'Harga dihitung dari marketplace online Indonesia dan FPS bersifat estimasi.',
-    footerRightLive: (n) => `aPart City v3.4 · ${n} komponen`,
+    footerRightLive: (n) => `aPart City v4.0 · ${n} komponen`,
     footerRightStub: (n) => `Mode cadangan · ${n} komponen`,
     lazyLoadingMonitorTitle: 'Menyiapkan katalog monitor...',
     lazyLoadingMonitorSub: 'Memuat daftar monitor terkurasi dan filter tampilan.',
@@ -553,7 +556,7 @@ const DICT = {
   en: {
     appTitle: 'aPart City',
     appTagline: 'PC builder, monitor setup, 3D chassis view, and FPS calculator.',
-    versionTag: 'v3.4',
+    versionTag: 'v4.0',
     brandWelcomeAria: 'Return to aPart City welcome page',
     headerGoBuilder: 'Go to PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -904,10 +907,13 @@ const DICT = {
     drawerAllBrands: 'All Brands',
     drawerSortLabel: 'Sort by',
     drawerSortCompat: 'Compatible First',
+    drawerSortBestValue: 'Best Value',
     drawerSortPriceAsc: 'Lowest Price',
     drawerSortPriceDesc: 'Highest Price',
     drawerSortAsc: 'Name A-Z',
     drawerSortDesc: 'Name Z-A',
+    badgeBestValue: 'Best Value',
+    badgeBestValueAria: (score) => `Top performance per rupiah value, score ${score} of 100`,
     drawerOnlyCompat: 'Compatible only',
     drawerCompatLockLabel: 'Selection Mode:',
     drawerStrictMode: 'Auto Fit Lock',
@@ -954,7 +960,7 @@ const DICT = {
       `Failed to load data/parts-core.json${err ? `: ${err}` : ''}. Showing limited fallback catalog.`,
     bannerClose: 'Dismiss notice',
     footerLeft: 'Prices are calculated from Indonesian marketplaces and FPS values are estimates.',
-    footerRightLive: (n) => `aPart City v3.4 · ${n} parts`,
+    footerRightLive: (n) => `aPart City v4.0 · ${n} parts`,
     footerRightStub: (n) => `Fallback mode · ${n} parts`,
     lazyLoadingMonitorTitle: 'Preparing monitor catalog...',
     lazyLoadingMonitorSub: 'Loading curated displays and quick filters.',

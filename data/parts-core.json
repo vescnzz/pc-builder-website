@@ -4249,7 +4249,9 @@
         "depth_mm": 406,
         "front_panel": "solid",
         "fan_slots": { "front": 1, "top": 0, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [], "front": [] }
       }
     },
     {
@@ -4270,7 +4272,9 @@
         "depth_mm": 387,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [], "front": [240] }
       }
     },
     {
@@ -4291,7 +4295,9 @@
         "depth_mm": 405,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280] }
       }
     },
     {
@@ -4312,7 +4318,9 @@
         "depth_mm": 336,
         "front_panel": "mesh",
         "fan_slots": { "front": 1, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX", "SFX"],
+        "radiator_support_mm": { "top": [], "front": [] }
       }
     },
     {
@@ -4333,7 +4341,9 @@
         "depth_mm": 376,
         "front_panel": "solid",
         "fan_slots": { "front": 0, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["SFX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280] }
       }
     },
     {
@@ -4354,7 +4364,9 @@
         "depth_mm": 446,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280] }
       }
     },
     {
@@ -4375,7 +4387,9 @@
         "depth_mm": 478,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 3, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [240, 280, 360] }
       }
     },
     {
@@ -4396,7 +4410,9 @@
         "depth_mm": 481,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 3, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [240, 280, 360] }
       }
     },
     {
@@ -4417,7 +4433,9 @@
         "depth_mm": 343,
         "front_panel": "solid",
         "fan_slots": { "front": 0, "top": 0, "rear": 0 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["SFX"],
+        "radiator_support_mm": { "top": [], "front": [] }
       }
     },
     {
@@ -4438,7 +4456,9 @@
         "depth_mm": 326,
         "front_panel": "solid",
         "fan_slots": { "front": 0, "top": 2, "rear": 0 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["SFX"],
+        "radiator_support_mm": { "top": [240], "front": [] }
       }
     },
     {
@@ -4459,7 +4479,9 @@
         "depth_mm": 196,
         "front_panel": "glass",
         "fan_slots": { "front": 0, "top": 0, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["SFX"],
+        "radiator_support_mm": { "top": [], "front": [] }
       }
     },
     {
@@ -4480,7 +4502,9 @@
         "depth_mm": 266,
         "front_panel": "glass",
         "fan_slots": { "front": 0, "top": 1, "rear": 1 },
-        "style": "cube"
+        "style": "cube",
+        "psu_form_factors_supported": ["ATX", "SFX"],
+        "radiator_support_mm": { "top": [], "front": [] }
       }
     },
     {
@@ -4501,7 +4525,9 @@
         "depth_mm": 345,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240] }
       }
     },
     {
@@ -4522,7 +4548,9 @@
         "depth_mm": 350,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240] }
       }
     },
     {
@@ -4543,7 +4571,9 @@
         "depth_mm": 350,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240] }
       }
     },
     {
@@ -4564,7 +4594,9 @@
         "depth_mm": 413,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280, 360] }
       }
     },
     {
@@ -4585,7 +4617,9 @@
         "depth_mm": 460,
         "front_panel": "mesh",
         "fan_slots": { "front": 0, "top": 3, "rear": 1 },
-        "style": "cube"
+        "style": "cube",
+        "psu_form_factors_supported": ["ATX", "SFX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [] }
       }
     },
     {
@@ -4606,7 +4640,9 @@
         "depth_mm": 443,
         "front_panel": "solid",
         "fan_slots": { "front": 0, "top": 3, "rear": 1 },
-        "style": "cube"
+        "style": "cube",
+        "psu_form_factors_supported": ["ATX", "SFX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [] }
       }
     },
     {
@@ -4627,7 +4663,9 @@
         "depth_mm": 432,
         "front_panel": "mesh",
         "fan_slots": { "front": 2, "top": 2, "rear": 1 },
-        "style": "mini"
+        "style": "mini",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240] }
       }
     },
     {
@@ -4648,7 +4686,9 @@
         "depth_mm": 375,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280, 360] }
       }
     },
     {
@@ -4669,7 +4709,9 @@
         "depth_mm": 432,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280, 360] }
       }
     },
     {
@@ -4690,7 +4732,9 @@
         "depth_mm": 453,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280], "front": [240, 280, 360] }
       }
     },
     {
@@ -4711,7 +4755,9 @@
         "depth_mm": 447,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 2, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240], "front": [240, 280, 360] }
       }
     },
     {
@@ -4732,7 +4778,9 @@
         "depth_mm": 450,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 3, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [240, 280, 360] }
       }
     },
     {
@@ -4753,7 +4801,9 @@
         "depth_mm": 463,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 3, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280], "front": [240, 280, 360] }
       }
     },
     {
@@ -4774,7 +4824,9 @@
         "depth_mm": 480,
         "front_panel": "mesh",
         "fan_slots": { "front": 3, "top": 3, "rear": 1 },
-        "style": "mid-tower"
+        "style": "mid-tower",
+        "psu_form_factors_supported": ["ATX"],
+        "radiator_support_mm": { "top": [240, 280, 360], "front": [240, 280, 360] }
       }
     },
     {
@@ -4786,11 +4838,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 150
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 150 }
     },
     {
       "id": "cool-deepcool-ak400",
@@ -4801,11 +4849,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 155
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 155 }
     },
     {
       "id": "cool-thermalright-peerless-assassin-120-se",
@@ -4816,11 +4860,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 155
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 155 }
     },
     {
       "id": "cool-noctua-nh-d15",
@@ -4831,11 +4871,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 165
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 165 }
     },
     {
       "id": "cool-be-quiet-dark-rock-pro-5",
@@ -4846,11 +4882,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 168
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 168 }
     },
     {
       "id": "cool-noctua-nh-l9a-am4",
@@ -4861,11 +4893,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4"],
-        "height_mm": 37
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4"], "height_mm": 37 }
     },
     {
       "id": "cool-noctua-nh-l9i-17xx",
@@ -4876,11 +4904,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["LGA1700"],
-        "height_mm": 37
-      }
+      "specs": { "type": "air", "sockets_supported": ["LGA1700"], "height_mm": 37 }
     },
     {
       "id": "cool-deepcool-ls520-se-240",
@@ -4894,7 +4918,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 240
       }
     },
     {
@@ -4909,7 +4934,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 240
       }
     },
     {
@@ -4921,11 +4947,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 47
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 47 }
     },
     {
       "id": "cool-id-cooling-is-55",
@@ -4936,11 +4958,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 55
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 55 }
     },
     {
       "id": "cool-deepcool-an600",
@@ -4951,11 +4969,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 67
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 67 }
     },
     {
       "id": "cool-noctua-nh-l12s",
@@ -4966,11 +4980,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 70
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 70 }
     },
     {
       "id": "cool-deepcool-ag400",
@@ -4981,11 +4991,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 150
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 150 }
     },
     {
       "id": "cool-cooler-master-hyper-212-halo",
@@ -4996,11 +5002,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 154
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 154 }
     },
     {
       "id": "cool-be-quiet-pure-rock-2",
@@ -5011,11 +5013,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 155
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 155 }
     },
     {
       "id": "cool-deepcool-ak620",
@@ -5026,11 +5024,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 160
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 160 }
     },
     {
       "id": "cool-thermalright-phantom-spirit-120-se",
@@ -5041,11 +5035,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": 154
-      }
+      "specs": { "type": "air", "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"], "height_mm": 154 }
     },
     {
       "id": "cool-id-cooling-dk-03i-rgb",
@@ -5056,11 +5046,7 @@
       "buy_url": null,
       "image": null,
       "data_status": "sample",
-      "specs": {
-        "type": "air",
-        "sockets_supported": ["LGA1151", "LGA1200", "LGA1700"],
-        "height_mm": 60
-      }
+      "specs": { "type": "air", "sockets_supported": ["LGA1151", "LGA1200", "LGA1700"], "height_mm": 60 }
     },
     {
       "id": "cool-id-cooling-frostflow-x-240",
@@ -5074,7 +5060,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 240
       }
     },
     {
@@ -5089,7 +5076,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 240
       }
     },
     {
@@ -5104,7 +5092,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 240
       }
     },
     {
@@ -5119,7 +5108,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 280
       }
     },
     {
@@ -5134,7 +5124,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 280
       }
     },
     {
@@ -5149,7 +5140,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 360
       }
     },
     {
@@ -5164,7 +5156,8 @@
       "specs": {
         "type": "aio",
         "sockets_supported": ["AM4", "AM5", "LGA1151", "LGA1200", "LGA1700", "LGA1851"],
-        "height_mm": null
+        "height_mm": null,
+        "radiator_mm": 360
       }
     }
   ]
