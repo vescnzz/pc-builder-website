@@ -2411,12 +2411,12 @@ describe("checkCompatibility() & filterCompatibleOptions() - dukungan pesan dwib
   it("mengembalikan pesan Bahasa Inggris yang jelas saat lang='en' tanpa mengubah default Bahasa Indonesia", () => {
     const badBuild = {
       ...createEmptyBuild(),
-      cpu: "cpu-am5-hot",
-      motherboard: "mb-am4-atx-ddr4",
-      ram: "ram-ddr4-2x8",
-      gpu: "gpu-long",
-      case: "case-matx-compact",
-      psu: "psu-450",
+      cpu: "cpu-am5-high",
+      motherboard: "mb-am4-atx-4slot-2m2",
+      ram: "ram-ddr4-16-2stick",
+      gpu: "gpu-long-320w",
+      case: "case-compact-matx",
+      psu: "psu-450w",
     };
 
     const resId = checkCompatibility(badBuild, FIXTURE_DB);
@@ -2433,7 +2433,7 @@ describe("checkCompatibility() & filterCompatibleOptions() - dukungan pesan dwib
 
     const storageFull = {
       ...createEmptyBuild(),
-      storage: ["sto-sata-1", "sto-sata-1", "sto-sata-1"],
+      storage: ["sto-sata-ssd-1tb", "sto-sata-ssd-1tb", "sto-sata-ssd-1tb"],
     };
     const stoOptsEn = filterCompatibleOptions("storage", storageFull, FIXTURE_DB, { lang: "en" });
     assert.equal(stoOptsEn[0].compatible, false);
