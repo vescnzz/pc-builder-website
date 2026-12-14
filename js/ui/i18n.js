@@ -7,7 +7,7 @@ const DICT = {
   id: {
     appTitle: 'aPart City',
     appTagline: 'Perakit PC, pilihan monitor, model 3D casing, dan kalkulator FPS.',
-    versionTag: 'v4.3',
+    versionTag: 'v5.0',
     brandWelcomeAria: 'Kembali ke halaman sambutan aPart City',
     headerGoBuilder: 'Ke PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -435,6 +435,7 @@ const DICT = {
     toastHashInvalid: 'Tautan tidak berisi ID komponen valid. Memulai rakitan kosong.',
     toastCopyEmpty: 'Pilih minimal satu komponen sebelum menyalin tautan.',
     toastCopyOk: 'Tautan setup disalin ke clipboard.',
+    toastShortLinkOk: 'Tautan pendek rakitan disalin ke clipboard.',
     toastCopyManual: 'Tekan Ctrl+C atau Cmd+C untuk menyalin tautan.',
     toastStorageAdded: (name, count, max) => `${name} ditambahkan ke penyimpanan ${count}/${max}.`,
     toastStorageFull: (max) => `Maksimal ${max} penyimpanan per rakitan.`,
@@ -650,7 +651,7 @@ const DICT = {
   en: {
     appTitle: 'aPart City',
     appTagline: 'PC builder, monitor setup, 3D chassis view, and FPS calculator.',
-    versionTag: 'v4.3',
+    versionTag: 'v5.0',
     brandWelcomeAria: 'Return to aPart City welcome page',
     headerGoBuilder: 'Go to PC Builder',
     langNameId: 'Bahasa Indonesia',
@@ -1078,6 +1079,7 @@ const DICT = {
     toastHashInvalid: 'Link contained no valid component IDs. Starting empty.',
     toastCopyEmpty: 'Select at least one item before copying a link.',
     toastCopyOk: 'Setup link copied to clipboard.',
+    toastShortLinkOk: 'Short build link copied to clipboard.',
     toastCopyManual: 'Press Ctrl+C or Cmd+C to copy the selected link.',
     toastStorageAdded: (name, count, max) => `Added ${name} to storage ${count}/${max}.`,
     toastStorageFull: (max) => `Maximum ${max} storage drives per build.`,

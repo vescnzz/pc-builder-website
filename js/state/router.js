@@ -16,6 +16,7 @@ import {
   buildToHash,
   extractBuildFromHash,
 } from '../share/buildCodec.js';
+import { parseShortBuildIdFromPathname } from '../share/edgeClient.js';
 import { resolveInitialWindow } from '../ui/onboarding.js';
 import { createEmptyActiveBuildMeta } from '../ui/activeBuildBar.js';
 import { countBuildSelection } from '../ui/summaryPanel.js';
@@ -38,6 +39,8 @@ export function parseWindowFromPathname(pathname) {
   if (typeof pathname !== 'string' || pathname.length === 0) return null;
   const normalized = pathname.replace(/\/+$/, '') || '/';
   if (normalized === '/' || normalized.endsWith('/index.html')) return null;
+
+  if (parseShortBuildIdFromPathname(normalized)) return 'builder';
 
   const segments = normalized.split('/').filter(Boolean);
   const last = segments.length > 0 ? segments[segments.length - 1].toLowerCase() : '';
@@ -139,6 +142,22 @@ export function createRouter({
     return false;
   }
 
+  async function applySharedBuildRecord(record, { showFeedback = true } = {}) {
+    if (!record || typeof record.encoded !== 'string' || !record.encoded.trim()) {
+      return false;
+    }
+    const hash = `#build=${record.encoded.trim()}`;
+    const ok = await applyBuildFromHash(hash, { showFeedback });
+    if (ok && typeof record.name === 'string' && record.name.trim()) {
+      state.activeBuildMeta = {
+        ...state.activeBuildMeta,
+        name: record.name.trim(),
+        isRenamed: true,
+      };
+    }
+    return ok;
+  }
+
   function syncUrlHashWithBuild(targetBuild = state.build) {
     const nextHash = buildToHash(targetBuild);
     if (targetBuild === state.build) {
@@ -202,6 +221,7 @@ export function createRouter({
 
   return {
     applyBuildFromHash,
+    applySharedBuildRecord,
     syncUrlHashWithBuild,
     syncCleanPathForWindow,
     bindHashChangeListener,

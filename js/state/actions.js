@@ -8,6 +8,7 @@
 import { CATEGORIES, MAX_STORAGE_ITEMS, createEmptyBuild } from '../logic/constants.js';
 import { canCalculateFps, FPS_RESOLUTIONS } from '../logic/fps.js';
 import { encodeBuild } from '../share/buildCodec.js';
+import { isEdgeShareEnabled, requestShortShareUrl } from '../share/edgeClient.js';
 import { saveBuild, loadBuilds, deleteBuild } from '../share/storage.js';
 import { savePrefs, applyPrefsToDocument } from '../ui/prefs.js';
 import { getStrings } from '../ui/i18n.js';
@@ -612,12 +613,27 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
       return;
     }
 
-    const fullUrl = router.syncUrlHashWithBuild(targetBuild);
-    const copied = await copyTextToClipboard(fullUrl);
+    const fallbackUrl = router.syncUrlHashWithBuild(targetBuild);
+    let urlToCopy = fallbackUrl;
+    let usedShortLink = false;
+
+    if (isEdgeShareEnabled()) {
+      const shareName =
+        targetBuild === state.build && typeof state.activeBuildMeta?.name === 'string'
+          ? state.activeBuildMeta.name
+          : null;
+      const shortRes = await requestShortShareUrl({ build: targetBuild, name: shareName });
+      if (shortRes.ok && shortRes.url) {
+        urlToCopy = shortRes.url;
+        usedShortLink = true;
+      }
+    }
+
+    const copied = await copyTextToClipboard(urlToCopy);
     if (copied) {
-      showToast(s.toastCopyOk, 'ok', state.prefs.lang);
+      showToast(usedShortLink ? s.toastShortLinkOk : s.toastCopyOk, 'ok', state.prefs.lang);
     } else {
-      state.modal = { type: 'copy-fallback', url: fullUrl };
+      state.modal = { type: 'copy-fallback', url: urlToCopy };
       render.modal();
       render.syncBodyOverlayLock();
     }

@@ -10,6 +10,11 @@
  */
 
 import { loadBuilds } from './share/storage.js';
+import {
+  readInjectedSharedBuild,
+  parseShortBuildIdFromPathname,
+  fetchSharedBuildById,
+} from './share/edgeClient.js';
 import { createCatalogManager, CORE_PARTS_URL, MONITORS_URL } from './data/catalogLoader.js';
 import { createAppStore } from './state/store.js';
 import {
@@ -107,7 +112,18 @@ async function init() {
   await Promise.all([store.initCoreCatalog(), loadPartPhotoManifest()]);
   state.savedBuilds = loadBuilds();
 
-  if (window.location.hash) {
+  const injectedShared = readInjectedSharedBuild();
+  const shortIdFromPath =
+    typeof window !== 'undefined' ? parseShortBuildIdFromPathname(window.location.pathname) : null;
+
+  if (injectedShared) {
+    await router.applySharedBuildRecord(injectedShared, { showFeedback: true });
+  } else if (shortIdFromPath) {
+    const remoteShared = await fetchSharedBuildById(shortIdFromPath);
+    if (remoteShared.ok) {
+      await router.applySharedBuildRecord(remoteShared, { showFeedback: true });
+    }
+  } else if (window.location.hash) {
     await router.applyBuildFromHash(window.location.hash, { showFeedback: true });
   }
 

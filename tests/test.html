@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v4.3</title>
+  <title>Pengujian Modul - aPart City v5.0</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v4.3</h1>
+    <h1>Suite Pengujian Browser - aPart City v5.0</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -142,6 +142,18 @@
       loadBuilds,
       deleteBuild
     } from "../js/share/storage.js";
+    import {
+      isValidShortId,
+      deriveShortIdFromEncoded,
+      computeSharedBuildSummary,
+      renderOgCardSvg,
+      injectEdgeHeadAndPayload
+    } from "../js/share/edgePreview.js";
+    import {
+      parseShortBuildIdFromPathname,
+      isEdgeShareEnabled,
+      requestShortShareUrl
+    } from "../js/share/edgeClient.js";
     import {
       PREFS_KEY,
       DEFAULT_PREFS,
@@ -1597,7 +1609,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v4.3");
+          assert.equal(s.versionTag, "v5.0");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);
@@ -1886,6 +1898,43 @@
           const blob = await photoResp.blob();
           assert.ok(blob.size > 0 && blob.size <= 45 * 1024, `${relPath} size ${blob.size} out of bounds`);
         }
+      });
+    });
+
+    suite("13. v5.0 Social Edge Short Links, OG SVG Card & /b/:id Routing", () => {
+      test("edgePreview & edgeClient menghitung ringkasan OG, SVG 1200x630, /b/:id routing, dan fallback statis tanpa 404", async () => {
+        const db = await fetchMergedCatalog();
+        const preset = ONBOARDING_PRESETS.find((p) => p.id === "gaming-balanced").build;
+        const summary = computeSharedBuildSummary(preset, db, { name: "Balanced 1440p", lang: "en" });
+        assert.equal(summary.valid, true);
+        assert.ok(summary.totalIdr > 20_000_000);
+        assert.equal(summary.compatErrorCount, 0);
+        assert.equal(summary.fps1440Ready, true);
+
+        const shortId = await deriveShortIdFromEncoded(summary.encoded, "Balanced 1440p");
+        assert.equal(isValidShortId(shortId), true);
+        assert.equal(parseShortBuildIdFromPathname(`/b/${shortId}`), shortId);
+        assert.equal(parseWindowFromPathname(`/b/${shortId}`), "builder");
+
+        const svg = renderOgCardSvg(summary, { shortId, hostLabel: "apartcity.com" });
+        assert.ok(svg.startsWith("<svg ") && svg.includes('width="1200" height="630"') && svg.includes("Balanced 1440p"));
+
+        const hydrated = injectEdgeHeadAndPayload("<html><head><title>x</title></head><body></body></html>", {
+          summary,
+          canonicalUrl: `https://apartcity.com/b/${shortId}`,
+          ogImageUrl: `https://apartcity.com/api/og/${shortId}`,
+          shortId
+        });
+        assert.ok(hydrated.includes('property="og:image"') && hydrated.includes('id="apart-shared-build"'));
+
+        // On static servers without meta tag, edge share must stay disabled (zero 404 requests)
+        assert.equal(isEdgeShareEnabled(document, window.location, navigator), false);
+
+        const fallbackRes = await requestShortShareUrl({
+          build: preset,
+          fetchImpl: async () => { throw new Error("Offline"); }
+        });
+        assert.equal(fallbackRes.ok, false);
       });
     });
 

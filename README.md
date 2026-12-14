@@ -1,4 +1,4 @@
-# aPart City (PC Builder, Monitor Setup & FPS Calculator v4.3)
+# aPart City (PC Builder, Monitor Setup & FPS Calculator v5.0)
 
 [![CI Quality Gates](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/ci.yml) [![Deploy Static Site](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/vescnzz/pc-builder-website/actions/workflows/deploy-pages.yml)
 
@@ -8,7 +8,12 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN** penuh termasuk pesan 13
 
 ---
 
-## Fitur Utama (v4.3)
+## Fitur Utama (v5.0)
+
+- **Cloudflare Social Edge Short Links & Kartu Preview OG (`functions/`, `js/share/edgePreview.js`, `js/share/edgeClient.js`, `wrangler.toml`):**
+  - **Tautan Pendek `/b/:id` Tanpa Supabase (`functions/api/share.js`, `functions/b/[id].js`):** Saat dihosting di Cloudflare Pages (`$0` free tier) dengan KV `APART_BUILDS`, tombol **Salin Link** membuat tautan pendek deterministik (`/b/<id>`) yang terhidrasi otomatis dalam `0ms` saat dibuka.
+  - **Kartu OpenGraph Dinamis `1200x630` (`functions/api/og/[id].js`):** Merender kartu preview SVG gelap editorial langsung di edge (nama rakitan, total IDR, CPU/GPU/RAM/Monitor, rata-rata FPS 1440p, daya PSU, status kompatibilitas) untuk WhatsApp, Discord, Telegram, dan X.
+  - **Fallback Statis & Offline 100% Otomatis:** Di GitHub Pages, server statis lokal, atau saat offline, aplikasi langsung menggunakan `#build=...` tanpa satupun request `404`. Lihat panduan lengkap di [docs/CLOUDFLARE_EDGE.md](./docs/CLOUDFLARE_EDGE.md).
 
 - **Katalog Terverifikasi 2026 & Foto Studio `.webp` Lokal (`data/parts-core.json`, `data/monitors.json`, `assets/parts/`):**
   - **85 komponen terverifikasi** (`73` komponen inti PC mencakup seluruh 13 preset + flagship GPU/casing dan `12` monitor dari 1080p hingga 4K QD-OLED) menggunakan kisaran harga ritel Indonesia 2026 yang diperbarui dan tanggal `last_updated` yang ditampilkan secara tenang di laci katalog, tab monitor, dan footer ringkasan.
@@ -44,9 +49,9 @@ Aplikasi web **aPart City** (dukungan bahasa **ID / EN** penuh termasuk pesan 13
   - Default **v2.1 Dark** (`#0D1016` canvas / `#151A23` surface / `#1C2330` elevated) + **Cyan**, serta opsi **Light** (`#F4F6F9` / `#FFFFFF` / `#EDF1F6`) dan **4 aksen WCAG 2.1 AA** (*Cyan*, *Crimson*, *Emerald*, *Amber*), kepadatan (`comfortable` / `compact`), bahasa `ID / EN`, tampilan harga (`IDR` / `USD` / `Tersembunyi`), toggle peringatan CPU tanpa iGPU, dan toggle deskripsi pemula.
 
 - **Header Tipografis, Navigasi 3 Jendela, Bar Rakitan Aktif & Footer Ringkas:**
-  - Wordmark tipografis `aPart City v4.3` dengan favicon monogram gelap `aP`, dot-grid halus, garis circuit trace `1px`, dan rel blueprint milimeter di layar `>= 1280px` (`aria-hidden="true"`).
+  - Wordmark tipografis `aPart City v5.0` dengan favicon monogram gelap `aP`, dot-grid halus, garis circuit trace `1px`, dan rel blueprint milimeter di layar `>= 1280px` (`aria-hidden="true"`).
   - Navigasi 3 jendela utama (**PC Builder** | **Monitor** | **FPS Calculator**) dalam satu pill switch, tombol **Build Tersimpan**, tombol **Pengaturan**, serta bar terpisah `#active-build-window` dengan inline pencil rename (`Enter` simpan, `Escape` batal) dan indikator status solid (*Tersimpan* / *Diubah*).
-  - Aset cache-busted `?v=4.3` (`css/base.css`, `css/theme.css`, 8 modul CSS domain termasuk `css/advisor.css`, dan `js/main.js?v=4.3`).
+  - Aset cache-busted `?v=5.0` (`css/base.css`, `css/theme.css`, 8 modul CSS domain termasuk `css/advisor.css`, dan `js/main.js?v=5.0`).
 
 - **Live Build Hero Pictures-First, 4-Tier Workbench & Tier 04 3D Casing + Airflow (`js/logic/airflow.js`, `js/ui/pcModel3d.js`):**
   - **Live Build Hero** memadukan cutaway PC live (interaktif pada `>= 480px`, pratinjau bersih pada mobile `< 480px` agar seluruh target sentuh tetap `>= 44x44px`), harga total, progres slot, status kompatibilitas, dan baris Mulai cepat sesuai tujuan.

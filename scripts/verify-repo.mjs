@@ -303,7 +303,7 @@ function verifyStaticHygiene() {
     }
   }
 
-  const jsFiles = walkFiles("js", [".js", ".mjs"]);
+  const jsFiles = [...walkFiles("js", [".js", ".mjs"]), ...walkFiles("functions", [".js", ".mjs"])];
   for (const file of jsFiles) {
     const stripped = stripJsComments(readFileSync(file, "utf8"));
     const rel = relative(ROOT, file);
@@ -317,6 +317,7 @@ function verifyStaticHygiene() {
     join(ROOT, "README.md"),
     ...walkFiles("css"),
     ...walkFiles("js"),
+    ...walkFiles("functions"),
     ...walkFiles("data"),
     ...walkFiles("docs"),
     ...walkFiles("tests"),

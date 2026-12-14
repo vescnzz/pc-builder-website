@@ -1,6 +1,6 @@
 {
   "name": "apart-city",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "description": "aPart City: PC Builder, Monitor Setup & FPS Calculator (vanilla HTML5/CSS3/ES modules, zero frameworks/CDN) with modular architecture, lazy loading, 16-game FPS estimator, 3D chassis & airflow rating, and automated CI quality gates.",
   "type": "module",
   "private": true,

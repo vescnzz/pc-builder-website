@@ -1,0 +1,15 @@
+# Cloudflare Pages + Functions Configuration (aPart City v5.0)
+# Zero frameworks, zero build step, zero Supabase.
+# See docs/CLOUDFLARE_EDGE.md for setup and KV binding steps.
+
+name = "apart-city"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+# Bind your Cloudflare KV namespace in the Cloudflare Pages Dashboard
+# (Settings -> Functions -> KV namespace bindings -> Variable name: APART_BUILDS)
+# or uncomment below after creating one via `npx wrangler kv namespace create APART_BUILDS`:
+#
+# [[kv_namespaces]]
+# binding = "APART_BUILDS"
+# id = "<your-kv-namespace-id>"

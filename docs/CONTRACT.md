@@ -1,6 +1,6 @@
-# Kontrak Antarmuka - aPart City (v4.3)
+# Kontrak Antarmuka - aPart City (v5.0)
 
-Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v4.3**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
+Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v5.0**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
 
 ---
 
@@ -11,7 +11,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 | **Koordinator** | `README.md`, `package.json`, `.github/workflows/*.yml`, `scripts/verify-repo.mjs`, `scripts/stamp-cache-bust.mjs`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html`, `tests/onboarding.test.mjs` | Menjaga kontrak, spesifikasi desain v3.0-v3.5, CI/CD quality gates, roadmap, dokumentasi, dan integrasi lintas modul. |
 | **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/*.webp`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand) dengan `last_updated` ISO (`YYYY-MM-DD`), 85 item `data_status: "verified"` terhadap kisaran ritel Indonesia 2026 & sisanya `"sample"`, serta 15 foto studio `.webp` lokal (`<= 45 KB`) terdaftar aman di `assets/parts/manifest.json`. |
 | **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `js/logic/value.js`, `js/logic/autoBuilder.js`, `js/logic/upgradeAdvisor.js`, `js/logic/compare.js`, `tests/logic.test.mjs`, `tests/advisor.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
-| **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
+| **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `js/share/edgePreview.js`, `js/share/edgeClient.js`, `functions/**/*.js`, `wrangler.toml`, `docs/CLOUDFLARE_EDGE.md`, `tests/share.test.mjs`, `tests/edge.test.mjs` | **Fungsi murni tanpa akses DOM/window/document** (termasuk renderer OG SVG `1200x630` dan Cloudflare Pages Functions `/api/share`, `/b/:id`, `/api/og/:id`). Semua akses `localStorage` & `fetch` dibungkus `try/catch` dengan fallback statis `#build=...` tanpa 404. |
 | **@ui** | `css/base.css`, `css/theme.css`, `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, `css/monitors.css`, `js/main.js`, `js/state/*.js` (`store.js`, `router.js`, `actions.js`), `js/ui/*.js` (termasuk `renderController.js`, `lazyLoader.js`, `effects.js`, `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`, lazy `import()` untuk modul sekunder. |
 
 ### Aturan Global (WAJIB)
