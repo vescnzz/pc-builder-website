@@ -72,9 +72,10 @@
   flex-direction: column;
   gap: clamp(1.5rem, 3.5vw, 2.5rem);
   padding: clamp(1.35rem, 4vw, 3rem);
-  border-radius: 22px;
+  border-radius: 26px;
   border: 1px solid var(--welcome-card-border);
   background-color: var(--welcome-card-bg);
+  box-shadow: var(--neu-raised-lg);
   overflow: hidden;
   min-width: 0;
 }
@@ -171,9 +172,10 @@
   justify-content: center;
   gap: var(--space-3);
   padding: clamp(1rem, 2.5vw, 1.45rem);
-  border-radius: 16px;
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-slot);
+  border: 1px solid var(--border-default);
   background-color: var(--welcome-slide-bg);
+  box-shadow: var(--neu-inset-md);
   max-width: 860px;
   width: 100%;
   min-height: 236px;
@@ -482,6 +484,7 @@
   }
 }
 
+/* Uniform 8px blur cap (audit-001 #15) + smooth exit transition */
 .onboard-popup-backdrop {
   position: fixed;
   inset: 0;
@@ -490,9 +493,14 @@
   justify-content: center;
   padding: var(--space-3);
   background-color: var(--bg-backdrop);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   overflow-y: auto;
+}
+
+.onboard-popup-backdrop.is-closing {
+  animation: backdropFadeOut 220ms var(--ease-glide) both;
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
@@ -510,11 +518,15 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: clamp(1.15rem, 3vw, 2rem);
-  border-radius: 20px;
+  border-radius: var(--radius-overlay);
   border: 1px solid var(--welcome-card-border);
   background-color: var(--welcome-card-bg);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--neu-raised-lg);
   min-width: 0;
+}
+
+.onboard-popup-backdrop.is-closing .onboard-popup-sheet {
+  animation: overlayTabExit 220ms var(--ease-glide) both;
 }
 
 @media (min-width: 768px) {
@@ -661,22 +673,33 @@
   min-height: 44px;
   padding: var(--space-4);
   text-align: left;
-  border-radius: 14px;
-  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-slot);
+  border: 1px solid var(--border-default);
   background-color: var(--welcome-option-bg);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-primary);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    border-color var(--dur-fast) var(--ease-glide),
+    background-color var(--dur-fast) var(--ease-glide),
+    box-shadow var(--dur-fast) var(--ease-glide),
+    transform var(--dur-fast) var(--ease-fluid);
   min-width: 0;
 }
 
-.onboard-choice-card:hover {
-  background-color: var(--welcome-option-hover);
-  border-color: var(--accent-border);
+@media (hover: hover) {
+  .onboard-choice-card:hover {
+    background-color: var(--welcome-option-hover);
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+    box-shadow: var(--neu-raised-md);
+  }
 }
 
 .onboard-choice-card--selected {
   border-color: var(--accent);
-  background-color: var(--accent-soft);
+  background-color: var(--bg-slot-empty);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0);
 }
 
 .onboard-card-svg {
@@ -757,14 +780,24 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: 14px;
-  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-slot);
+  border: 1px solid var(--border-subtle);
   background-color: var(--welcome-option-bg);
+  box-shadow: var(--neu-raised-md);
   min-width: 0;
+  transition: transform var(--dur-glide) var(--ease-fluid), box-shadow var(--dur-glide) var(--ease-fluid), border-color var(--dur-fast) var(--ease-glide);
+}
+
+@media (hover: hover) {
+  .onboard-preset-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--neu-raised-hover);
+    border-color: var(--border-default);
+  }
 }
 
 .onboard-preset-card--featured {
-  border-color: var(--accent-border);
+  border-color: var(--border-default);
 }
 
 .onboard-preset-top {
@@ -836,9 +869,10 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: 14px;
+  border-radius: var(--radius-slot);
   border: 1px solid var(--border-default);
   background-color: var(--welcome-slide-bg);
+  box-shadow: var(--neu-inset-md);
 }
 
 .onboard-bottom-actions {

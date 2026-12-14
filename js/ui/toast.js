@@ -84,6 +84,15 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 3500
     createIcon('close', 14),
   );
 
+  const progressBar =
+    durationMs > 0
+      ? el('span', {
+          className: 'toast-progress',
+          style: `--toast-duration:${durationMs}ms;`,
+          'aria-hidden': 'true',
+        })
+      : null;
+
   const toastEl = el(
     'div',
     {
@@ -103,6 +112,7 @@ export function showToast(message, type = 'info', lang = 'id', durationMs = 3500
       ),
     ),
     el('div', { className: 'toast-controls' }, actionBtn, closeBtn),
+    progressBar,
   );
 
   while (root.children.length >= 3) {

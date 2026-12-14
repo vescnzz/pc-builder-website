@@ -111,16 +111,34 @@ export function renderCompareView(root, advisorState, callbacks) {
   const optByKey = new Map(allOptions.map((o) => [o.key, o]));
 
   const defaultKeyA = optByKey.has(advisorState.buildAKey) ? advisorState.buildAKey : '__active__';
-  const fallbackB =
-    savedBuilds && savedBuilds.length > 0
-      ? `saved:${savedBuilds[0].name}`
-      : 'preset:gaming-balanced';
-  const defaultKeyB =
-    optByKey.has(advisorState.buildBKey)
-      ? advisorState.buildBKey
-      : optByKey.has(fallbackB) && fallbackB !== defaultKeyA
-        ? fallbackB
-        : allOptions[Math.min(1, allOptions.length - 1)]?.key || '__active__';
+  const optAForDefault = optByKey.get(defaultKeyA) || allOptions[0];
+
+  function resolveContrastingDefaultB() {
+    if (optByKey.has(advisorState.buildBKey)) return advisorState.buildBKey;
+    const candidates = [
+      ...(savedBuilds && savedBuilds.length > 0 ? [`saved:${savedBuilds[0].name}`] : []),
+      'preset:gaming-balanced',
+      'preset:gaming-high',
+      'preset:gaming-budget',
+      'preset:editing-balanced',
+      ...allOptions.map((o) => o.key),
+    ];
+    for (const key of candidates) {
+      if (key === defaultKeyA || !optByKey.has(key)) continue;
+      const cand = optByKey.get(key);
+      if (
+        cand &&
+        optAForDefault &&
+        compareBuilds(optAForDefault.build, cand.build, db, { resolution: '1080p', quality: 'high' })
+          .summary.changedSlotCount > 0
+      ) {
+        return key;
+      }
+    }
+    return allOptions[Math.min(1, allOptions.length - 1)]?.key || '__active__';
+  }
+
+  const defaultKeyB = resolveContrastingDefaultB();
 
   let curCfg = {
     buildAKey: defaultKeyA,
@@ -151,6 +169,14 @@ export function renderCompareView(root, advisorState, callbacks) {
           )
         : null;
 
+    const deltaToneClass = (delta, lowerIsBetter = false) => {
+      if (!delta) return 'compare-kpi-delta';
+      const positive = lowerIsBetter ? delta < 0 : delta > 0;
+      return positive
+        ? 'compare-kpi-delta compare-kpi-delta--ok'
+        : 'compare-kpi-delta compare-kpi-delta--warning';
+    };
+
     const kpiGrid = el(
       'div',
       { className: 'compare-kpi-grid' },
@@ -158,7 +184,11 @@ export function renderCompareView(root, advisorState, callbacks) {
         'div',
         { className: 'compare-kpi-card' },
         el('span', { className: 'advisor-metric-label' }, adv.kpiPrice),
-        el('span', { className: 'compare-kpi-delta' }, formatSignedIdr(report.price.deltaIdr, prefs.lang)),
+        el(
+          'span',
+          { className: deltaToneClass(report.price.deltaIdr, true) },
+          formatSignedIdr(report.price.deltaIdr, prefs.lang),
+        ),
         el(
           'div',
           { className: 'compare-kpi-values' },
@@ -173,7 +203,11 @@ export function renderCompareView(root, advisorState, callbacks) {
         'div',
         { className: 'compare-kpi-card' },
         el('span', { className: 'advisor-metric-label' }, `${adv.kpiFps} ${cfg.resolution.toUpperCase()}`),
-        el('span', { className: 'compare-kpi-delta' }, formatSignedNum(report.fps.deltaAvg, 'FPS')),
+        el(
+          'span',
+          { className: deltaToneClass(report.fps.deltaAvg, false) },
+          formatSignedNum(report.fps.deltaAvg, 'FPS'),
+        ),
         el(
           'div',
           { className: 'compare-kpi-values' },
@@ -188,7 +222,11 @@ export function renderCompareView(root, advisorState, callbacks) {
         'div',
         { className: 'compare-kpi-card' },
         el('span', { className: 'advisor-metric-label' }, adv.kpiPower),
-        el('span', { className: 'compare-kpi-delta' }, formatSignedNum(report.power.deltaWatts, 'W')),
+        el(
+          'span',
+          { className: deltaToneClass(report.power.deltaWatts, true) },
+          formatSignedNum(report.power.deltaWatts, 'W'),
+        ),
         el(
           'div',
           { className: 'compare-kpi-values' },
@@ -200,7 +238,11 @@ export function renderCompareView(root, advisorState, callbacks) {
         'div',
         { className: 'compare-kpi-card' },
         el('span', { className: 'advisor-metric-label' }, adv.kpiAirflow),
-        el('span', { className: 'compare-kpi-delta' }, formatSignedNum(report.airflow.deltaScore, 'pts')),
+        el(
+          'span',
+          { className: deltaToneClass(report.airflow.deltaScore, false) },
+          formatSignedNum(report.airflow.deltaScore, 'pts'),
+        ),
         el(
           'div',
           { className: 'compare-kpi-values' },

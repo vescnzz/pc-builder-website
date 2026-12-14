@@ -537,6 +537,9 @@ function verifyWcagContrast() {
     ["--airflow-great-text", "--bg-surface"],
     ["--airflow-okay-text", "--bg-surface"],
     ["--airflow-tight-text", "--bg-surface"],
+    ["--art-screen-ink", "--art-pcb"],
+    ["--art-screen-accent", "--art-pcb"],
+    ["--art-screen-copper", "--art-pcb"],
   ];
   const alphaPairs = [
     ["--accent-text", "--accent-soft", "--bg-surface"],

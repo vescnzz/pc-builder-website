@@ -138,7 +138,7 @@ code {
   border-radius: var(--radius-control);
 }
 
-/* Rel Dekoratif Blueprint Ruler Kiri & Kanan (Hanya tampil pada layar lebar >= 1280px, 0 overflow) */
+/* Rel Dekoratif Blueprint Ruler Kiri & Kanan (softened >= 1280px, 0 overflow) */
 .side-rail {
   display: none;
 }
@@ -154,7 +154,7 @@ code {
     bottom: 0;
     width: 44px;
     padding: 5.5rem 0 2.5rem;
-    opacity: 0.45;
+    opacity: 0.30;
     pointer-events: none;
     user-select: none;
     z-index: var(--z-rail);
@@ -192,12 +192,39 @@ code {
   padding-inline: var(--space-4);
 }
 
-/* Jendela Header Atas (faint dot grid + bottom circuit trace) */
+/* Scoped smooth theme dimmer cross-fade (active only briefly during theme toggle) */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning .site-header,
+html.theme-transitioning .active-build-bar,
+html.theme-transitioning .panel,
+html.theme-transitioning .build-hero,
+html.theme-transitioning .core-slot-card,
+html.theme-transitioning .foundation-card,
+html.theme-transitioning .tier-case-card,
+html.theme-transitioning .monitor-hero,
+html.theme-transitioning .monitor-card,
+html.theme-transitioning .fps-masthead,
+html.theme-transitioning .fps-game-row,
+html.theme-transitioning .welcome-stage-card,
+html.theme-transitioning .btn,
+html.theme-transitioning .shop-link-btn,
+html.theme-transitioning .window-nav,
+html.theme-transitioning .segmented-control,
+html.theme-transitioning .drawer-panel,
+html.theme-transitioning .modal-dialog,
+html.theme-transitioning .overlay-tab-sheet {
+  transition:
+    background-color 320ms var(--ease-glide),
+    color 320ms var(--ease-glide),
+    border-color 320ms var(--ease-glide),
+    box-shadow 320ms var(--ease-glide) !important;
+}
+
+/* Jendela Header Atas (Clean sculpted studio seam, zero dot grid) */
 .site-header {
-  background-color: var(--bg-surface);
-  background-image: radial-gradient(var(--header-dot) 1px, transparent 1px);
-  background-size: 16px 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-page);
+  box-shadow: var(--neu-groove-bottom);
   position: relative;
   z-index: var(--z-header);
 }
@@ -205,8 +232,8 @@ code {
 .header-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-block: var(--space-4);
+  gap: var(--space-2);
+  padding-block: 0.7rem;
 }
 
 /* Bar Status Rakitan Aktif Terpisah (#active-build-window) */
@@ -277,7 +304,7 @@ code {
 
 /* Footer */
 .site-footer {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-page);
   border-top: 1px solid var(--border-subtle);
   padding-block: var(--space-5);
   color: var(--text-muted);
@@ -322,15 +349,17 @@ code {
   z-index: var(--z-modal);
 }
 
+/* Bottom-center toast placement so desktop toasts NEVER overlap sticky Summary Panel actions (audit-001 #7) */
 .toast-root {
   position: fixed;
-  right: var(--space-4);
+  left: 50%;
   bottom: var(--space-4);
+  transform: translateX(-50%);
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: min(380px, calc(100vw - 2rem));
+  width: min(440px, calc(100vw - 2rem));
   pointer-events: none;
 }
 
@@ -341,7 +370,7 @@ code {
   }
 
   .header-inner {
-    padding-block: var(--space-5);
+    padding-block: 0.85rem;
   }
 
   .footer-inner {

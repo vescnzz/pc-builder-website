@@ -158,7 +158,6 @@ Halaman tersebut menjalankan **Suites 1-12** langsung di browser:
 ├── index.html
 ├── package.json
 ├── README.md
-├── advisor-plan-v3.md
 ├── scripts/
 │   ├── stamp-cache-bust.mjs
 │   └── verify-repo.mjs
@@ -184,7 +183,6 @@ Halaman tersebut menjalankan **Suites 1-12** langsung di browser:
 │   ├── CONTRACT.md
 │   ├── DATA_GUIDE.md
 │   ├── DESIGN.md
-│   ├── HANDOFF.md
 │   ├── ROADMAP.md
 │   └── SKILLS_CURATION.md
 ├── js/

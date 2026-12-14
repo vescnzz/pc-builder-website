@@ -1,6 +1,6 @@
 # aPart City v3.0 - v3.3: Visual, Structural, and Technical Design Specification
 
-Phase 1 deliverable of the `Plan > Mockup > Build` workflow for **aPart City v3.0** (evolving and rebranding PartCraft v2.1), updated with the shipped **v3.1 "Make It Feel Alive" refresh** (`advisor-plan-v3.md`), the **v3.2 Welcome Stage, Animated 4-Slide Showcase & 3-Step Quick Questions Onboarding** (Section 10), and the **v3.3 Monitor Setup Tab, Indonesian Marketplace Pricing Calibration, Workstation GPUs & Anti-Slop Visual/Copy Restraint** (Section 11).
+Phase 1 deliverable of the `Plan > Mockup > Build` workflow for **aPart City v3.0** (evolving and rebranding PartCraft v2.1), updated with the shipped **v3.1 "Make It Feel Alive" refresh** (Section 9), the **v3.2 Welcome Stage, Animated 4-Slide Showcase & 3-Step Quick Questions Onboarding** (Section 10), and the **v3.3 Monitor Setup Tab, Indonesian Marketplace Pricing Calibration, Workstation GPUs & Anti-Slop Visual/Copy Restraint** (Section 11).
 
 > [!IMPORTANT]
 > **v3.1 - v3.3 Shipped Baseline**: Sections 1-8 below preserve the original Phase 1 v3.0 design blueprint. **Section 9 (`v3.1 Addendum`)** documents the restored **v2.1 Dark `#0D1016` / `#151A23` + Cyan** default and **Light `#F4F6F9`** + 4 accents, Live Build Hero, Tier 04 3D Case + `js/logic/airflow.js`, and `#active-build-window` inline rename. **Section 10 (`v3.2 Addendum`)** specifies the Welcome page, 4-slide bespoke SVG showcase, and 3-step onboarding pop-up. **Section 11 (`v3.3 Addendum`)** specifies the top-level **Monitor Setup Tab** (`PC Builder | Monitor | FPS Calculator`), Official Store Indonesian marketplace pricing calibration for CPU/GPU/RAM/Storage/Monitors, 8 professional workstation editing GPUs (NVIDIA Quadro, RTX Ada, Radeon PRO), solid card surfaces without radial glow blobs, cyan accent restraint, solid borders (zero `dashed` lines), and concise copy free of `(...)` parenthetical explanations.
@@ -555,9 +555,9 @@ Before any production files under `index.html`, `css/`, or `js/` are modified, P
 
 ---
 
-## 9. v3.1 Addendum: Make It Feel Alive (`advisor-plan-v3.md`)
+## 9. v3.1 Addendum: Make It Feel Alive
 
-Following owner feedback requesting a calmer, pictures-first, easier-to-read interface with real case dimensions, live airflow feedback, and the restored v2.1 palette, all 7 items from [`advisor-plan-v3.md`](../advisor-plan-v3.md) are shipped in production as the **aPart City v3.1** refresh. Where this section differs from Sections 1-8, Section 9 is the authoritative shipped specification.
+Following owner feedback requesting a calmer, pictures-first, easier-to-read interface with real case dimensions, live airflow feedback, and the restored v2.1 palette, all 7 items from the v3.1 refresh plan are shipped in production as the **aPart City v3.1** refresh. Where this section differs from Sections 1-8, Section 9 is the authoritative shipped specification.
 
 ### 9.1 Restored v2.1 Palette & Theme Defaults (`css/theme.css`, `js/ui/prefs.js`, `index.html`)
 - **Default Theme**: Restored **v2.1 Dark** (`:root`, `[data-theme="dark"]`) + **Cyan** (`data-accent="cyan"`):
@@ -764,3 +764,32 @@ Instead of replacing the entire screen flatly, clicking **`"Start Building Your 
 - **Zero Dashed Lines**: Replaced every CSS `dashed` border and SVG `stroke-dasharray` across the entire codebase (including empty build slots, incompatible catalog rows, schematic zones, 3D reference rig faces, 3D rear fan/spine, and 3D airflow streamlines) with clean solid borders and solid directional streamlines.
 - **Concise Copy Without Parenthetical Explanations**: Trimmed verbose subtitles and stripped `(...)` parenthetical explanations across `js/ui/i18n.js`, `js/logic/constants.js`, `js/logic/compatibility.js`, `js/ui/pcModel3d.js`, and `index.html`.
 - **Cache Busting**: Bumped CSS/JS asset query parameters in `index.html` to `?v=3.3`.
+
+---
+
+## 12. v5.1 Addendum: Tactile Hardware Neumorphism 2.0, Smooth Studio Fluid Motion & Audit-001 Remediation
+
+Owner-approved design refresh (replacing flat resting cards with Tactile Hardware Neumorphism 2.0 and Smooth Studio Fluid motion) verified first via `mockup/index.html` and ported cleanly across the full production application.
+
+### 12.1 Recorded `R-37` Owner Creative Overrides
+- **Tactile Hardware Neumorphism 2.0 (`R-12` override):** Soft dual light/dark sculpted shadows (`--neu-raised-sm`, `--neu-raised-md`, `--neu-raised-hover`, `--neu-raised-lg`, `--neu-inset-sm`, `--neu-inset-md`) paired with crisp `1px` machined hairline edges (`--border-subtle` / `--border-default`) are explicitly approved on resting hardware cards, recessed empty sockets, meters, inputs, buttons, and viewports across both Dark Graphite and Cool Studio Porcelain Light themes.
+- **Smooth Studio Fluid Motion & Live 3D Airflow (`MOTION` / `R-19` override):** Smooth silk deceleration (`--ease-fluid: cubic-bezier(0.22, 1, 0.36, 1)`, `--ease-glide: cubic-bezier(0.4, 0, 0.2, 1)`, `300-440ms`, zero bounce) powers directional view slides, gliding pill thumbs, smooth overlay enter+exit animations, rolling price/wattage/FPS count-ups, one-time `IntersectionObserver` scroll reveals, and flowing 3D airflow streamlines + intake fan spin exclusively while the user has `Aliran Udara` toggled ON. `@media (prefers-reduced-motion: reduce)` strictly disables all non-essential motion and loops.
+
+### 12.2 Dual-Theme Palette & WCAG 2.1 AA Contract (`css/theme.css`)
+- **Dark Default (Cool Machined Graphite):** Lifted page `#171C26`, surface `#1B212D`, elevated `#202736`, recessed socket/input `#12161F`, subtle top highlight `rgba(255, 255, 255, 0.055)` and deep bottom shadow `rgba(6, 9, 14, 0.70)`.
+- **Light Mode (Cool Studio Porcelain):** Page `#E7EDF5`, surface `#ECF1F8`, elevated `#F1F5FA`, recessed socket/input `#DDE5F0`, crisp white highlight `rgba(255, 255, 255, 0.92)` and cool slate shadow `rgba(156, 172, 194, 0.58)`.
+- **All 4 Accents Preserved (`cyan`, `crimson`, `emerald`, `amber`)** with verified `>= 4.5:1` WCAG 2.1 AA contrast across every solid surface and alpha-composited fill (Light `--accent-text` tuned to `#075985` / `#9F1239` / `#065F46` / `#92400E`).
+- **Dark-PCB SVG Screen Tokens (`audit-001 #1`):** Added `--art-screen-ink: #F1F5FA`, `--art-screen-accent: #7DD3FC`, and `--art-screen-copper: #FDBA74` in both themes so Monitor SVG readouts and Welcome Slide 2/4 text on dark `--art-pcb` exceed `10:1` contrast in both Dark and Light modes, enforced in `scripts/verify-repo.mjs`.
+
+### 12.3 Functional Hardware Depth, Geometry & Chrome Restraint
+- **Elevation Mapping:** Empty hardware slots, inputs, meter tracks, 2D/3D viewports, and part art frames sit **recessed** (`--neu-inset-sm/md`); filled Hero, Tier 1, Tier 3, Tier 4, Summary, and interactive buttons sit **softly raised** (`--neu-raised-sm/md`, pressing inset on `:active` / `[aria-pressed="true"]`); Tier 2 remains **open borderless hairline rows** to preserve the 4-tier visual cadence.
+- **Precision Machined Soft Geometry:** `--radius-chip: 7px`, `--radius-control: 10px`, `--radius-slot: 16px`, `--radius-overlay: 22px`, pill (`999px`) primary nav trough and welcome CTAs.
+- **Studio Chrome Cleanup (`audit-001 #10, #12, #15`):** Removed header dot grid, 3D square graph-paper backdrop, and residual `.corner-frame` L-brackets across FPS and 3D views; standardized overlay backdrop blur at `8px` everywhere (including `#onboarding-root`); framed `.webp` photos inside seamless inset studio mats (`--photo-mat-bg` + `object-fit: contain` + eager loading for above-the-fold heroes `audit-001 #9`).
+- **Calm Marketplace & Catalog Restraint (`audit-001 #14, #20`):** Sculpted monochrome `Tokopedia`, `Shopee`, and `Blibli` buttons with subtle brand dot (soft tint on hover) remain on filled slots, Monitor hero/cards, and Saved Builds showcase, and are omitted from the slide-over Catalog Drawer (`pickerDrawer.js`), where rows use calm `btn-accent-outline` `Pilih` buttons.
+- **Honest 3D Airflow (`audit-001 #4, #11`):** 3D intake arrows remain cool blue (`--airflow-intake`) and exhaust arrows remain warm orange (`--airflow-exhaust`) matching the legend, while the airflow score rating (`Bagus` / `Cukup` / `Ketat`) displays in its own dedicated status pill.
+
+### 12.4 Responsive Chrome, Smooth Motion & Audit-001 Fixes
+- **Compact Mobile & Mid-Desktop Header (`audit-001 #2, #3`):** Single-row desktop header from `1020px` up (zero orphaned Settings button on `1024px` laptops) and compact 2-row mobile header at `375x812` with persistent gliding pill thumb in `.window-nav`.
+- **Non-Overlapping Toasts (`audit-001 #7`):** Anchored `#toast-root` bottom-center (`left: 50%; transform: translateX(-50%)`) with slide-up/slide-down animation and subtle progress drain bar so desktop toasts never obscure sticky Summary Panel controls.
+- **3-Step Quick Questions Reset & Session Hygiene:** Opening the 3-step onboarding pop-up (`#onboarding-root`) at Step 1 resets session card highlights so Step 1 and Step 2 options start cleanly unselected in their original raised form rather than lingering highlighted from previous `localStorage` sessions; `:hover` is scoped to `@media (hover: hover)` and step focus clears cleanly between transitions.
+- **Full Bundled `audit-001` Fixes:** Explicit `:focus-visible` outline on `.chassis-zone` (`#6`), lazy-load error panel with retry button (`#8`), Upgrade Advisor accurate same-core gaming/3D V-Cache rationale (`#5`), calm neutral Advisor/Compare deltas (`#13`), eliminated duplicate Welcome/Header/Hero/Monitor/FPS readouts (`#17`), non-identical Compare Builds default (`#18`), formatted Rupiah helper under custom budget inputs (`#19`), Monitor Hero alignment (`#21`), `v5.1` version strings (`#22`), Part Quick-Inspect pop-up (`#modal-root`), and `?v=5.1` cache-busting in `index.html`.

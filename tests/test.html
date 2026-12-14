@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v5.0</title>
+  <title>Pengujian Modul - aPart City v5.1</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v5.0</h1>
+    <h1>Suite Pengujian Browser - aPart City v5.1</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -1609,7 +1609,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v5.0");
+          assert.equal(s.versionTag, "v5.1");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);

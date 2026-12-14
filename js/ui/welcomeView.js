@@ -308,7 +308,7 @@ function createSlideIllustration(slideId) {
             {
               x: '68',
               y: row.y + 20,
-              fill: 'var(--art-ink)',
+              fill: 'var(--art-screen-ink)',
               'font-family': 'var(--font-mono)',
               'font-size': '11.5',
               'font-weight': '700',
@@ -321,7 +321,7 @@ function createSlideIllustration(slideId) {
               x: '316',
               y: row.y + 20,
               'text-anchor': 'end',
-              fill: 'var(--accent)',
+              fill: 'var(--art-screen-accent)',
               'font-family': 'var(--font-mono)',
               'font-size': '10',
               'font-weight': '700',
@@ -454,7 +454,7 @@ function createSlideIllustration(slideId) {
         {
           x: '48',
           y: '46',
-          fill: 'var(--art-copper)',
+          fill: 'var(--art-screen-copper)',
           'font-family': 'var(--font-mono)',
           'font-size': '10.5',
           'font-weight': '700',
@@ -467,7 +467,7 @@ function createSlideIllustration(slideId) {
           class: 'wsvg-price-total',
           x: '48',
           y: '74',
-          fill: 'var(--art-ink)',
+          fill: 'var(--art-screen-ink)',
           'font-family': 'var(--font-display)',
           'font-size': '22',
           'font-weight': '800',
@@ -489,7 +489,7 @@ function createSlideIllustration(slideId) {
         width: '198',
         height: '6',
         rx: '3',
-        fill: 'var(--art-copper)',
+        fill: 'var(--art-screen-copper)',
       }),
       // 3 chip marketplace bawah
       svgEl('rect', {
@@ -1185,9 +1185,11 @@ export function renderOnboardingPopup(
   let stageNode = null;
 
   if (safeStep === 1) {
+    /* Only highlight an option chosen during THIS popup session (resets cleanly on reopen!) */
+    const activeExp = popupState.sessionExperience !== undefined ? popupState.sessionExperience : null;
     const cards = VALID_EXPERIENCES.map((expKey) => {
       const copy = ob.experiences[expKey];
-      const isSelected = experience === expKey;
+      const isSelected = activeExp === expKey;
       return el(
         'button',
         {
@@ -1197,7 +1199,10 @@ export function renderOnboardingPopup(
             ? 'onboard-choice-card onboard-choice-card--selected'
             : 'onboard-choice-card',
           'aria-pressed': String(isSelected),
-          onClick: () => onSelectExperience(expKey),
+          onClick: (e) => {
+            if (e.currentTarget instanceof HTMLElement) e.currentTarget.blur();
+            onSelectExperience(expKey);
+          },
         },
         createExperienceSvg(expKey),
         el(
@@ -1222,9 +1227,10 @@ export function renderOnboardingPopup(
       el('div', { className: 'onboard-choice-grid' }, cards),
     );
   } else if (safeStep === 2) {
+    const activePurp = popupState.sessionPurpose !== undefined ? popupState.sessionPurpose : null;
     const cards = ONBOARDING_PURPOSES.map((purposeKey) => {
       const copy = ob.purposes[purposeKey];
-      const isSelected = purpose === purposeKey;
+      const isSelected = activePurp === purposeKey;
       return el(
         'button',
         {
@@ -1234,7 +1240,10 @@ export function renderOnboardingPopup(
             ? 'onboard-choice-card onboard-choice-card--selected'
             : 'onboard-choice-card',
           'aria-pressed': String(isSelected),
-          onClick: () => onSelectPurpose(purposeKey),
+          onClick: (e) => {
+            if (e.currentTarget instanceof HTMLElement) e.currentTarget.blur();
+            onSelectPurpose(purposeKey);
+          },
         },
         createPurposeSvg(purposeKey),
         el(
@@ -1328,10 +1337,7 @@ export function renderOnboardingPopup(
           {
             id: `btn-preset-pick-${preset.id}`,
             type: 'button',
-            className:
-              preset.tier === 'balanced'
-                ? 'btn btn-primary onboard-preset-btn'
-                : 'btn btn-accent-outline onboard-preset-btn',
+            className: 'btn btn-accent-outline onboard-preset-btn',
             onClick: () => onSelectPreset(preset),
           },
           ob.usePresetBtn,

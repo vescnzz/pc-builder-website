@@ -19,6 +19,7 @@ import {
   getLoadedModule,
   loadPcModel3d,
   createLazyStageSkeleton,
+  createLazyErrorView,
 } from './lazyLoader.js';
 import { getStrings } from './i18n.js';
 import { ONBOARDING_PURPOSES, getOnboardingPresetsByPurpose } from './presets.js';
@@ -105,7 +106,6 @@ function createShopButtonsBar(comp, lang) {
           className: `shop-link-btn shop-link-btn--${m.key}`,
           'aria-label': s.marketCheckAria(m.label, title),
         },
-        createIcon('store', 14),
         m.label,
         createIcon('externalLink', 12),
       ),
@@ -161,7 +161,7 @@ function createBuildHero({
     ? el(
         'div',
         { className: 'build-hero-price-block' },
-        el('h2', { id: 'hero-title', className: 'hero-price-label' }, s.priceTotalLabel),
+        el('span', { className: 'hero-price-label' }, s.priceTotalLabel),
         el(
           'div',
           { className: 'hero-price-value tabular-nums' },
@@ -174,14 +174,14 @@ function createBuildHero({
     : el(
         'div',
         { className: 'build-hero-price-block' },
-        el('h2', { id: 'hero-title', className: 'hero-price-label' }, s.heroTitle),
+        el('span', { className: 'hero-price-label' }, s.heroTitle),
         el('div', { className: 'hero-price-value tabular-nums' }, `${filledCategories}/${CATEGORIES.length}`),
         el('p', { className: 'hero-empty-cue' }, s.summarySubtitle(filledCategories, CATEGORIES.length, totalItems)),
       );
 
   const readoutCol = el(
     'div',
-    { className: 'build-hero-readout' },
+    { className: 'build-hero-readout build-hero-readout--mobile-only' },
     el(
       'div',
       { className: 'build-hero-meta' },
@@ -189,25 +189,23 @@ function createBuildHero({
       createHeroStatusTag(totalItems, issues, prefs.lang),
     ),
     priceBlock,
+  );
+
+  const autoBuilderBtn =
     typeof onOpenAutoBuilder === 'function'
       ? el(
-          'div',
-          { className: 'hero-advisor-bar' },
-          el(
-            'button',
-            {
-              id: 'btn-open-autobuilder',
-              type: 'button',
-              className: 'btn btn-accent-outline btn-sm',
-              'aria-haspopup': 'dialog',
-              onClick: onOpenAutoBuilder,
-            },
-            createIcon('sliders', 14),
-            s.advisor.heroAutoBuildBtn,
-          ),
+          'button',
+          {
+            id: 'btn-open-autobuilder',
+            type: 'button',
+            className: 'btn btn-accent-outline btn-sm',
+            'aria-haspopup': 'dialog',
+            onClick: onOpenAutoBuilder,
+          },
+          createIcon('sliders', 14),
+          s.advisor.heroAutoBuildBtn,
         )
-      : null,
-  );
+      : null;
 
   const safePurpose = ONBOARDING_PURPOSES.includes(purpose) ? purpose : 'gaming';
   const purposeTitle = s.onboarding?.purposes?.[safePurpose]?.title || safePurpose;
@@ -252,14 +250,24 @@ function createBuildHero({
   const presetsBar = el(
     'div',
     { className: 'build-hero-presets' },
-    el('span', { className: 'presets-heading' }, presetHeadingText),
+    el(
+      'div',
+      { className: 'tier-header' },
+      el('span', { className: 'presets-heading' }, presetHeadingText),
+      autoBuilderBtn,
+    ),
     el('div', { className: 'presets-grid' }, presetChips),
   );
 
   return el(
     'section',
-    { className: 'build-hero', 'aria-labelledby': 'hero-title' },
-    el('div', { className: 'build-hero-stage' }, cutawayStage, readoutCol),
+    {
+      className: 'build-hero',
+      'aria-labelledby': 'hero-title',
+      dataset: { revealKey: 'builder-hero' },
+    },
+    el('h2', { id: 'hero-title', className: 'sr-only' }, s.heroTitle),
+    el('div', { className: 'build-hero-stage build-hero-stage--with-readout' }, cutawayStage, readoutCol),
     presetsBar,
   );
 }
@@ -275,6 +283,7 @@ function createCoreEngineSlot({
   lastChangedCategory,
   prefs,
   onOpenDrawer,
+  onInspectComponent,
   onRemoveComponent,
 }) {
   const s = getStrings(prefs.lang);
@@ -358,7 +367,14 @@ function createCoreEngineSlot({
         el('span', { className: 'slot-cat-label' }, catInfo.short),
         createSlotStatusTag(severity, prefs.lang),
       ),
-      createPartVisual(comp, { size: 'xl', category }),
+      createPartVisual(comp, {
+        size: 'xl',
+        category,
+        eager: category === 'gpu',
+        onInspect: onInspectComponent,
+        inspectLabel: s.inspectDetailBtn,
+        inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+      }),
       el(
         'div',
         { className: 'slot-filled-info' },
@@ -388,6 +404,20 @@ function createCoreEngineSlot({
           el(
             'div',
             { className: 'slot-card-actions' },
+            typeof onInspectComponent === 'function'
+              ? el(
+                  'button',
+                  {
+                    id: `slot-inspect-${category}`,
+                    type: 'button',
+                    className: 'btn btn-ghost btn-sm',
+                    'aria-label': `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+                    onClick: () => onInspectComponent(comp, category, `slot-inspect-${category}`),
+                  },
+                  createIcon('eye', 14),
+                  s.inspectDetailBtn,
+                )
+              : null,
             el(
               'button',
               {
@@ -429,6 +459,7 @@ function createPlatformRackSlot({
   lastChangedCategory,
   prefs,
   onOpenDrawer,
+  onInspectComponent,
   onRemoveComponent,
   onRemoveStorage,
 }) {
@@ -534,7 +565,12 @@ function createPlatformRackSlot({
                   'div',
                   { className: 'slot-filled-main' },
                   comp
-                    ? createPartVisual(comp, { size: 'lg', category: 'storage' })
+                    ? createPartVisual(comp, {
+                        size: 'lg',
+                        category: 'storage',
+                        onInspect: onInspectComponent,
+                        inspectAriaLabel: `${s.inspectDetailBtn} ${title}`,
+                      })
                     : createPartVisual(null, { size: 'lg', category: 'storage', empty: true }),
                   el(
                     'div',
@@ -663,7 +699,12 @@ function createPlatformRackSlot({
         el(
           'div',
           { className: 'slot-filled-main' },
-          createPartVisual(comp, { size: 'lg', category }),
+          createPartVisual(comp, {
+            size: 'lg',
+            category,
+            onInspect: onInspectComponent,
+            inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+          }),
           el(
             'div',
             { className: 'slot-filled-info' },
@@ -716,6 +757,7 @@ function createFoundationSlot({
   lastChangedCategory,
   prefs,
   onOpenDrawer,
+  onInspectComponent,
   onRemoveComponent,
 }) {
   const s = getStrings(prefs.lang);
@@ -790,7 +832,12 @@ function createFoundationSlot({
       el(
         'div',
         { className: 'foundation-identity' },
-        createPartVisual(comp, { size: 'lg', category }),
+        createPartVisual(comp, {
+          size: 'lg',
+          category,
+          onInspect: onInspectComponent,
+          inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+        }),
         el(
           'div',
           { className: 'slot-filled-info' },
@@ -809,6 +856,20 @@ function createFoundationSlot({
           el(
             'div',
             { className: 'slot-card-actions' },
+            typeof onInspectComponent === 'function'
+              ? el(
+                  'button',
+                  {
+                    id: `slot-inspect-${category}`,
+                    type: 'button',
+                    className: 'btn btn-ghost btn-sm',
+                    'aria-label': `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+                    onClick: () => onInspectComponent(comp, category, `slot-inspect-${category}`),
+                  },
+                  createIcon('eye', 14),
+                  s.inspectDetailBtn,
+                )
+              : null,
             el(
               'button',
               {
@@ -849,6 +910,7 @@ function createCaseFinalTier({
   lastChangedCategory,
   prefs,
   onOpenDrawer,
+  onInspectComponent,
   onRemoveComponent,
 }) {
   const s = getStrings(prefs.lang);
@@ -962,7 +1024,12 @@ function createCaseFinalTier({
         el(
           'div',
           { className: 'tier-case-identity' },
-          createPartVisual(comp, { size: 'lg', category: 'case' }),
+          createPartVisual(comp, {
+            size: 'lg',
+            category: 'case',
+            onInspect: onInspectComponent,
+            inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+          }),
           el(
             'div',
             { className: 'slot-filled-info' },
@@ -1052,7 +1119,27 @@ function createCaseFinalTier({
           );
         })
         .catch(() => {
-          // Keep calm skeleton placeholder if dynamic import fails offline
+          if (!stageWrap.isConnected) return;
+          clearEl(stageWrap);
+          stageWrap.appendChild(
+            createLazyErrorView({
+              title: s.lazyLoadErrTitle,
+              subtitle: s.lazyLoadErrDesc,
+              retryLabel: s.lazyRetryBtn,
+              compact: true,
+              onRetry: () => {
+                triggered = false;
+                clearEl(stageWrap);
+                stageWrap.appendChild(
+                  createLazyStageSkeleton({
+                    title: s.lazyLoading3dTitle,
+                    subtitle: s.lazyLoading3dSub,
+                  }),
+                );
+                hydrateStage();
+              },
+            }),
+          );
         });
     };
 
@@ -1079,7 +1166,7 @@ function createCaseFinalTier({
     {
       className: 'hardware-tier hardware-tier--case',
       'aria-labelledby': 'tier-4-heading',
-      dataset: { slot: 'case' },
+      dataset: { slot: 'case', revealKey: 'builder-tier-4' },
     },
     el(
       'div',
@@ -1111,6 +1198,7 @@ export function createBuildSheet({
   onOpenAutoBuilder,
   onOpenDrawer,
   onOpen3dViewer,
+  onInspectComponent,
   onRemoveComponent,
   onRemoveStorage,
 }) {
@@ -1143,13 +1231,18 @@ export function createBuildSheet({
     lastChangedCategory,
     prefs,
     onOpenDrawer,
+    onInspectComponent,
     onRemoveComponent,
     onRemoveStorage,
   };
 
   const tier1 = el(
     'section',
-    { className: 'hardware-tier hardware-tier--core', 'aria-labelledby': 'tier-1-heading' },
+    {
+      className: 'hardware-tier hardware-tier--core',
+      'aria-labelledby': 'tier-1-heading',
+      dataset: { revealKey: 'builder-tier-1' },
+    },
     el(
       'div',
       { className: 'tier-header' },
@@ -1165,7 +1258,11 @@ export function createBuildSheet({
 
   const tier2 = el(
     'section',
-    { className: 'hardware-tier hardware-tier--rack', 'aria-labelledby': 'tier-2-heading' },
+    {
+      className: 'hardware-tier hardware-tier--rack',
+      'aria-labelledby': 'tier-2-heading',
+      dataset: { revealKey: 'builder-tier-2' },
+    },
     el(
       'div',
       { className: 'tier-header' },
@@ -1182,7 +1279,11 @@ export function createBuildSheet({
 
   const tier3 = el(
     'section',
-    { className: 'hardware-tier hardware-tier--foundation', 'aria-labelledby': 'tier-3-heading' },
+    {
+      className: 'hardware-tier hardware-tier--foundation',
+      'aria-labelledby': 'tier-3-heading',
+      dataset: { revealKey: 'builder-tier-3' },
+    },
     el(
       'div',
       { className: 'tier-header' },

@@ -19,7 +19,6 @@ import {
   formatComponentTitle,
   formatSpecsChips,
   formatOptionalPrice,
-  getMarketplaceLinks,
   getCategoryQuickChips,
   matchesQuickChip,
   buildSearchableText,
@@ -144,7 +143,7 @@ function renderCatalogRows(listMount, countEl, props) {
   const ul = el(
     'ul',
     { className: 'catalog-list' },
-    filtered.map((opt) => {
+    filtered.map((opt, idx) => {
       const { component, compatible, reasons } = opt;
       // Filter tampilan peringatan iGPU bila user mematikan showIgpuWarning di Pengaturan
       const rawWarnings = Array.isArray(opt.warnings) ? opt.warnings : [];
@@ -232,7 +231,7 @@ function renderCatalogRows(listMount, countEl, props) {
             'button',
             {
               type: 'button',
-              className: compatible ? 'btn btn-primary btn-sm' : 'btn btn-warning-outline btn-sm',
+              className: compatible ? 'btn btn-accent-outline btn-sm' : 'btn btn-warning-outline btn-sm',
               onClick: () => onAddStorage(component.id),
             },
             createIcon(compatible ? 'plus' : 'warning', 13),
@@ -262,7 +261,7 @@ function renderCatalogRows(listMount, countEl, props) {
           'button',
           {
             type: 'button',
-            className: compatible ? 'btn btn-primary btn-sm' : 'btn btn-warning-outline btn-sm',
+            className: compatible ? 'btn btn-accent-outline btn-sm' : 'btn btn-warning-outline btn-sm',
             onClick: () => onSelectComponent(category, component.id),
           },
           createIcon(compatible ? 'checkPlain' : 'warning', 13),
@@ -272,12 +271,11 @@ function renderCatalogRows(listMount, countEl, props) {
 
       const chips = formatSpecsChips(component, prefs.lang);
       const priceText = formatOptionalPrice(component.price_idr, prefs.priceMode, prefs.lang);
-      const partTitle = formatComponentTitle(component);
-      const marketLinks = getMarketplaceLinks(component);
       const valueInfo = showValue && valueMap ? valueMap.get(component.id) : null;
 
       const rowClass = [
         'catalog-row',
+        'cascade-row',
         isSelected ? 'catalog-row--selected' : '',
         !compatible && !isSelected ? 'catalog-row--incompatible' : '',
       ]
@@ -286,7 +284,11 @@ function renderCatalogRows(listMount, countEl, props) {
 
       return el(
         'li',
-        { className: rowClass, dataset: { partId: component.id } },
+        {
+          className: rowClass,
+          style: `--cascade-delay: ${Math.min(idx, 6) * 35}ms`,
+          dataset: { partId: component.id },
+        },
         el(
           'div',
           { className: 'catalog-row-main' },
@@ -332,25 +334,6 @@ function renderCatalogRows(listMount, countEl, props) {
                 chips.map((c) => el('li', { className: 'spec-chip' }, c)),
               ),
               priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
-            ),
-          ),
-          el(
-            'div',
-            { className: 'shop-links-bar' },
-            marketLinks.map((m) =>
-              el(
-                'a',
-                {
-                  href: m.url,
-                  target: '_blank',
-                  rel: 'noopener noreferrer',
-                  className: `shop-link-btn shop-link-btn--${m.key}`,
-                  'aria-label': s.marketCheckAria(m.label, partTitle),
-                },
-                createIcon('store', 14),
-                m.label,
-                createIcon('externalLink', 12),
-              ),
             ),
           ),
           notes.length > 0 ? el('ul', { className: 'catalog-notes' }, ...notes) : null,

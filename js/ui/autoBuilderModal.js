@@ -241,6 +241,12 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
 
   let curCfg = { budgetIdr, purpose, includeMonitor, preferCompact };
 
+  const budgetPreviewEl = el(
+    'span',
+    { id: 'autobuilder-budget-preview', className: 'advisor-budget-preview', 'aria-live': 'polite' },
+    formatOptionalPrice(budgetIdr, 'idr', prefs.lang) || '',
+  );
+
   const budgetInput = el('input', {
     id: 'autobuilder-budget-input',
     type: 'number',
@@ -252,6 +258,9 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
     'aria-label': adv.budgetInputAria,
     onInput: (e) => {
       const parsed = Number(e.target.value);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        budgetPreviewEl.textContent = formatOptionalPrice(Math.round(parsed), 'idr', prefs.lang) || '';
+      }
       if (Number.isFinite(parsed) && parsed >= 1_000_000) {
         curCfg = { ...curCfg, budgetIdr: Math.round(parsed) };
         onUpdateAdvisor({ budgetIdr: curCfg.budgetIdr });
@@ -275,6 +284,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
         onClick: () => {
           curCfg = { ...curCfg, budgetIdr: amt };
           budgetInput.value = String(amt);
+          budgetPreviewEl.textContent = formatOptionalPrice(amt, 'idr', prefs.lang) || '';
           onUpdateAdvisor({ budgetIdr: amt });
           for (const btn of budgetChips) {
             btn.setAttribute('aria-pressed', String(Number(btn.dataset.budget) === amt));
@@ -356,7 +366,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
       { className: 'advisor-row' },
       el('label', { className: 'field-label', for: 'autobuilder-budget-input' }, adv.budgetLabel),
       el('div', { className: 'chip-filter-bar', role: 'group', 'aria-label': adv.budgetLabel }, ...budgetChips),
-      el('div', { className: 'advisor-budget-input-row' }, budgetInput),
+      el('div', { className: 'advisor-budget-input-row' }, budgetInput, budgetPreviewEl),
     ),
     el(
       'div',

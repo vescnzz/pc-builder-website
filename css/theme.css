@@ -1,127 +1,182 @@
 /* ==========================================================================
-   Theme Tokens: aPart City (v2.1 Dark & Light Palette)
-   Default theme: Dark (:root, [data-theme="dark"]) + Cyan accent
-   Optional theme: Light ([data-theme="light"])
+   Theme Tokens: aPart City (v5.1 Tactile Hardware Neumorphism 2.0)
+   Default theme: Cool Machined Graphite Dark (:root, [data-theme="dark"]) + Cyan
+   Optional theme: Cool Studio Porcelain Light ([data-theme="light"])
    Supports data-accent="cyan|crimson|emerald|amber" and
    data-density="comfortable|compact".
-   All colors in css/base.css and css/components.css reference these tokens.
+   All colors across every CSS stylesheet consume these semantic tokens (ZERO raw hex).
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces: v2.1 Cool Slate Dark */
-  --bg-page: #0D1016;
-  --bg-surface: #151A23;
-  --bg-surface-elevated: #1C2330;
-  --bg-slot-empty: #0B0E14;
-  --bg-surface-muted: #11161F;
-  --bg-input: #0B0E14;
-  --bg-row-hover: #19202D;
-  --bg-backdrop: rgba(6, 9, 14, 0.72);
+  /* Surfaces: Cool Machined Graphite Dark (room for dual light/dark Neumorphism shadows) */
+  --bg-page: #171C26;
+  --bg-surface: #1B212D;
+  --bg-surface-elevated: #202736;
+  --bg-slot-empty: #12161F;
+  --bg-surface-muted: #181E29;
+  --bg-input: #12161F;
+  --bg-row-hover: #222A39;
+  --bg-backdrop: rgba(9, 12, 18, 0.72);
 
-  /* Borders & architectural corner brackets */
-  --border-subtle: #262E3D;
-  --border-default: #313C50;
-  --border-strong: #3E4B63;
+  /* Machined 1px hairline borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(186, 203, 226, 0.14);
+  --border-strong: rgba(186, 203, 226, 0.24);
   --bracket-color: #465570;
 
-  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all dark surfaces) */
-  --text-primary: #F3F6FA;
-  --text-secondary: #A1AEBF;
-  --text-muted: #8E9CB0;
-  --text-muted-elevated: #9AA8BC;
+  /* Dual-light Neumorphism 2.0 shadow primitives (Dark Graphite) */
+  --neu-light: rgba(255, 255, 255, 0.055);
+  --neu-dark: rgba(6, 9, 14, 0.70);
+  --neu-edge-top: rgba(255, 255, 255, 0.085);
+  --neu-edge-bottom: rgba(4, 6, 10, 0.65);
 
-  /* Header decoration: faint dot grid & single circuit trace line */
-  --header-dot: rgba(161, 174, 191, 0.14);
-  --header-trace: rgba(148, 163, 184, 0.34);
+  --neu-raised-sm:
+    4px 4px 10px var(--neu-dark),
+    -3px -3px 8px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-md:
+    7px 7px 16px var(--neu-dark),
+    -5px -5px 14px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-hover:
+    10px 10px 22px var(--neu-dark),
+    -6px -6px 16px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-lg:
+    12px 12px 28px var(--neu-dark),
+    -8px -8px 20px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-dark),
+    inset -2px -2px 6px var(--neu-light);
+  --neu-inset-md:
+    inset 5px 5px 12px var(--neu-dark),
+    inset -4px -4px 10px var(--neu-light);
+  --neu-groove-bottom:
+    0 1px 0 var(--neu-edge-top),
+    inset 0 -1px 0 var(--neu-edge-bottom);
+  --neu-cta-shadow:
+    4px 4px 12px var(--neu-dark),
+    -2px -2px 8px var(--neu-light),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  --neu-cta-inset:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.36),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.14);
+
+  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all dark surfaces) */
+  --text-primary: #F1F5FA;
+  --text-secondary: #AEBACB;
+  --text-muted: #9CA9BE;
+  --text-muted-elevated: #A6B3C7;
+
+  /* Header seam decoration */
+  --header-dot: rgba(161, 174, 191, 0.0);
+  --header-trace: rgba(148, 163, 184, 0.24);
   --header-trace-node: var(--accent);
 
   /* 2D Interactive PC Chassis Cutaway Schematic tokens */
-  --chassis-bg: #0A0D13;
+  --chassis-bg: #12161F;
   --chassis-frame: #3D4A62;
-  --chassis-wire: #323D52;
-  --chassis-fill-empty: #111620;
-  --chassis-label: #9AA8BC;
-  --chassis-label-active: #F3F6FA;
+  --chassis-wire: #364359;
+  --chassis-fill-empty: #171D28;
+  --chassis-label: #9CA9BE;
+  --chassis-label-active: #F1F5FA;
 
   /* Tier 04 Pure CSS 3D PC Model tokens (Dark) */
-  --pc3d-stage-bg: #090C11;
-  --pc3d-case-metal: #1B2230;
-  --pc3d-case-metal-dark: #111620;
-  --pc3d-case-edge: #3B4962;
+  --pc3d-stage-bg: #12161F;
+  --pc3d-case-metal: #222A3A;
+  --pc3d-case-metal-dark: #151B26;
+  --pc3d-case-edge: #465570;
   --pc3d-glass-bg: rgba(148, 197, 255, 0.08);
   --pc3d-glass-border: rgba(186, 224, 255, 0.36);
-  --pc3d-mesh-bg: #161D29;
+  --pc3d-mesh-bg: #1A2230;
   --pc3d-wood-slat: #7C5233;
   --pc3d-wood-trim: #4D311C;
-  --pc3d-fan-blade: #313C50;
-  --pc3d-pcb: #141B26;
-  --pc3d-heatsink: #384459;
-  --pc3d-gpu-body: #202938;
-  --pc3d-psu-body: #0E131B;
+  --pc3d-fan-blade: #39465E;
+  --pc3d-pcb: #171F2C;
+  --pc3d-heatsink: #3B485F;
+  --pc3d-gpu-body: #232D3F;
+  --pc3d-psu-body: #111620;
   --pc3d-part-text: #F8FAFC;
-  --pc3d-shadow: rgba(0, 0, 0, 0.55);
+  --pc3d-shadow: rgba(0, 0, 0, 0.56);
 
-  /* Tier 04 Airflow paths & semantic ratings (Dark) */
+  /* Tier 04 Honest Intake (Blue) vs Exhaust (Orange) & separate Airflow Rating tokens */
   --airflow-intake: #38BDF8;
-  --airflow-intake-soft: rgba(56, 189, 248, 0.20);
+  --airflow-intake-soft: rgba(56, 189, 248, 0.18);
   --airflow-intake-text: #7DD3FC;
   --airflow-exhaust: #FB923C;
-  --airflow-exhaust-soft: rgba(251, 146, 60, 0.20);
+  --airflow-exhaust-soft: rgba(251, 146, 60, 0.18);
   --airflow-exhaust-text: #FDBA74;
 
   --airflow-great: #22C55E;
-  --airflow-great-soft: rgba(34, 197, 94, 0.16);
+  --airflow-great-soft: rgba(34, 197, 94, 0.15);
   --airflow-great-text: #86EFAC;
   --airflow-okay: #F59E0B;
-  --airflow-okay-soft: rgba(245, 158, 11, 0.16);
+  --airflow-okay-soft: rgba(245, 158, 11, 0.15);
   --airflow-okay-text: #FDE08A;
   --airflow-tight: #F43F5E;
-  --airflow-tight-soft: rgba(244, 63, 94, 0.16);
+  --airflow-tight-soft: rgba(244, 63, 94, 0.15);
   --airflow-tight-text: #FDA4AF;
 
-  /* Bespoke offline SVG hardware art (Dark) */
-  --art-bg: #10151E;
-  --art-border: #262E3D;
-  --art-pcb: #161E2B;
-  --art-pcb-trace: #3B4962;
-  --art-metal: #2C374A;
-  --art-metal-highlight: #475670;
-  --art-metal-dark: #1A2230;
-  --art-copper: #C87D4B;
+  /* Bespoke offline SVG hardware art & studio photo mat (Dark) */
+  --art-bg: #131822;
+  --art-border: rgba(186, 203, 226, 0.14);
+  --art-pcb: #151C28;
+  --art-pcb-trace: #3E4D66;
+  --art-metal: #2D384B;
+  --art-metal-highlight: #4A5A75;
+  --art-metal-dark: #1C2433;
+  --art-copper: #D28A56;
   --art-glass: rgba(186, 224, 255, 0.14);
   --art-ink: #E2E8F0;
+  --art-screen-ink: #F1F5FA;
+  --art-screen-accent: #7DD3FC;
+  --art-screen-copper: #FDBA74;
   --art-accent: var(--accent);
+  --photo-mat-bg: #DFE5EE;
+  --photo-mat-vignette: inset 0 0 12px rgba(15, 23, 42, 0.14);
+  --photo-filter: brightness(0.94) contrast(1.03);
+  --inspect-scrim: rgba(15, 23, 42, 0.76);
+  --inspect-pill-text: #F8FAFC;
 
-  /* Welcome Stage & 3-Step Quick Questions tokens (Dark, connected to workbench palette) */
-  --welcome-card-bg: #121822;
-  --welcome-card-border: #2A3548;
+  /* Welcome Stage & 3-Step Quick Questions tokens (Dark) */
+  --welcome-card-bg: #1B212D;
+  --welcome-card-border: rgba(186, 203, 226, 0.14);
   --welcome-glow-copper: rgba(200, 125, 75, 0.14);
-  --welcome-slide-bg: #0D121A;
-  --welcome-option-bg: #171F2C;
-  --welcome-option-hover: #1D2737;
+  --welcome-slide-bg: #12161F;
+  --welcome-option-bg: #1B212D;
+  --welcome-option-hover: #202736;
 
   /* Separate Active Build Strip (#active-build-window, Dark) */
-  --active-bar-bg: #11161F;
-  --active-bar-border: #262E3D;
-  --active-bar-badge-bg: #1C2330;
+  --active-bar-bg: #181E29;
+  --active-bar-border: rgba(255, 255, 255, 0.06);
+  --active-bar-badge-bg: #12161F;
   --active-bar-badge-text: #D6E0EE;
-  --active-bar-dirty-bg: #281E0E;
-  --active-bar-dirty-border: #8C5C14;
+  --active-bar-dirty-bg: #2C2214;
+  --active-bar-dirty-border: #966418;
   --active-bar-dirty-text: #FDE08A;
   --active-bar-dirty-dot: #FBBF24;
   --status-saved-dot: #34D399;
   --status-edited-dot: #FBBF24;
 
   /* Side Rails blueprint rulers (>= 1280px) */
-  --rail-tick: #313C50;
+  --rail-tick: #39455B;
   --rail-text: #8E9CB0;
 
-  /* Indonesian Marketplace buttons (WCAG AAA) */
-  --shop-tokopedia-bg: #102B1C;
-  --shop-tokopedia-bg-hover: #163C27;
+  /* Indonesian Marketplace buttons: monochrome sculpted base + brand dot + soft hover tint */
+  --brand-tokopedia: #22C55E;
+  --brand-tokopedia-tint: rgba(34, 197, 94, 0.14);
+  --brand-shopee: #F97316;
+  --brand-shopee-tint: rgba(249, 115, 22, 0.14);
+  --brand-blibli: #38BDF8;
+  --brand-blibli-tint: rgba(56, 189, 248, 0.14);
+
+  /* Legacy shop semantic tokens preserved for WCAG parity & Showcase */
+  --shop-tokopedia-bg: #152B21;
+  --shop-tokopedia-bg-hover: #1B392B;
   --shop-tokopedia-border: #22874C;
   --shop-tokopedia-text: #7CF2A9;
 
@@ -136,39 +191,39 @@
   --shop-blibli-text: #8CD2FF;
 
   /* Semantic statuses (always paired with text + SVG icon) */
-  --status-error-bg: #29141A;
-  --status-error-row: #1D1218;
-  --status-error-border: #8E2C3A;
+  --status-error-bg: #2F1820;
+  --status-error-row: #21131A;
+  --status-error-border: #9C3243;
   --status-error-text: #FDA4AF;
   --status-error-icon: #F87171;
-  --status-error-hover: #381A22;
+  --status-error-hover: #3B1E28;
 
-  --status-warning-bg: #281E0E;
-  --status-warning-border: #8C5C14;
+  --status-warning-bg: #2C2214;
+  --status-warning-border: #966418;
   --status-warning-text: #FDE08A;
   --status-warning-icon: #FBBF24;
-  --status-warning-hover: #362812;
+  --status-warning-hover: #3A2C18;
 
-  --status-ok-bg: #10241A;
-  --status-ok-border: #1F6E47;
+  --status-ok-bg: #152B21;
+  --status-ok-border: #22784E;
   --status-ok-text: #86EFAC;
   --status-ok-icon: #4ADE80;
 
   /* Accent picker swatch dots (Dark) */
   --swatch-cyan: #38BDF8;
-  --swatch-crimson: #F43F5E;
-  --swatch-emerald: #10B981;
+  --swatch-crimson: #FB7185;
+  --swatch-emerald: #34D399;
   --swatch-amber: #F59E0B;
 
-  /* Selective floating elevation (Overlay, Drawer, Modal, Toast only) */
-  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.48);
-  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.54);
-  --shadow-modal: 0 18px 44px rgba(0, 0, 0, 0.62);
-  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.44);
+  /* Floating overlay elevation */
+  --shadow-popover: 0 12px 30px rgba(4, 7, 12, 0.56);
+  --shadow-drawer: -12px 0 36px rgba(4, 7, 12, 0.62);
+  --shadow-modal: 0 20px 48px rgba(4, 7, 12, 0.68);
+  --shadow-toast: 0 10px 28px rgba(4, 7, 12, 0.52);
 
   /* Telemetry & FPS meter bars (Dark) */
-  --meter-track: #0B0E14;
-  --meter-marker: #9CA8BC;
+  --meter-track: #12161F;
+  --meter-marker: #9CA9BE;
   --meter-ok: #10B981;
   --meter-warning: #F59E0B;
   --meter-error: #F43F5E;
@@ -178,10 +233,10 @@
   --accent-cta: #38BDF8;
   --accent-cta-hover: #5CC9FA;
   --accent-text: #38BDF8;
-  --text-inverse: #07131B;
+  --text-inverse: #06121A;
   --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-soft-strong: rgba(56, 189, 248, 0.24);
-  --accent-border: rgba(56, 189, 248, 0.50);
+  --accent-soft-strong: rgba(56, 189, 248, 0.22);
+  --accent-border: rgba(56, 189, 248, 0.48);
   --accent-focus: #7DD3FC;
 
   /* Zero-CDN Typography Stack */
@@ -204,11 +259,11 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* Architectural Radii */
-  --radius-chip: 4px;
-  --radius-control: 6px;
-  --radius-slot: 10px;
-  --radius-overlay: 12px;
+  /* Precision Machined Soft Radii */
+  --radius-chip: 7px;
+  --radius-control: 10px;
+  --radius-slot: 16px;
+  --radius-overlay: 22px;
 
   /* Default Density: comfortable */
   --slot-pad-y: 0.95rem;
@@ -221,11 +276,17 @@
   /* Layout Dimensions */
   --container-max: 1320px;
   --sidebar-width: 392px;
-  --drawer-width: 680px;
+  --drawer-width: 660px;
 
-  /* Controlled Motion */
-  --transition-fast: 150ms ease;
-  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Smooth Studio Fluid Motion Curves (calm silk deceleration, zero bounce) */
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-glide: 300ms;
+  --dur-fluid: 380ms;
+  --dur-slow: 440ms;
+  --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 320ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Z-Index Stack */
   --z-rail: 5;
@@ -238,65 +299,104 @@
 }
 
 /* ==========================================================================
-   Light Theme ([data-theme="light"]) - v2.1 Crisp Neutral Palette
+   Light Theme ([data-theme="light"]) - Cool Studio Porcelain Palette
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces: v2.1 Light */
-  --bg-page: #F4F6F9;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #EDF1F6;
-  --bg-slot-empty: #E8EDF4;
-  --bg-surface-muted: #F1F5F9;
-  --bg-input: #FFFFFF;
-  --bg-row-hover: #E3E9F1;
-  --bg-backdrop: rgba(15, 23, 42, 0.44);
+  /* Surfaces: Cool Studio Porcelain */
+  --bg-page: #E7EDF5;
+  --bg-surface: #ECF1F8;
+  --bg-surface-elevated: #F1F5FA;
+  --bg-slot-empty: #DDE5F0;
+  --bg-surface-muted: #E2E9F2;
+  --bg-input: #DDE5F0;
+  --bg-row-hover: #E3EAF4;
+  --bg-backdrop: rgba(15, 23, 42, 0.42);
 
-  /* Borders & architectural corner brackets */
-  --border-subtle: #D5DCE6;
-  --border-default: #BCC7D6;
-  --border-strong: #94A3B8;
+  /* Machined 1px hairline borders */
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
   --bracket-color: #64748B;
 
-  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all light surfaces) */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #4E5D70;
-  --text-muted-elevated: #475569;
+  /* Dual-light Neumorphism 2.0 shadow primitives (Cool Porcelain) */
+  --neu-light: rgba(255, 255, 255, 0.92);
+  --neu-dark: rgba(156, 172, 194, 0.58);
+  --neu-edge-top: rgba(255, 255, 255, 0.96);
+  --neu-edge-bottom: rgba(156, 172, 194, 0.45);
 
-  /* Header decoration: faint dot grid & single circuit trace line */
-  --header-dot: rgba(71, 85, 105, 0.16);
-  --header-trace: rgba(100, 116, 139, 0.34);
+  --neu-raised-sm:
+    4px 4px 10px var(--neu-dark),
+    -4px -4px 10px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-md:
+    7px 7px 16px var(--neu-dark),
+    -7px -7px 16px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-hover:
+    10px 10px 22px var(--neu-dark),
+    -9px -9px 20px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-raised-lg:
+    12px 12px 26px var(--neu-dark),
+    -10px -10px 24px var(--neu-light),
+    inset 0 1px 0 var(--neu-edge-top);
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-dark),
+    inset -3px -3px 7px var(--neu-light);
+  --neu-inset-md:
+    inset 5px 5px 12px var(--neu-dark),
+    inset -5px -5px 12px var(--neu-light);
+  --neu-groove-bottom:
+    0 1px 0 var(--neu-edge-top),
+    inset 0 -1px 0 var(--neu-edge-bottom);
+  --neu-cta-shadow:
+    4px 4px 12px var(--neu-dark),
+    -3px -3px 10px var(--neu-light),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --neu-cta-inset:
+    inset 3px 3px 8px rgba(15, 23, 42, 0.30),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.22);
+
+  /* Text tokens (WCAG 2.1 AA/AAA >= 4.5:1 across all porcelain surfaces) */
+  --text-primary: #0F172A;
+  --text-secondary: #3E4C63;
+  --text-muted: #45546B;
+  --text-muted-elevated: #45546B;
+
+  /* Header seam decoration */
+  --header-dot: rgba(71, 85, 105, 0.0);
+  --header-trace: rgba(100, 116, 139, 0.28);
   --header-trace-node: var(--accent);
 
   /* 2D Interactive PC Chassis Cutaway Schematic tokens */
-  --chassis-bg: #E9EEF5;
+  --chassis-bg: #DCE4F0;
   --chassis-frame: #64748B;
-  --chassis-wire: #94A3B8;
-  --chassis-fill-empty: #F8FAFC;
-  --chassis-label: #475569;
+  --chassis-wire: #8D9CB2;
+  --chassis-fill-empty: #EDF2F8;
+  --chassis-label: #3E4C63;
   --chassis-label-active: #0F172A;
 
   /* Tier 04 Pure CSS 3D PC Model tokens (Light) */
-  --pc3d-stage-bg: #E6ECF4;
-  --pc3d-case-metal: #CBD5E1;
-  --pc3d-case-metal-dark: #94A3B8;
+  --pc3d-stage-bg: #DCE4F0;
+  --pc3d-case-metal: #C8D3E3;
+  --pc3d-case-metal-dark: #95A4BA;
   --pc3d-case-edge: #64748B;
-  --pc3d-glass-bg: rgba(255, 255, 255, 0.34);
-  --pc3d-glass-border: rgba(51, 65, 85, 0.45);
-  --pc3d-mesh-bg: #BFCAD8;
+  --pc3d-glass-bg: rgba(255, 255, 255, 0.38);
+  --pc3d-glass-border: rgba(51, 65, 85, 0.42);
+  --pc3d-mesh-bg: #BAC6D8;
   --pc3d-wood-slat: #8B5E3C;
   --pc3d-wood-trim: #5C3B22;
   --pc3d-fan-blade: #475569;
-  --pc3d-pcb: #334155;
+  --pc3d-pcb: #2B3648;
   --pc3d-heatsink: #475569;
   --pc3d-gpu-body: #1E293B;
   --pc3d-psu-body: #334155;
   --pc3d-part-text: #F8FAFC;
-  --pc3d-shadow: rgba(15, 23, 42, 0.24);
+  --pc3d-shadow: rgba(15, 23, 42, 0.22);
 
-  /* Tier 04 Airflow paths & semantic ratings (Light) */
+  /* Tier 04 Honest Intake (Blue) vs Exhaust (Orange) & separate Airflow Rating tokens */
   --airflow-intake: #0284C7;
   --airflow-intake-soft: rgba(2, 132, 199, 0.16);
   --airflow-intake-text: #075985;
@@ -305,102 +405,118 @@
   --airflow-exhaust-text: #9A3412;
 
   --airflow-great: #059669;
-  --airflow-great-soft: rgba(5, 150, 105, 0.12);
+  --airflow-great-soft: rgba(5, 150, 105, 0.14);
   --airflow-great-text: #065F46;
   --airflow-okay: #D97706;
-  --airflow-okay-soft: rgba(217, 119, 6, 0.13);
+  --airflow-okay-soft: rgba(217, 119, 6, 0.14);
   --airflow-okay-text: #92400E;
   --airflow-tight: #DC2626;
-  --airflow-tight-soft: rgba(220, 38, 38, 0.12);
+  --airflow-tight-soft: rgba(220, 38, 38, 0.13);
   --airflow-tight-text: #991B1B;
 
-  /* Bespoke offline SVG hardware art (Light) */
-  --art-bg: #EDF1F6;
-  --art-border: #CBD5E1;
-  --art-pcb: #334155;
+  /* Bespoke offline SVG hardware art & studio photo mat (Light) */
+  --art-bg: #DFE7F2;
+  --art-border: rgba(15, 23, 42, 0.12);
+  --art-pcb: #2B3648;
   --art-pcb-trace: #64748B;
-  --art-metal: #CBD5E1;
+  --art-metal: #C7D2E2;
   --art-metal-highlight: #E2E8F0;
   --art-metal-dark: #94A3B8;
   --art-copper: #B86B35;
   --art-glass: rgba(255, 255, 255, 0.48);
   --art-ink: #1E293B;
+  --art-screen-ink: #F1F5FA;
+  --art-screen-accent: #7DD3FC;
+  --art-screen-copper: #FDBA74;
   --art-accent: var(--accent);
+  --photo-mat-bg: #E3E8F0;
+  --photo-mat-vignette: inset 0 0 10px rgba(15, 23, 42, 0.08);
+  --photo-filter: none;
+  --inspect-scrim: rgba(15, 23, 42, 0.78);
+  --inspect-pill-text: #F8FAFC;
 
-  /* Welcome Stage & 3-Step Quick Questions tokens (Light, airy Main.page.png feel) */
-  --welcome-card-bg: #FFFFFF;
-  --welcome-card-border: #CBD5E1;
+  /* Welcome Stage & 3-Step Quick Questions tokens (Light) */
+  --welcome-card-bg: #ECF1F8;
+  --welcome-card-border: rgba(15, 23, 42, 0.08);
   --welcome-glow-copper: rgba(184, 107, 53, 0.12);
-  --welcome-slide-bg: #F1F5F9;
-  --welcome-option-bg: #F8FAFC;
-  --welcome-option-hover: #EEF3F9;
+  --welcome-slide-bg: #DDE5F0;
+  --welcome-option-bg: #ECF1F8;
+  --welcome-option-hover: #F1F5FA;
 
   /* Separate Active Build Strip (#active-build-window, Light) */
-  --active-bar-bg: #EDF1F6;
-  --active-bar-border: #D5DCE6;
-  --active-bar-badge-bg: #E2E8F0;
+  --active-bar-bg: #E2E9F2;
+  --active-bar-border: rgba(15, 23, 42, 0.08);
+  --active-bar-badge-bg: #DDE5F0;
   --active-bar-badge-text: #1E293B;
-  --active-bar-dirty-bg: #FFFBEB;
-  --active-bar-dirty-border: #D97706;
+  --active-bar-dirty-bg: #F7EBD2;
+  --active-bar-dirty-border: #C27803;
   --active-bar-dirty-text: #92400E;
   --active-bar-dirty-dot: #B45309;
   --status-saved-dot: #059669;
   --status-edited-dot: #D97706;
 
   /* Side Rails blueprint rulers (>= 1280px) */
-  --rail-tick: #CBD5E1;
-  --rail-text: #64748B;
+  --rail-tick: #B6C3D6;
+  --rail-text: #52627A;
 
-  /* Indonesian Marketplace buttons (WCAG AAA) */
-  --shop-tokopedia-bg: #EAF8EF;
-  --shop-tokopedia-bg-hover: #D5F2DF;
+  /* Indonesian Marketplace buttons: monochrome sculpted base + brand dot + soft hover tint */
+  --brand-tokopedia: #16A34A;
+  --brand-tokopedia-tint: rgba(22, 163, 74, 0.12);
+  --brand-shopee: #EA580C;
+  --brand-shopee-tint: rgba(234, 88, 12, 0.12);
+  --brand-blibli: #0284C7;
+  --brand-blibli-tint: rgba(2, 132, 199, 0.12);
+
+  /* Legacy shop semantic tokens preserved for WCAG parity & Showcase */
+  --shop-tokopedia-bg: #D9F0E6;
+  --shop-tokopedia-bg-hover: #C4E7D7;
   --shop-tokopedia-border: #1A8A49;
   --shop-tokopedia-text: #0C5C2E;
 
-  --shop-shopee-bg: #FFF1EC;
-  --shop-shopee-bg-hover: #FFE1D6;
+  --shop-shopee-bg: #FBE6DF;
+  --shop-shopee-bg-hover: #F7D4C9;
   --shop-shopee-border: #D94826;
   --shop-shopee-text: #9A2910;
 
-  --shop-blibli-bg: #EAF5FE;
-  --shop-blibli-bg-hover: #D6EBFC;
+  --shop-blibli-bg: #DCEDFC;
+  --shop-blibli-bg-hover: #C6E1FA;
   --shop-blibli-border: #0F75BC;
   --shop-blibli-text: #0A4D7D;
 
   /* Semantic statuses (Light) */
-  --status-error-bg: #FEF2F2;
-  --status-error-row: #FFF5F5;
+  --status-error-bg: #F6DCDF;
+  --status-error-row: #F9E5E7;
   --status-error-border: #DC2626;
   --status-error-text: #991B1B;
   --status-error-icon: #DC2626;
-  --status-error-hover: #FEE2E2;
+  --status-error-hover: #F0CBD0;
 
-  --status-warning-bg: #FFFBEB;
-  --status-warning-border: #D97706;
+  --status-warning-bg: #F7EBD2;
+  --status-warning-border: #C27803;
   --status-warning-text: #92400E;
   --status-warning-icon: #B45309;
-  --status-warning-hover: #FEF3C7;
+  --status-warning-hover: #F0DDB8;
 
-  --status-ok-bg: #ECFDF5;
+  --status-ok-bg: #D9F0E6;
   --status-ok-border: #059669;
   --status-ok-text: #065F46;
   --status-ok-icon: #047857;
 
   /* Accent picker swatch dots (Light) */
-  --swatch-cyan: #0284C7;
-  --swatch-crimson: #E11D48;
-  --swatch-emerald: #059669;
-  --swatch-amber: #D97706;
+  --swatch-cyan: #0369A1;
+  --swatch-crimson: #BE123C;
+  --swatch-emerald: #047857;
+  --swatch-amber: #B45309;
 
-  /* Selective floating elevation (Light) */
+  /* Floating overlay elevation */
   --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.14);
   --shadow-drawer: -12px 0 32px rgba(15, 23, 42, 0.18);
   --shadow-modal: 0 18px 44px rgba(15, 23, 42, 0.22);
   --shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.16);
 
   /* Telemetry & FPS meter bars (Light) */
-  --meter-track: #E2E8F0;
-  --meter-marker: #475569;
+  --meter-track: #D7E0EC;
+  --meter-marker: #45546B;
   --meter-ok: #059669;
   --meter-warning: #D97706;
   --meter-error: #DC2626;
@@ -411,9 +527,9 @@
   --accent-cta-hover: #075985;
   --accent-text: #075985;
   --text-inverse: #FFFFFF;
-  --accent-soft: rgba(2, 132, 199, 0.11);
-  --accent-soft-strong: rgba(2, 132, 199, 0.19);
-  --accent-border: rgba(2, 132, 199, 0.48);
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-soft-strong: rgba(2, 132, 199, 0.20);
+  --accent-border: rgba(2, 132, 199, 0.45);
   --accent-focus: #0284C7;
 }
 
@@ -425,34 +541,34 @@
   --accent-cta: #38BDF8;
   --accent-cta-hover: #5CC9FA;
   --accent-text: #38BDF8;
-  --text-inverse: #07131B;
+  --text-inverse: #06121A;
   --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-soft-strong: rgba(56, 189, 248, 0.24);
-  --accent-border: rgba(56, 189, 248, 0.50);
+  --accent-soft-strong: rgba(56, 189, 248, 0.22);
+  --accent-border: rgba(56, 189, 248, 0.48);
   --accent-focus: #7DD3FC;
 }
 
 [data-theme="dark"][data-accent="crimson"] {
-  --accent: #F43F5E;
-  --accent-cta: #F43F5E;
-  --accent-cta-hover: #FB7185;
+  --accent: #FB7185;
+  --accent-cta: #FB7185;
+  --accent-cta-hover: #FDA4AF;
   --accent-text: #FB7185;
-  --text-inverse: #140307;
+  --text-inverse: #170307;
   --accent-soft: rgba(244, 63, 94, 0.15);
-  --accent-soft-strong: rgba(244, 63, 94, 0.25);
-  --accent-border: rgba(244, 63, 94, 0.54);
+  --accent-soft-strong: rgba(244, 63, 94, 0.24);
+  --accent-border: rgba(251, 113, 133, 0.50);
   --accent-focus: #FDA4AF;
 }
 
 [data-theme="dark"][data-accent="emerald"] {
-  --accent: #10B981;
-  --accent-cta: #10B981;
-  --accent-cta-hover: #34D399;
+  --accent: #34D399;
+  --accent-cta: #34D399;
+  --accent-cta-hover: #6EE7B7;
   --accent-text: #34D399;
-  --text-inverse: #031912;
-  --accent-soft: rgba(16, 185, 129, 0.15);
-  --accent-soft-strong: rgba(16, 185, 129, 0.25);
-  --accent-border: rgba(16, 185, 129, 0.52);
+  --text-inverse: #031A12;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-soft-strong: rgba(16, 185, 129, 0.23);
+  --accent-border: rgba(52, 211, 153, 0.48);
   --accent-focus: #6EE7B7;
 }
 
@@ -463,8 +579,8 @@
   --accent-text: #FBBF24;
   --text-inverse: #190F00;
   --accent-soft: rgba(245, 158, 11, 0.15);
-  --accent-soft-strong: rgba(245, 158, 11, 0.25);
-  --accent-border: rgba(245, 158, 11, 0.54);
+  --accent-soft-strong: rgba(245, 158, 11, 0.24);
+  --accent-border: rgba(245, 158, 11, 0.50);
   --accent-focus: #FCD34D;
 }
 
@@ -477,9 +593,9 @@
   --accent-cta-hover: #075985;
   --accent-text: #075985;
   --text-inverse: #FFFFFF;
-  --accent-soft: rgba(2, 132, 199, 0.11);
-  --accent-soft-strong: rgba(2, 132, 199, 0.19);
-  --accent-border: rgba(2, 132, 199, 0.48);
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-soft-strong: rgba(2, 132, 199, 0.20);
+  --accent-border: rgba(2, 132, 199, 0.45);
   --accent-focus: #0284C7;
 }
 
@@ -489,10 +605,10 @@
   --accent-cta-hover: #9F1239;
   --accent-text: #9F1239;
   --text-inverse: #FFFFFF;
-  --accent-soft: rgba(225, 29, 72, 0.10);
-  --accent-soft-strong: rgba(225, 29, 72, 0.18);
-  --accent-border: rgba(225, 29, 72, 0.46);
-  --accent-focus: #E11D48;
+  --accent-soft: rgba(225, 29, 72, 0.12);
+  --accent-soft-strong: rgba(225, 29, 72, 0.19);
+  --accent-border: rgba(225, 29, 72, 0.45);
+  --accent-focus: #BE123C;
 }
 
 [data-theme="light"][data-accent="emerald"] {
@@ -501,21 +617,21 @@
   --accent-cta-hover: #065F46;
   --accent-text: #065F46;
   --text-inverse: #FFFFFF;
-  --accent-soft: rgba(5, 150, 105, 0.11);
-  --accent-soft-strong: rgba(5, 150, 105, 0.19);
-  --accent-border: rgba(5, 150, 105, 0.48);
-  --accent-focus: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+  --accent-soft-strong: rgba(5, 150, 105, 0.20);
+  --accent-border: rgba(5, 150, 105, 0.46);
+  --accent-focus: #047857;
 }
 
 [data-theme="light"][data-accent="amber"] {
   --accent: #D97706;
   --accent-cta: #B45309;
   --accent-cta-hover: #92400E;
-  --accent-text: #9A3412;
+  --accent-text: #92400E;
   --text-inverse: #FFFFFF;
   --accent-soft: rgba(217, 119, 6, 0.12);
   --accent-soft-strong: rgba(217, 119, 6, 0.20);
-  --accent-border: rgba(217, 119, 6, 0.50);
+  --accent-border: rgba(217, 119, 6, 0.48);
   --accent-focus: #B45309;
 }
 
@@ -538,6 +654,10 @@
   :root {
     --transition-fast: 0ms;
     --transition-base: 0ms;
+    --dur-fast: 0ms;
+    --dur-glide: 0ms;
+    --dur-fluid: 0ms;
+    --dur-slow: 0ms;
   }
 
   *,

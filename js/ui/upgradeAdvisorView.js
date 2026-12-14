@@ -273,6 +273,12 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
 
   let curCfg = { upgradeBudgetIdr, resolution, purpose };
 
+  const budgetPreviewEl = el(
+    'span',
+    { id: 'upgrade-budget-preview', className: 'advisor-budget-preview', 'aria-live': 'polite' },
+    formatOptionalPrice(upgradeBudgetIdr, 'idr', prefs.lang) || '',
+  );
+
   const budgetInput = el('input', {
     id: 'upgrade-budget-input',
     type: 'number',
@@ -284,6 +290,9 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
     'aria-label': adv.budgetInputAria,
     onInput: (e) => {
       const val = Number(e.target.value);
+      if (Number.isFinite(val) && val > 0) {
+        budgetPreviewEl.textContent = formatOptionalPrice(Math.round(val), 'idr', prefs.lang) || '';
+      }
       if (Number.isFinite(val) && val >= 500_000) {
         curCfg = { ...curCfg, upgradeBudgetIdr: Math.round(val) };
         onUpdateAdvisor({ upgradeBudgetIdr: curCfg.upgradeBudgetIdr });
@@ -307,6 +316,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
         onClick: () => {
           curCfg = { ...curCfg, upgradeBudgetIdr: amt };
           budgetInput.value = String(amt);
+          budgetPreviewEl.textContent = formatOptionalPrice(amt, 'idr', prefs.lang) || '';
           onUpdateAdvisor({ upgradeBudgetIdr: amt });
           for (const btn of budgetChips) {
             btn.setAttribute('aria-pressed', String(Number(btn.dataset.budget) === amt));
@@ -380,7 +390,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
       { className: 'advisor-row' },
       el('label', { className: 'field-label', for: 'upgrade-budget-input' }, adv.upgradeBudgetLabel),
       el('div', { className: 'chip-filter-bar', role: 'group', 'aria-label': adv.upgradeBudgetLabel }, ...budgetChips),
-      el('div', { className: 'advisor-budget-input-row' }, budgetInput),
+      el('div', { className: 'advisor-budget-input-row' }, budgetInput, budgetPreviewEl),
     ),
     el(
       'div',

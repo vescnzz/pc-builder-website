@@ -5,7 +5,17 @@
    100% semantic tokens from css/theme.css (ZERO raw hex colors).
    ========================================================================== */
 
-/* ---------- Blur Backdrop Seragam untuk Seluruh Overlay / Tab Baru ---------- */
+/* ---------- Blur Backdrop Seragam (8px cap) + Smooth Enter & Exit ---------- */
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .drawer-backdrop,
 .modal-backdrop,
 .overlay-tab-backdrop {
@@ -14,12 +24,25 @@
   background-color: var(--bg-backdrop);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+  animation: backdropFadeIn 260ms var(--ease-glide) both;
+}
+
+.drawer-backdrop.is-closing,
+.modal-backdrop.is-closing,
+.overlay-tab-backdrop.is-closing {
+  animation: backdropFadeOut 220ms var(--ease-glide) both;
+  pointer-events: none;
 }
 
 /* ---------- Slide-Over Catalog Drawer (#drawer-root) ---------- */
 @keyframes drawerSlideIn {
-  from { transform: translateX(24px); opacity: 0.85; }
-  to { transform: translateX(0); opacity: 1; }
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes drawerSlideOut {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to { transform: translate3d(48px, 0, 0); opacity: 0; }
 }
 
 .drawer-backdrop { display: flex; justify-content: flex-end; }
@@ -27,13 +50,17 @@
 .drawer-panel {
   width: min(var(--drawer-width), 100vw);
   height: 100%;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-page);
   border-left: 1px solid var(--border-default);
-  box-shadow: var(--shadow-drawer);
+  box-shadow: var(--neu-raised-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: drawerSlideIn var(--transition-base);
+  animation: drawerSlideIn var(--dur-fluid) var(--ease-fluid) both;
+}
+
+.drawer-backdrop.is-closing .drawer-panel {
+  animation: drawerSlideOut 220ms var(--ease-glide) both;
 }
 
 @media (max-width: 767px) { .drawer-panel { width: 100vw; border-left: 0; } }
@@ -75,12 +102,14 @@
   width: 100%;
   min-width: 44px;
   min-height: 44px;
-  padding: 0.45rem 0.7rem;
+  padding: 0.48rem 0.8rem;
   background-color: var(--bg-input);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
   font-size: var(--text-sm);
+  transition: border-color var(--dur-fast) var(--ease-glide), box-shadow var(--dur-fast) var(--ease-glide);
 }
 
 .textarea-control { min-height: 96px; font-family: var(--font-mono); font-size: var(--text-xs); resize: vertical; }
@@ -90,7 +119,7 @@
 .select-control:hover,
 .textarea-control:hover { border-color: var(--border-strong); }
 
-.chip-filter-bar { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip-filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .filter-chip-btn {
   display: inline-flex;
@@ -98,20 +127,28 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-chip);
-  border: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.78rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 600;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  font-weight: 700;
+  box-shadow: var(--neu-raised-sm);
+  transition: border-color var(--dur-fast) var(--ease-glide), background-color var(--dur-fast) var(--ease-glide), color var(--dur-fast) var(--ease-glide), box-shadow var(--dur-fast) var(--ease-glide);
 }
 
-.filter-chip-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-primary); }
+@media (hover: hover) {
+  .filter-chip-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-primary); }
+}
 .filter-chip-btn:disabled { opacity: 0.5; pointer-events: none; }
-.filter-chip-btn[aria-pressed="true"] { background-color: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.filter-chip-btn[aria-pressed="true"] {
+  background-color: var(--bg-slot-empty);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  box-shadow: var(--neu-inset-sm);
+}
 
 .drawer-toggles-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 
@@ -173,15 +210,18 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--drawer-row-pad-y) var(--drawer-row-pad-x);
-  background-color: var(--bg-surface-elevated);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  border-radius: var(--radius-slot);
+  box-shadow: var(--neu-raised-sm);
+  transition: border-color var(--dur-fast) var(--ease-glide), background-color var(--dur-fast) var(--ease-glide), transform var(--dur-glide) var(--ease-fluid);
 }
 
-.catalog-row:hover:not(.catalog-row--incompatible) { border-color: var(--border-strong); background-color: var(--bg-row-hover); }
-.catalog-row--selected { border-color: var(--accent); background-color: var(--accent-soft); }
-.catalog-row--incompatible { background-color: var(--bg-slot-empty); border-style: solid; border-color: var(--border-subtle); opacity: 0.82; }
+@media (hover: hover) {
+  .catalog-row:hover:not(.catalog-row--incompatible) { border-color: var(--border-strong); transform: translateY(-1px); }
+}
+.catalog-row--selected { border-color: var(--accent); background-color: var(--bg-slot-empty); box-shadow: var(--neu-inset-sm); }
+.catalog-row--incompatible { background-color: var(--bg-slot-empty); border-style: solid; border-color: var(--border-subtle); box-shadow: var(--neu-inset-sm); opacity: 0.82; }
 
 @media (min-width: 580px) {
   .catalog-row { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -281,10 +321,15 @@
   background-color: var(--bg-slot-empty);
 }
 
-/* ---------- Overlay Tab Penuh (Settings Tab #settings-root & Build 3D Showcase #showcase-root) ---------- */
+/* ---------- Overlay Tab Penuh & Modal Silk Reveal + Smooth Exit ---------- */
 @keyframes overlayTabReveal {
-  from { opacity: 0; transform: translateY(12px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.965); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes overlayTabExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.975); }
 }
 
 .overlay-tab-backdrop {
@@ -307,9 +352,13 @@
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-overlay);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--neu-raised-lg);
   overflow: hidden;
-  animation: overlayTabReveal var(--transition-base);
+  animation: overlayTabReveal 360ms var(--ease-fluid) both;
+}
+
+.overlay-tab-backdrop.is-closing .overlay-tab-sheet {
+  animation: overlayTabExit 220ms var(--ease-glide) both;
 }
 
 .overlay-tab-sheet--wide {
@@ -352,8 +401,9 @@
   gap: var(--space-4);
   padding: var(--space-4);
   background-color: var(--bg-slot-empty);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-slot);
+  box-shadow: var(--neu-inset-md);
 }
 
 .settings-section-title {
@@ -387,20 +437,28 @@
   gap: 0.4rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem 0.65rem;
   border-radius: var(--radius-control);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  box-shadow: var(--neu-raised-sm);
+  transition: border-color var(--dur-fast) var(--ease-glide), background-color var(--dur-fast) var(--ease-glide), color var(--dur-fast) var(--ease-glide), box-shadow var(--dur-fast) var(--ease-glide);
 }
 
-.prefs-choice-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-primary); background-color: var(--bg-row-hover); }
+@media (hover: hover) {
+  .prefs-choice-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-primary); background-color: var(--bg-surface-elevated); }
+}
 .prefs-choice-btn:disabled { opacity: 0.5; pointer-events: none; }
-.prefs-choice-btn[aria-pressed="true"] { background-color: var(--accent-soft); border-color: var(--accent); color: var(--text-primary); }
+.prefs-choice-btn[aria-pressed="true"] {
+  background-color: var(--bg-slot-empty);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  box-shadow: var(--neu-inset-sm);
+}
 
 /* Switch Toggle Row in Settings Tab */
 .toggle-setting-row {
@@ -564,7 +622,7 @@
   gap: var(--space-2);
 }
 
-/* ---------- Modal Dialog ---------- */
+/* ---------- Modal Dialog (including Part Quick-Inspect Pop-Up) ---------- */
 .modal-backdrop { display: flex; align-items: center; justify-content: center; padding: var(--space-4); }
 
 .modal-dialog {
@@ -576,9 +634,32 @@
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-overlay);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--neu-raised-lg);
   overflow: hidden;
-  animation: overlayTabReveal var(--transition-base);
+  animation: overlayTabReveal 360ms var(--ease-fluid) both;
+}
+
+.modal-backdrop.is-closing .modal-dialog {
+  animation: overlayTabExit 220ms var(--ease-glide) both;
+}
+
+.inspect-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (min-width: 520px) {
+  .inspect-spec-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.inspect-compat-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
 }
 
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-subtle); }

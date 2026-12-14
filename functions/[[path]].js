@@ -33,7 +33,7 @@ export async function onRequestGet(context) {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=300",
+        "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
   } catch {

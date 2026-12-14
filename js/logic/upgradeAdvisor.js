@@ -350,7 +350,12 @@ export function recommendUpgrades(
         bottleneckAfter: nextFps.ready ? nextFps.bottleneck : baseBottleneck,
         warnings: nextCompat.issues.filter((i) => i.severity === "warning").map((i) => i.message),
         rankScore,
-        reasonKey: baseBottleneck === "cpu-bound" ? "cpuBottleneckFix" : "cpuMultiCore",
+        reasonKey:
+          baseBottleneck === "cpu-bound"
+            ? "cpuBottleneckFix"
+            : candCores > curCores
+              ? "cpuMultiCore"
+              : "cpuGamingCache",
         reasonParams: {
           fpsDelta,
           fpsDeltaPct,

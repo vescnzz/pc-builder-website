@@ -38,8 +38,20 @@ import {
   loadCompareView,
   createLazyLoadingView,
   createLazyStageSkeleton,
+  createLazyErrorView,
 } from './lazyLoader.js';
-import { copyTextToClipboard, createPriceCountUpController } from './effects.js';
+import {
+  copyTextToClipboard,
+  createPriceCountUpController,
+  observeOneTimeReveals,
+} from './effects.js';
+
+const VIEW_ORDER = {
+  welcome: 0,
+  builder: 1,
+  monitor: 2,
+  fps: 3,
+};
 
 function captureFocusedIdWithin(container) {
   return container &&
@@ -77,6 +89,19 @@ export function createRenderController({ store, mounts, getActions }) {
   const { state } = store;
   const priceAnim = createPriceCountUpController(() => mounts.main, store.prefersReducedMotion);
   const tokens = { workspace: 0, model3d: 0, showcase: 0, advisor: 0 };
+
+  function consumeViewEnterClass() {
+    const prev = state.prevWindow;
+    const next = state.activeWindow;
+    state.prevWindow = next;
+    if (!prev || prev === next || store.prefersReducedMotion()) return '';
+    const prevIdx = VIEW_ORDER[prev];
+    const nextIdx = VIEW_ORDER[next];
+    if (typeof prevIdx === 'number' && typeof nextIdx === 'number') {
+      return nextIdx > prevIdx ? 'view-enter--right' : 'view-enter--left';
+    }
+    return 'view-enter--fade';
+  }
 
   function syncBodyOverlayLock() {
     const anyOpen = Boolean(
@@ -155,31 +180,35 @@ export function createRenderController({ store, mounts, getActions }) {
     });
   }
 
-  function mountMonitorWorkspace(createMonitorView, prevX, prevY) {
+  function mountMonitorWorkspace(createMonitorView, prevX, prevY, enterClass = '') {
     const actions = getActions();
     const nextMetrics = store.computeCurrentBuildMetrics(state.build);
     const shouldAnimate = state.pendingFeedbackAnimation && !store.prefersReducedMotion();
     const fromTotalIdr = state.prevTotalIdr;
 
     clearEl(mounts.main);
-    mounts.main.appendChild(
-      createMonitorView({
-        build: state.build,
-        db: state.db,
-        componentsById: state.componentsById,
-        prefs: state.prefs,
-        purpose: state.onboarding.purpose || 'gaming',
-        filters: state.monitorFilters,
-        onFilterChange: actions.updateMonitorFilters,
-        onSelectMonitor: actions.selectMonitorComponent,
-        onClearMonitor: actions.clearMonitorComponent,
-        onOpenFpsWithResolution: (resKey) => {
-          if (FPS_RESOLUTIONS.includes(resKey)) state.fpsResolution = resKey;
-          actions.switchWindow('fps');
-        },
-        onBackToBuilder: () => actions.switchWindow('builder'),
-      }),
-    );
+    const viewEl = createMonitorView({
+      build: state.build,
+      db: state.db,
+      componentsById: state.componentsById,
+      prefs: state.prefs,
+      purpose: state.onboarding.purpose || 'gaming',
+      filters: state.monitorFilters,
+      onFilterChange: actions.updateMonitorFilters,
+      onSelectMonitor: actions.selectMonitorComponent,
+      onClearMonitor: actions.clearMonitorComponent,
+      onInspectComponent: actions.openInspectModal,
+      onOpenFpsWithResolution: (resKey) => {
+        if (FPS_RESOLUTIONS.includes(resKey)) state.fpsResolution = resKey;
+        actions.switchWindow('fps');
+      },
+      onBackToBuilder: () => actions.switchWindow('builder'),
+    });
+    if (enterClass && viewEl instanceof HTMLElement) {
+      viewEl.classList.add(enterClass);
+    }
+    mounts.main.appendChild(viewEl);
+    observeOneTimeReveals(mounts.main);
 
     if (
       shouldAnimate &&
@@ -196,38 +225,41 @@ export function createRenderController({ store, mounts, getActions }) {
     if (window.scrollX !== prevX || window.scrollY !== prevY) window.scrollTo(prevX, prevY);
   }
 
-  function mountFpsWorkspace(createFpsView, focusedId, prevX, prevY) {
+  function mountFpsWorkspace(createFpsView, focusedId, prevX, prevY, enterClass = '') {
     const actions = getActions();
     state.lastChangedCategory = null;
     state.pendingFeedbackAnimation = false;
     clearEl(mounts.main);
-    mounts.main.appendChild(
-      createFpsView({
-        build: state.build,
-        db: state.db,
-        prefs: state.prefs,
-        resolution: state.fpsResolution,
-        quality: state.fpsQuality,
-        genre: state.fpsGenre,
-        onChangeResolution: (nextRes) => {
-          if (state.fpsResolution === nextRes) return;
-          state.fpsResolution = nextRes;
-          renderWorkspaceOnly();
-        },
-        onChangeQuality: (nextQual) => {
-          if (state.fpsQuality === nextQual) return;
-          state.fpsQuality = nextQual;
-          renderWorkspaceOnly();
-        },
-        onChangeGenre: (nextGenre) => {
-          const safe = nextGenre === 'esports' || nextGenre === 'aaa' ? nextGenre : 'all';
-          if (state.fpsGenre === safe) return;
-          state.fpsGenre = safe;
-          renderWorkspaceOnly();
-        },
-        onBackToBuilder: () => actions.switchWindow('builder'),
-      }),
-    );
+    const viewEl = createFpsView({
+      build: state.build,
+      db: state.db,
+      prefs: state.prefs,
+      resolution: state.fpsResolution,
+      quality: state.fpsQuality,
+      genre: state.fpsGenre,
+      onChangeResolution: (nextRes) => {
+        if (state.fpsResolution === nextRes) return;
+        state.fpsResolution = nextRes;
+        renderWorkspaceOnly();
+      },
+      onChangeQuality: (nextQual) => {
+        if (state.fpsQuality === nextQual) return;
+        state.fpsQuality = nextQual;
+        renderWorkspaceOnly();
+      },
+      onChangeGenre: (nextGenre) => {
+        const safe = nextGenre === 'esports' || nextGenre === 'aaa' ? nextGenre : 'all';
+        if (state.fpsGenre === safe) return;
+        state.fpsGenre = safe;
+        renderWorkspaceOnly();
+      },
+      onBackToBuilder: () => actions.switchWindow('builder'),
+    });
+    if (enterClass && viewEl instanceof HTMLElement) {
+      viewEl.classList.add(enterClass);
+    }
+    mounts.main.appendChild(viewEl);
+    observeOneTimeReveals(mounts.main);
     restoreFocusedId(focusedId);
     if (window.scrollX !== prevX || window.scrollY !== prevY) window.scrollTo(prevX, prevY);
   }
@@ -241,6 +273,7 @@ export function createRenderController({ store, mounts, getActions }) {
     const prevY = window.scrollY;
     const focusedId = state.activeWindow === 'fps' ? captureFocusedIdWithin(mounts.main) : null;
     const s = getStrings(state.prefs.lang);
+    const enterClass = consumeViewEnterClass();
 
     priceAnim.cancel();
     clearEl(mounts.main);
@@ -250,15 +283,17 @@ export function createRenderController({ store, mounts, getActions }) {
       state.pendingFeedbackAnimation = false;
       state.builderJustEntered = false;
       const { totalItems } = countBuildSelection(state.build);
-      mounts.main.appendChild(
-        createWelcomeView({
-          prefs: state.prefs,
-          pickedCount: totalItems,
-          onStartOnboarding: () => actions.openOnboardingPopup(1, 'btn-welcome-start'),
-          onGoBuilder: () => actions.enterBuilderWithSimpleTransition({ markCompleted: true }),
-          onKeepCurrentBuild: actions.handleKeepCurrentBuild,
-        }),
-      );
+      const welcomeEl = createWelcomeView({
+        prefs: state.prefs,
+        pickedCount: totalItems,
+        onStartOnboarding: () => actions.openOnboardingPopup(1, 'btn-welcome-start'),
+        onGoBuilder: () => actions.enterBuilderWithSimpleTransition({ markCompleted: true }),
+        onKeepCurrentBuild: actions.handleKeepCurrentBuild,
+      });
+      if (enterClass && welcomeEl instanceof HTMLElement) {
+        welcomeEl.classList.add(enterClass);
+      }
+      mounts.main.appendChild(welcomeEl);
       return;
     }
 
@@ -267,7 +302,7 @@ export function createRenderController({ store, mounts, getActions }) {
     if (state.activeWindow === 'monitor') {
       const cachedMod = getLoadedModule('monitorView');
       if (cachedMod && state.monitorsLoaded) {
-        mountMonitorWorkspace(cachedMod.createMonitorView, prevX, prevY);
+        mountMonitorWorkspace(cachedMod.createMonitorView, prevX, prevY, enterClass);
         return;
       }
       mounts.main.appendChild(
@@ -277,9 +312,19 @@ export function createRenderController({ store, mounts, getActions }) {
         .then(([, mod]) => {
           renderBannerAndFooter();
           if (token !== tokens.workspace || state.activeWindow !== 'monitor') return;
-          mountMonitorWorkspace(mod.createMonitorView, prevX, prevY);
+          mountMonitorWorkspace(mod.createMonitorView, prevX, prevY, enterClass);
         })
         .catch(() => {
+          if (token !== tokens.workspace || state.activeWindow !== 'monitor') return;
+          clearEl(mounts.main);
+          mounts.main.appendChild(
+            createLazyErrorView({
+              title: s.lazyLoadErrTitle,
+              subtitle: s.lazyLoadErrDesc,
+              retryLabel: s.lazyRetryBtn,
+              onRetry: () => renderWorkspaceOnly(),
+            }),
+          );
           showToast(s.lazyLoadErrorToast, 'error', state.prefs.lang);
         });
       return;
@@ -288,7 +333,7 @@ export function createRenderController({ store, mounts, getActions }) {
     if (state.activeWindow === 'fps') {
       const cachedMod = getLoadedModule('fpsView');
       if (cachedMod) {
-        mountFpsWorkspace(cachedMod.createFpsView, focusedId, prevX, prevY);
+        mountFpsWorkspace(cachedMod.createFpsView, focusedId, prevX, prevY, enterClass);
         return;
       }
       mounts.main.appendChild(
@@ -297,9 +342,19 @@ export function createRenderController({ store, mounts, getActions }) {
       loadFpsView()
         .then((mod) => {
           if (token !== tokens.workspace || state.activeWindow !== 'fps') return;
-          mountFpsWorkspace(mod.createFpsView, focusedId, prevX, prevY);
+          mountFpsWorkspace(mod.createFpsView, focusedId, prevX, prevY, enterClass);
         })
         .catch(() => {
+          if (token !== tokens.workspace || state.activeWindow !== 'fps') return;
+          clearEl(mounts.main);
+          mounts.main.appendChild(
+            createLazyErrorView({
+              title: s.lazyLoadErrTitle,
+              subtitle: s.lazyLoadErrDesc,
+              retryLabel: s.lazyRetryBtn,
+              onRetry: () => renderWorkspaceOnly(),
+            }),
+          );
           showToast(s.lazyLoadErrorToast, 'error', state.prefs.lang);
         });
       return;
@@ -336,6 +391,7 @@ export function createRenderController({ store, mounts, getActions }) {
         onOpenAutoBuilder: () => actions.openAutoBuilder('btn-open-autobuilder'),
         onOpenDrawer: actions.openDrawer,
         onOpen3dViewer: actions.openModel3dViewer,
+        onInspectComponent: actions.openInspectModal,
         onRemoveComponent: actions.removeSingleComponent,
         onRemoveStorage: actions.removeStorageAt,
       }),
@@ -362,12 +418,16 @@ export function createRenderController({ store, mounts, getActions }) {
       }),
     );
 
-    const workspaceClass =
-      state.builderJustEntered && !reducedMotion
-        ? 'container workspace-grid builder-enter-anim'
-        : 'container workspace-grid';
+    const workspaceClass = [
+      'container',
+      'workspace-grid',
+      state.builderJustEntered && !reducedMotion ? 'builder-enter-anim' : enterClass,
+    ]
+      .filter(Boolean)
+      .join(' ');
     state.builderJustEntered = false;
     mounts.main.appendChild(el('div', { className: workspaceClass }, builderCol, summaryCol));
+    observeOneTimeReveals(mounts.main);
 
     if (
       shouldAnimate &&
@@ -548,9 +608,14 @@ export function createRenderController({ store, mounts, getActions }) {
     const s = getStrings(state.prefs.lang);
     renderModal(mounts.modal, state.modal, {
       lang: state.prefs.lang,
+      prefs: state.prefs,
       build: state.build,
       savedBuilds: state.savedBuilds,
       onClose: actions.closeModal,
+      onReplaceFromInspect: (category) => {
+        actions.closeModal();
+        actions.openDrawer(category, null, `slot-trigger-${category}`);
+      },
       onSaveBuild: actions.handleSaveBuildSubmit,
       onLoadSavedBuild: actions.handleLoadSavedBuild,
       onDeleteSavedBuild: actions.handleDeleteSavedBuild,

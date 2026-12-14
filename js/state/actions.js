@@ -16,6 +16,7 @@ import { formatComponentTitle, formatCompactIdr } from '../ui/format.js';
 import { createEmptyActiveBuildMeta } from '../ui/activeBuildBar.js';
 import { countBuildSelection } from '../ui/summaryPanel.js';
 import { showToast } from '../ui/toast.js';
+import { triggerThemeCrossFade } from '../ui/effects.js';
 import {
   saveOnboardingState,
   getExperiencePrefsPatch,
@@ -54,6 +55,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
   function openWelcomePage() {
     destroyWelcomeView();
     destroyOnboardingPopup();
+    state.prevWindow = state.activeWindow;
     state.onboardingPopup = null;
     state.drawer = null;
     state.settingsTab = null;
@@ -79,6 +81,8 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
       triggerId: triggerId || (safeStep === 3 ? 'btn-hero-change-presets' : 'btn-welcome-start'),
       reuseSheet: false,
       focusTargetId: null,
+      sessionExperience: null,
+      sessionPurpose: null,
     };
     render.header();
     render.drawer();
@@ -160,6 +164,8 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
           dir: 'back',
           reuseSheet: true,
           focusTargetId: null,
+          sessionExperience: nextStep === 1 ? null : state.onboardingPopup.sessionExperience,
+          sessionPurpose: nextStep === 2 ? null : state.onboardingPopup.sessionPurpose,
         };
         render.onboardingPopup();
       });
@@ -184,6 +190,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
         dir: 'fwd',
         reuseSheet: true,
         focusTargetId: null,
+        sessionExperience: experience,
       };
       render.header();
       if (state.activeWindow !== 'welcome') {
@@ -206,6 +213,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
         dir: 'fwd',
         reuseSheet: true,
         focusTargetId: null,
+        sessionPurpose: purpose,
       };
       if (state.activeWindow === 'builder') {
         render.workspace();
@@ -301,6 +309,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
       openOnboardingPopup(1, 'btn-welcome-start');
       return;
     }
+    state.prevWindow = state.activeWindow;
     if (nextWindow === 'monitor') {
       destroyWelcomeView();
       destroyOnboardingPopup();
@@ -355,6 +364,9 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
 
   function updatePrefs(patch) {
     const prev = state.prefs;
+    if (patch && patch.theme && patch.theme !== prev.theme) {
+      triggerThemeCrossFade();
+    }
     state.prefs = savePrefs({ ...state.prefs, ...patch });
     applyPrefsToDocument(state.prefs);
     document.title = 'aPart City | PC Builder, Monitor & FPS Calculator';
@@ -647,6 +659,18 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     } else {
       showToast(s.toastCopyManual, 'info', state.prefs.lang);
     }
+  }
+
+  function openInspectModal(component, category, triggerId = null) {
+    if (!component) return;
+    state.modal = {
+      type: 'inspect',
+      component,
+      category: category || component.category || 'gpu',
+      triggerId,
+    };
+    render.modal();
+    render.syncBodyOverlayLock();
   }
 
   function openSaveModal(prefillName = null, extra = {}) {
@@ -1299,6 +1323,7 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     removeStorageAt,
     handleCopyLink,
     handleCopyShoppingList,
+    openInspectModal,
     openSaveModal,
     openResetModal,
     closeModal,

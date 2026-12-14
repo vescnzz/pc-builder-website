@@ -134,7 +134,6 @@ function createShopLinksRow(comp, s) {
           className: `shop-link-btn shop-link-btn--${m.key}`,
           'aria-label': s.marketCheckAria(m.label, title),
         },
-        createIcon('store', 14),
         m.label,
         createIcon('externalLink', 12),
       ),
@@ -152,6 +151,7 @@ export function createMonitorView({
   onFilterChange,
   onSelectMonitor,
   onClearMonitor,
+  onInspectComponent,
   onOpenFpsWithResolution,
   onBackToBuilder,
 }) {
@@ -187,7 +187,14 @@ export function createMonitorView({
         el(
           'div',
           { className: 'monitor-selected-media' },
-          createPartVisual(selectedMonitor, { size: 'xl', category: 'monitor' }),
+          createPartVisual(selectedMonitor, {
+            size: 'xl',
+            category: 'monitor',
+            eager: true,
+            onInspect: onInspectComponent,
+            inspectLabel: s.inspectDetailBtn,
+            inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(selectedMonitor)}`,
+          }),
         ),
         el(
           'div',
@@ -256,7 +263,7 @@ export function createMonitorView({
           'div',
           { className: 'monitor-empty-copy' },
           el('h3', { className: 'monitor-empty-title' }, ms.emptyTitle),
-          el('p', { className: 'monitor-empty-desc' }, ms.recHints[rec.profileKey] || ms.emptyDesc),
+          el('p', { className: 'monitor-empty-desc' }, ms.emptyDesc),
         ),
       );
 
@@ -294,7 +301,11 @@ export function createMonitorView({
 
   const heroSection = el(
     'section',
-    { className: 'monitor-hero', 'aria-labelledby': 'monitor-view-title' },
+    {
+      className: 'monitor-hero',
+      'aria-labelledby': 'monitor-view-title',
+      dataset: { revealKey: 'monitor-hero' },
+    },
     selectedVisualBox,
     setupReadout,
   );
@@ -410,7 +421,11 @@ export function createMonitorView({
   const verifiedMonCount = allMonitors.filter((m) => m.data_status === 'verified').length;
   const toolbarSection = el(
     'section',
-    { className: 'panel monitor-toolbar', 'aria-label': ms.filterAria },
+    {
+      className: 'panel monitor-toolbar',
+      'aria-label': ms.filterAria,
+      dataset: { revealKey: 'monitor-toolbar' },
+    },
     filterChipsBar,
     searchControls,
     countLabelEl,
@@ -471,7 +486,7 @@ export function createMonitorView({
       el(
         'ul',
         { className: 'monitor-grid' },
-        filteredMonitors.map((comp) => {
+        filteredMonitors.map((comp, idx) => {
           const isSelected = selectedMonitor?.id === comp.id;
           const oled = isOledPanel(comp);
           const purposeKey = comp.specs?.purpose || 'gaming';
@@ -482,10 +497,18 @@ export function createMonitorView({
           return el(
             'li',
             {
-              className: isSelected ? 'monitor-card monitor-card--selected' : 'monitor-card',
+              className: isSelected ? 'monitor-card monitor-card--selected cascade-row' : 'monitor-card cascade-row',
+              style: `--cascade-delay: ${Math.min(idx, 6) * 35}ms`,
               dataset: { monitorId: comp.id },
             },
-            createPartVisual(comp, { size: 'xl', category: 'monitor' }),
+            createPartVisual(comp, {
+              size: 'xl',
+              category: 'monitor',
+              eager: idx < 2,
+              onInspect: onInspectComponent,
+              inspectLabel: s.inspectDetailBtn,
+              inspectAriaLabel: `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+            }),
             el(
               'div',
               { className: 'monitor-card-body' },

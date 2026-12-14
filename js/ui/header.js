@@ -1,12 +1,18 @@
 /**
- * Render #app-header (Wordmark tipografis aPart City v3.0, Navigasi pill switch 2 Jendela:
- * PC Builder | FPS Calculator, ID|EN, Build Tersimpan, tombol Pengaturan berikon Gear,
- * serta garis circuit trace tipis di tepi bawah), #app-banner (KOSONG kecuali fallback stub),
- * dan #app-footer (satu baris ramah).
+ * Render #app-header (aPart City v5.1 Tactile Hardware Neumorphism 2.0):
+ * - Compact 2-row Mobile / single-row Desktop (>=1020px) header (audit-001 #2, #3)
+ * - Recessed 3-window pill switch with smooth gliding accent thumb (PC Builder | Monitor | FPS)
+ * - Quick Dark Graphite / Cool Porcelain theme toggle + ID|EN + Saved Builds + Settings
+ * - #app-banner (empty except stub fallback) & single-line #app-footer
  */
 
 import { el, clearEl, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
+import { syncGlidingThumb } from './effects.js';
+
+let lastNavThumbRect = null;
+let activeResizeBound = false;
+let activeNavResizeObserver = null;
 
 export function renderHeader(
   container,
@@ -34,57 +40,63 @@ export function renderHeader(
   if (skipLink) skipLink.textContent = s.skipLink;
 
   const isWelcomeMode = activeWindow === 'welcome' || activeWindow === 'onboarding';
+  const navThumb = el('span', { className: 'nav-gliding-thumb', 'aria-hidden': 'true' });
 
-  // Navigasi 2 Jendela Utama: satu pill switch besar berikon
+  const navItems = [
+    { key: 'builder', id: 'btn-win-builder', full: s.navBuilder, short: 'Builder', icon: 'wrench' },
+    { key: 'monitor', id: 'btn-win-monitor', full: s.navMonitor, short: 'Monitor', icon: 'monitor' },
+    { key: 'fps', id: 'btn-win-fps', full: s.navFps, short: 'FPS', icon: 'fpsMeter' },
+  ];
+
+  let activeNavBtn = null;
   const windowNav = el(
     'nav',
     {
-      className: 'window-nav',
+      className: 'window-nav window-nav--has-thumb',
       'aria-label': s.navWindowLabel,
     },
-    el(
-      'button',
-      {
-        id: 'btn-win-builder',
-        type: 'button',
-        className: activeWindow === 'builder' ? 'window-nav-btn window-nav-btn--active' : 'window-nav-btn',
-        'aria-current': activeWindow === 'builder' ? 'page' : null,
-        onClick: () => onSwitchWindow('builder'),
-      },
-      createIcon('wrench', 17),
-      s.navBuilder,
-    ),
-    el(
-      'button',
-      {
-        id: 'btn-win-monitor',
-        type: 'button',
-        className: activeWindow === 'monitor' ? 'window-nav-btn window-nav-btn--active' : 'window-nav-btn',
-        'aria-current': activeWindow === 'monitor' ? 'page' : null,
-        onClick: () => onSwitchWindow('monitor'),
-      },
-      createIcon('monitor', 17),
-      s.navMonitor,
-    ),
-    el(
-      'button',
-      {
-        id: 'btn-win-fps',
-        type: 'button',
-        className: activeWindow === 'fps' ? 'window-nav-btn window-nav-btn--active' : 'window-nav-btn',
-        'aria-current': activeWindow === 'fps' ? 'page' : null,
-        onClick: () => onSwitchWindow('fps'),
-      },
-      createIcon('fpsMeter', 17),
-      s.navFps,
-    ),
+    navThumb,
+    navItems.map((item) => {
+      const isActive = activeWindow === item.key;
+      const btn = el(
+        'button',
+        {
+          id: item.id,
+          type: 'button',
+          className: isActive ? 'window-nav-btn window-nav-btn--active' : 'window-nav-btn',
+          'aria-current': isActive ? 'page' : null,
+          onClick: () => onSwitchWindow(item.key),
+        },
+        createIcon(item.icon, 16),
+        el('span', { className: 'nav-label-full' }, item.full),
+        el('span', { className: 'nav-label-short' }, item.short),
+      );
+      if (isActive) activeNavBtn = btn;
+      return btn;
+    }),
   );
 
-  // Toggle Bahasa ID | EN
+  // Quick Theme Toggle (Dark Graphite <-> Cool Porcelain) directly accessible in header
+  const isDark = prefs.theme !== 'light';
+  const nextThemeLabel = `${s.themeLabel}: ${isDark ? s.themeLight : s.themeDark}`;
+  const themeToggleBtn = el(
+    'button',
+    {
+      id: 'btn-header-theme-toggle',
+      type: 'button',
+      className: 'btn btn-header-action btn-icon btn-sm',
+      'aria-label': nextThemeLabel,
+      title: nextThemeLabel,
+      onClick: () => onUpdatePrefs({ theme: isDark ? 'light' : 'dark' }),
+    },
+    createIcon(isDark ? 'sun' : 'moon', 16),
+  );
+
+  // Toggle Bahasa ID | EN (shown >=768px in header; always available inside Settings)
   const langSwitch = el(
     'div',
     {
-      className: 'segmented-control',
+      className: 'segmented-control header-lang-switch',
       role: 'group',
       'aria-label': s.langSwitchLabel,
     },
@@ -116,66 +128,53 @@ export function renderHeader(
     ),
   );
 
-  // Tombol sekunder Build Tersimpan (non-primary agar Save Build tetap satu-satunya CTA terisi)
+  // Saved Builds button (shown >=1180px in header so 1024px desktop stays strictly 1 row; active bar & summary also expose it)
   const showcaseBtn = el(
     'button',
     {
       id: 'btn-open-showcase',
       type: 'button',
       className: showcaseOpen
-        ? 'btn btn-accent-outline btn-header-action btn-header-action--active'
-        : 'btn btn-header-action',
+        ? 'btn btn-accent-outline btn-header-action btn-header-action--active header-showcase-btn btn-sm'
+        : 'btn btn-header-action header-showcase-btn btn-sm',
       'aria-expanded': String(Boolean(showcaseOpen)),
       'aria-haspopup': 'dialog',
       onClick: () => onOpenShowcase('__active__', 'btn-open-showcase'),
     },
-    createIcon('save', 16),
+    createIcon('save', 15),
     savedCount > 0 ? `${s.showcaseBtn} · ${savedCount}` : s.showcaseBtn,
   );
 
-  // Tombol Pengaturan jelas dengan ikon gear + label, permukaan & batas tegas (non-primary)
   const settingsBtn = el(
     'button',
     {
       id: 'btn-open-settings',
       type: 'button',
-      className: settingsOpen ? 'btn btn-settings btn-settings--open' : 'btn btn-settings',
+      className: settingsOpen ? 'btn btn-settings btn-settings--open btn-sm' : 'btn btn-settings btn-sm',
       'aria-expanded': String(Boolean(settingsOpen)),
       'aria-haspopup': 'dialog',
+      'aria-label': s.settingsBtn,
       onClick: () => onOpenSettings('btn-open-settings'),
     },
-    createIcon('gear', 17),
-    s.settingsBtn,
+    createIcon('gear', 16),
+    el('span', { className: 'header-util-label' }, s.settingsBtn),
   );
 
+  // Avoid repeating "Keep N active parts" on Welcome (audit-001 #17; Welcome hero owns that button)
   const quickBuilderBtn =
-    isWelcomeMode && pickedCount > 0
+    isWelcomeMode && pickedCount === 0 && canQuickContinue
       ? el(
           'button',
           {
             id: 'btn-header-go-builder',
             type: 'button',
-            className: 'btn btn-accent-outline btn-header-action',
-            onClick: () => {
-              if (typeof onKeepCurrentBuild === 'function') onKeepCurrentBuild();
-              else onSwitchWindow('builder');
-            },
+            className: 'btn btn-header-action btn-sm',
+            onClick: () => onSwitchWindow('builder'),
           },
-          s.welcome.keepBuildCta(pickedCount),
+          createIcon('wrench', 15),
+          s.headerGoBuilder,
         )
-      : isWelcomeMode && canQuickContinue
-        ? el(
-            'button',
-            {
-              id: 'btn-header-go-builder',
-              type: 'button',
-              className: 'btn btn-header-action',
-              onClick: () => onSwitchWindow('builder'),
-            },
-            createIcon('wrench', 15),
-            s.headerGoBuilder,
-          )
-        : null;
+      : null;
 
   const wordmarkContent = [
     el('span', { className: 'brand-word-light' }, 'aPart'),
@@ -185,7 +184,6 @@ export function renderHeader(
 
   let brandTitleNode = null;
   if (isWelcomeMode) {
-    // Pada welcome/onboarding, H1 halaman berada di dalam kartu utama (R-39: satu H1 per halaman)
     brandTitleNode =
       activeWindow === 'onboarding' && typeof onGoWelcome === 'function'
         ? el(
@@ -224,9 +222,9 @@ export function renderHeader(
     );
   }
 
-  const controlsChildren = isWelcomeMode
-    ? [quickBuilderBtn, langSwitch, settingsBtn]
-    : [windowNav, langSwitch, showcaseBtn, settingsBtn];
+  const utilChildren = isWelcomeMode
+    ? [quickBuilderBtn, langSwitch, themeToggleBtn, settingsBtn]
+    : [langSwitch, showcaseBtn, themeToggleBtn, settingsBtn];
 
   const inner = el(
     'div',
@@ -236,26 +234,67 @@ export function renderHeader(
       { className: 'header-hero-row' },
       el(
         'div',
-        { className: 'brand-copy' },
+        { className: 'header-top-row' },
         el(
           'div',
-          { className: 'brand-title-line' },
-          brandTitleNode,
-          el('span', { className: 'brand-version' }, s.versionTag),
+          { className: 'brand-copy' },
+          el(
+            'div',
+            { className: 'brand-title-line' },
+            brandTitleNode,
+            el('span', { className: 'brand-version' }, s.versionTag),
+          ),
         ),
+        el('div', { className: 'header-utils' }, utilChildren),
       ),
-      el('div', { className: 'header-controls' }, controlsChildren),
+      isWelcomeMode ? null : windowNav,
     ),
   );
 
   container.appendChild(inner);
   container.appendChild(el('div', { className: 'header-circuit-trace', 'aria-hidden': 'true' }));
+
+  if (activeNavResizeObserver) {
+    activeNavResizeObserver.disconnect();
+    activeNavResizeObserver = null;
+  }
+
+  if (!isWelcomeMode && activeNavBtn) {
+    window.requestAnimationFrame(() => {
+      const nextRect = syncGlidingThumb(windowNav, activeNavBtn, navThumb, lastNavThumbRect);
+      if (nextRect) lastNavThumbRect = nextRect;
+    });
+    if (typeof ResizeObserver === 'function') {
+      let initialized = false;
+      activeNavResizeObserver = new ResizeObserver(() => {
+        if (!initialized) {
+          initialized = true;
+          return;
+        }
+        if (windowNav.isConnected && activeNavBtn.isConnected) {
+          const snapped = syncGlidingThumb(windowNav, activeNavBtn, navThumb, null);
+          if (snapped) lastNavThumbRect = snapped;
+        }
+      });
+      activeNavResizeObserver.observe(windowNav);
+    }
+  } else {
+    lastNavThumbRect = null;
+  }
+
+  if (!activeResizeBound && typeof window !== 'undefined') {
+    activeResizeBound = true;
+    window.addEventListener('resize', () => {
+      const navEl = document.querySelector('#app-header .window-nav');
+      const thumbEl = navEl ? navEl.querySelector('.nav-gliding-thumb') : null;
+      const curBtn = navEl ? navEl.querySelector('.window-nav-btn--active') : null;
+      if (navEl && thumbEl && curBtn) {
+        lastNavThumbRect = syncGlidingThumb(navEl, curBtn, thumbEl, null);
+      }
+    });
+  }
 }
 
-/**
- * #app-banner dibiarkan KOSONG pada pemakaian normal (ZERO banner/pop-up di bawah header).
- * Hanya tampil apabila fetch('./data/parts-core.json') gagal total (mode cadangan stub).
- */
 export function renderBanner(container, { lang, usingStubData, loadError }) {
   if (!container) return;
   clearEl(container);

@@ -137,3 +137,30 @@ export function createLazyStageSkeleton({ title, subtitle }) {
     el('p', { className: 'lazy-stage-skeleton-sub' }, subtitle),
   );
 }
+
+/**
+ * Accessible recovery panel when a dynamically imported view or 3D stage fails offline (audit-001 #8).
+ */
+export function createLazyErrorView({ title, subtitle, retryLabel, onRetry, compact = false }) {
+  const panel = el(
+    'section',
+    {
+      className: 'lazy-error-panel',
+      role: 'alert',
+    },
+    el('h2', { className: 'lazy-error-title' }, title),
+    el('p', { className: 'lazy-error-desc' }, subtitle),
+    typeof onRetry === 'function'
+      ? el(
+          'button',
+          {
+            type: 'button',
+            className: 'btn btn-accent-outline btn-sm',
+            onClick: onRetry,
+          },
+          retryLabel,
+        )
+      : null,
+  );
+  return compact ? panel : el('div', { className: 'container' }, panel);
+}

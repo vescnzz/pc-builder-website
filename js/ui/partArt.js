@@ -2369,7 +2369,7 @@ function drawMonitorArt(svg, comp, isEmpty = false) {
         cy,
         r: 7.5,
         fill: 'none',
-        stroke: 'var(--art-accent)',
+        stroke: 'var(--art-screen-accent)',
         'stroke-width': 1.2,
       }),
     );
@@ -2379,7 +2379,7 @@ function drawMonitorArt(svg, comp, isEmpty = false) {
         y1: cy,
         x2: cx + 12,
         y2: cy,
-        stroke: 'var(--art-copper)',
+        stroke: 'var(--art-screen-copper)',
         'stroke-width': 1,
       }),
     );
@@ -2389,13 +2389,13 @@ function drawMonitorArt(svg, comp, isEmpty = false) {
         y1: cy - 10,
         x2: cx,
         y2: cy + 10,
-        stroke: 'var(--art-copper)',
+        stroke: 'var(--art-screen-copper)',
         'stroke-width': 1,
       }),
     );
   }
 
-  // Bottom HUD spec stencil inside screen
+  // Bottom HUD spec stencil inside screen (uses screen-safe token for dark & light contrast)
   const tagText = `${isOled ? 'OLED' : resLabel} ${refreshHz}HZ`;
   svg.appendChild(
     svgEl(
@@ -2407,7 +2407,7 @@ function drawMonitorArt(svg, comp, isEmpty = false) {
         'font-family': 'var(--font-mono)',
         'font-size': 6.2,
         'font-weight': 700,
-        fill: 'var(--art-ink)',
+        fill: 'var(--art-screen-ink)',
       },
       tagText,
     ),
@@ -2428,6 +2428,7 @@ export function createPartVisual(component, options = {}) {
   const size = options.size === 'xl' ? 'xl' : options.size === 'lg' ? 'lg' : 'md';
   const isEmpty = options.empty === true || (!component && options.empty !== false);
   const category = String(options.category || component?.category || 'cpu').toLowerCase();
+  const interactive = typeof options.onInspect === 'function' && !isEmpty && Boolean(component);
 
   const sizeClass =
     size === 'xl'
@@ -2436,7 +2437,7 @@ export function createPartVisual(component, options = {}) {
         ? 'part-visual--lg'
         : 'part-visual--md';
 
-  const container = document.createElement('div');
+  const container = document.createElement(interactive ? 'button' : 'div');
   const classList = ['part-visual', sizeClass];
   if (isEmpty) {
     classList.push('part-visual--empty');
@@ -2453,12 +2454,22 @@ export function createPartVisual(component, options = {}) {
   if (component && typeof component.id === 'string' && component.id) {
     container.dataset.partId = component.id;
   }
+  if (interactive) {
+    container.type = 'button';
+    container.setAttribute('aria-label', options.inspectAriaLabel || getAltLabel(component, category));
+    container.addEventListener('click', () => {
+      options.onInspect(component, category, container.id || null);
+    });
+  }
 
   const svg = createPartArtSvg(component, category, isEmpty);
   container.appendChild(svg);
 
   const localPhotoPath = isEmpty ? null : resolveLocalPartPhoto(component, options.manifest ?? null);
   if (localPhotoPath) {
+    const photoMat = document.createElement('div');
+    photoMat.className = 'part-visual-photo-mat';
+
     const img = document.createElement('img');
     img.className = 'part-visual-photo';
     const imgWidth = size === 'xl' ? '240' : size === 'lg' ? '120' : '96';
@@ -2466,21 +2477,25 @@ export function createPartVisual(component, options = {}) {
     img.setAttribute('width', imgWidth);
     img.setAttribute('height', imgHeight);
     img.setAttribute('alt', getAltLabel(component, category));
-    img.setAttribute('loading', 'lazy');
+    img.setAttribute('loading', options.eager === true ? 'eager' : 'lazy');
+    if (options.eager === true) {
+      img.setAttribute('fetchpriority', 'high');
+    }
     img.setAttribute('decoding', 'async');
 
     const handleReady = () => {
       if (img.naturalWidth > 0) {
         img.classList.add('part-visual-photo--ready');
+        photoMat.classList.add('part-visual-photo-mat--ready');
         svg.setAttribute('aria-hidden', 'true');
       } else {
-        img.remove();
+        photoMat.remove();
         svg.removeAttribute('aria-hidden');
       }
     };
 
     const handleError = () => {
-      img.remove();
+      photoMat.remove();
       svg.removeAttribute('aria-hidden');
     };
 
@@ -2492,7 +2507,29 @@ export function createPartVisual(component, options = {}) {
       handleReady();
     }
 
-    container.appendChild(img);
+    photoMat.appendChild(img);
+    container.appendChild(photoMat);
+  }
+
+  if (interactive && size === 'xl') {
+    const hint = document.createElement('span');
+    hint.className = 'inspect-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    const eyeSvg = svgEl('svg', {
+      width: 13,
+      height: 13,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    eyeSvg.appendChild(svgEl('path', { d: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z' }));
+    eyeSvg.appendChild(svgEl('circle', { cx: 12, cy: 12, r: 3 }));
+    hint.appendChild(eyeSvg);
+    hint.appendChild(document.createTextNode(options.inspectLabel || 'Detail'));
+    container.appendChild(hint);
   }
 
   return container;

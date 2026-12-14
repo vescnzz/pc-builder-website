@@ -10,8 +10,15 @@
 
 import { CATEGORIES } from '../logic/constants.js';
 import { el, clearEl, createIcon } from './dom.js';
+import { createPartVisual } from './partArt.js';
 import { getStrings } from './i18n.js';
-import { formatDate } from './format.js';
+import {
+  formatDate,
+  formatComponentTitle,
+  formatSpecsChips,
+  formatOptionalPrice,
+  getMarketplaceLinks,
+} from './format.js';
 import { countBuildSelection } from './summaryPanel.js';
 
 let activeKeydownHandler = null;
@@ -505,6 +512,96 @@ export function renderModal(root, modalState, callbacks) {
       ),
       el('button', { type: 'button', className: 'btn', onClick: callbacks.onClose }, s.modalClose),
     ];
+  } else if (modalState.type === 'inspect' && modalState.component) {
+    const comp = modalState.component;
+    const category = modalState.category || comp.category || 'gpu';
+    const prefs = callbacks.prefs || { lang: callbacks.lang || 'id', priceMode: 'idr' };
+    const catInfo = s.categories[category] || { label: category, short: category, desc: '' };
+    const partTitle = formatComponentTitle(comp);
+    const chips = formatSpecsChips(comp, prefs.lang);
+    const priceText = formatOptionalPrice(comp.price_idr, prefs.priceMode, prefs.lang);
+    const marketLinks = getMarketplaceLinks(comp);
+
+    titleText = partTitle;
+
+    const specCells = chips.map((chip) => {
+      const colonIdx = String(chip).indexOf(':');
+      if (colonIdx > 0) {
+        const label = String(chip).slice(0, colonIdx).trim();
+        const val = String(chip).slice(colonIdx + 1).trim();
+        return el(
+          'div',
+          { className: 'core-kpi-cell' },
+          el('span', { className: 'core-kpi-label' }, label),
+          el('span', { className: 'core-kpi-val' }, val),
+        );
+      }
+      return el(
+        'div',
+        { className: 'core-kpi-cell' },
+        el('span', { className: 'core-kpi-val' }, chip),
+      );
+    });
+
+    bodyContent = [
+      createPartVisual(comp, { size: 'xl', category, eager: true }),
+      el(
+        'div',
+        { className: 'slot-price-action-row' },
+        el(
+          'div',
+          { className: 'build-hero-meta' },
+          el('span', { className: 'hero-slots-pill mono' }, catInfo.short || category.toUpperCase()),
+          comp.data_status === 'verified'
+            ? el('span', { className: 'verified-badge', title: s.badgeVerifiedTitle }, createIcon('checkPlain', 11), s.badgeVerified)
+            : null,
+        ),
+        priceText ? el('span', { className: 'slot-price-strong' }, priceText) : null,
+      ),
+      specCells.length > 0 ? el('div', { className: 'inspect-spec-grid' }, ...specCells) : null,
+      el('p', { className: 'inspect-compat-note' }, catInfo.desc || s.inspectCompatOk),
+      marketLinks.length > 0
+        ? el(
+            'div',
+            { className: 'shop-links-bar' },
+            marketLinks.map((m) =>
+              el(
+                'a',
+                {
+                  href: m.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: `shop-link-btn shop-link-btn--${m.key}`,
+                  'aria-label': s.marketCheckAria(m.label, partTitle),
+                },
+                m.label,
+                createIcon('externalLink', 12),
+              ),
+            ),
+          )
+        : null,
+    ].filter(Boolean);
+
+    const closeBtn = el(
+      'button',
+      { type: 'button', className: 'btn', onClick: callbacks.onClose },
+      s.modalClose,
+    );
+    const replaceBtn =
+      category !== 'monitor' && typeof callbacks.onReplaceFromInspect === 'function'
+        ? el(
+            'button',
+            {
+              id: 'btn-inspect-replace',
+              type: 'button',
+              className: 'btn btn-accent-outline',
+              onClick: () => callbacks.onReplaceFromInspect(category),
+            },
+            s.inspectReplaceBtn,
+          )
+        : null;
+    initialFocusEl = replaceBtn || closeBtn;
+    footerContent = replaceBtn ? [closeBtn, replaceBtn] : [closeBtn];
   }
 
   const closeIconBtn = el(

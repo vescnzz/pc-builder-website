@@ -1603,7 +1603,7 @@ export function createPcModel3d({ build, db = null, componentsById, lang, embedd
   let rotX = DEFAULT_ROT_X;
   let rotY = DEFAULT_ROT_Y;
   let glassOpen = false;
-  const defaultAirflowOn = Boolean(embedded && caseObj);
+  const defaultAirflowOn = false;
   let airflowOn = defaultAirflowOn;
   let dragging = false;
   let startX = 0;
@@ -2010,7 +2010,7 @@ export function createPcModel3d({ build, db = null, componentsById, lang, embedd
 
   return el(
     'section',
-    { className: 'pc3d-panel corner-frame', 'aria-labelledby': makeId('pc3d-title') },
+    { className: 'pc3d-panel', 'aria-labelledby': makeId('pc3d-title') },
     el(
       'div',
       { className: 'pc3d-head' },

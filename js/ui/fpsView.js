@@ -8,6 +8,10 @@ import { estimateFps, FPS_RESOLUTIONS, FPS_QUALITIES } from '../logic/fps.js';
 import { el, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
 import { formatComponentTitle } from './format.js';
+import { syncGlidingThumb } from './effects.js';
+
+let lastResThumbRect = null;
+let lastQualThumbRect = null;
 
 function getTierTagClass(tierId) {
   switch (tierId) {
@@ -64,7 +68,11 @@ export function createFpsView({
   // Header & tombol kembali ke PC Builder (tanpa ALL-CAPS kicker maupun subtitle berulang)
   const heroHeader = el(
     'section',
-    { className: 'fps-masthead corner-frame', 'aria-labelledby': 'fps-view-title' },
+    {
+      className: 'fps-masthead',
+      'aria-labelledby': 'fps-view-title',
+      dataset: { revealKey: 'fps-hero' },
+    },
     el(
       'div',
       { className: 'fps-masthead-top' },
@@ -129,7 +137,65 @@ export function createFpsView({
     ),
   );
 
-  // Pemilih Resolusi & Kualitas Grafis
+  // Pemilih Resolusi & Kualitas Grafis dengan trough thumb geser mulus
+  const resThumb = el('span', { className: 'trough-thumb', 'aria-hidden': 'true' });
+  const resButtons = FPS_RESOLUTIONS.map((resKey) =>
+    el(
+      'button',
+      {
+        id: `fps-res-${resKey}`,
+        type: 'button',
+        className: 'prefs-choice-btn',
+        'aria-pressed': String(result.resolution === resKey),
+        onClick: () => onChangeResolution(resKey),
+      },
+      s.fpsResLabels[resKey] || resKey,
+    ),
+  );
+  const resRow = el(
+    'div',
+    { className: 'fps-selector-row segmented-control--has-thumb', role: 'group', 'aria-label': s.fpsResolutionLabel },
+    resThumb,
+    ...resButtons,
+  );
+
+  const qualThumb = el('span', { className: 'trough-thumb', 'aria-hidden': 'true' });
+  const qualButtons = FPS_QUALITIES.map((qualKey) =>
+    el(
+      'button',
+      {
+        id: `fps-qual-${qualKey}`,
+        type: 'button',
+        className: 'prefs-choice-btn',
+        'aria-pressed': String(result.quality === qualKey),
+        onClick: () => onChangeQuality(qualKey),
+      },
+      s.fpsQualLabels[qualKey] || qualKey,
+    ),
+  );
+  const qualRow = el(
+    'div',
+    { className: 'fps-selector-row segmented-control--has-thumb', role: 'group', 'aria-label': s.fpsQualityLabel },
+    qualThumb,
+    ...qualButtons,
+  );
+
+  const syncFpsThumbs = () => {
+    const activeResBtn = resButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (activeResBtn && resRow.isConnected) {
+      const nextSnap = syncGlidingThumb(resRow, activeResBtn, resThumb, lastResThumbRect);
+      if (nextSnap) lastResThumbRect = nextSnap;
+    }
+    const activeQualBtn = qualButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (activeQualBtn && qualRow.isConnected) {
+      const nextSnap = syncGlidingThumb(qualRow, activeQualBtn, qualThumb, lastQualThumbRect);
+      if (nextSnap) lastQualThumbRect = nextSnap;
+    }
+  };
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(syncFpsThumbs));
+  }
+
   const controlsPanel = el(
     'section',
     { className: 'panel fps-controls-panel', 'aria-label': `${s.fpsResolutionLabel} & ${s.fpsQualityLabel}` },
@@ -137,45 +203,13 @@ export function createFpsView({
       'div',
       { className: 'fps-control-group' },
       el('span', { className: 'prefs-label' }, s.fpsResolutionLabel),
-      el(
-        'div',
-        { className: 'fps-selector-row', role: 'group', 'aria-label': s.fpsResolutionLabel },
-        FPS_RESOLUTIONS.map((resKey) =>
-          el(
-            'button',
-            {
-              id: `fps-res-${resKey}`,
-              type: 'button',
-              className: 'prefs-choice-btn',
-              'aria-pressed': String(result.resolution === resKey),
-              onClick: () => onChangeResolution(resKey),
-            },
-            s.fpsResLabels[resKey] || resKey,
-          ),
-        ),
-      ),
+      resRow,
     ),
     el(
       'div',
       { className: 'fps-control-group' },
       el('span', { className: 'prefs-label' }, s.fpsQualityLabel),
-      el(
-        'div',
-        { className: 'fps-selector-row', role: 'group', 'aria-label': s.fpsQualityLabel },
-        FPS_QUALITIES.map((qualKey) =>
-          el(
-            'button',
-            {
-              id: `fps-qual-${qualKey}`,
-              type: 'button',
-              className: 'prefs-choice-btn',
-              'aria-pressed': String(result.quality === qualKey),
-              onClick: () => onChangeQuality(qualKey),
-            },
-            s.fpsQualLabels[qualKey] || qualKey,
-          ),
-        ),
-      ),
+      qualRow,
     ),
   );
 
@@ -197,12 +231,17 @@ export function createFpsView({
       )
     : null;
 
+  const activeMonitorHz =
+    activeMonitor && typeof activeMonitor.specs?.refresh_hz === 'number' && activeMonitor.specs.refresh_hz > 0
+      ? activeMonitor.specs.refresh_hz
+      : null;
+
   const kpiPanel = el(
     'section',
-    { className: 'fps-kpi-grid', 'aria-label': s.fpsAvgLabel },
+    { className: 'fps-kpi-grid', 'aria-label': s.fpsAvgLabel, dataset: { revealKey: 'fps-kpi' } },
     el(
       'div',
-      { className: 'panel fps-kpi-card fps-kpi-card--hero corner-frame' },
+      { className: 'panel fps-kpi-card fps-kpi-card--hero' },
       el('span', { className: 'telemetry-stat-label' }, s.fpsAvgLabel),
       el(
         'div',
@@ -215,15 +254,21 @@ export function createFpsView({
     el(
       'div',
       { className: 'panel fps-kpi-card' },
-      el('span', { className: 'telemetry-stat-label' }, s.fpsTierLabel),
-      el('div', { className: 'fps-meta-value' }, tierText),
-      el('span', { className: 'telemetry-stat-label', style: 'margin-top: 0.5rem;' }, s.fpsBalanceLabel),
-      el('div', { id: 'fps-balance-value', className: 'fps-balance-text' }, balanceText),
+      el('span', { className: 'telemetry-stat-label' }, s.fpsBalanceLabel),
+      el('div', { id: 'fps-balance-value', className: 'fps-meta-value' }, balanceText),
+      el('span', { className: 'telemetry-stat-label', style: 'margin-top: 0.5rem;' }, s.fpsMonitorTargetLabel),
+      el(
+        'div',
+        { className: 'fps-balance-text mono tabular-nums' },
+        activeMonitorHz
+          ? `${activeMonitorHz} Hz · ${formatComponentTitle(activeMonitor)}`
+          : `${s.fpsResLabels[result.resolution] || result.resolution} · ${s.fpsQualLabels[result.quality] || result.quality}`,
+      ),
     ),
   );
 
   // Daftar 16 Game Populer (skala bar & hero KPI tetap berpatokan ke seluruh 16 game)
-  const maxGameFps = Math.max(144, ...result.games.map((g) => g.avgFps || 0));
+  const maxGameFps = Math.max(144, activeMonitorHz || 0, ...result.games.map((g) => g.avgFps || 0));
   const visibleGames =
     activeGenre === 'all'
       ? result.games
@@ -278,14 +323,30 @@ export function createFpsView({
     el(
       'ul',
       { className: 'fps-games-list' },
-      visibleGames.map((game) => {
+      visibleGames.map((game, idx) => {
         const pct = Math.min(100, Math.max(4, Math.round((game.avgFps / maxGameFps) * 100)));
         const barFill = el('div', { className: getBarFillClass(game.rating) });
         barFill.style.width = `${pct}%`;
 
+        const hzMarkerPct = activeMonitorHz
+          ? Math.min(98, Math.max(4, Math.round((activeMonitorHz / maxGameFps) * 100)))
+          : null;
+        const hzMarker = hzMarkerPct !== null
+          ? el('span', {
+              className: 'fps-hz-marker',
+              style: `left: ${hzMarkerPct}%`,
+              title: `${activeMonitorHz} Hz`,
+              'aria-hidden': 'true',
+            })
+          : null;
+
         return el(
           'li',
-          { className: 'fps-game-row', dataset: { gameId: game.id } },
+          {
+            className: 'fps-game-row cascade-row',
+            style: `--cascade-delay: ${Math.min(idx, 6) * 35}ms`,
+            dataset: { gameId: game.id },
+          },
           el(
             'div',
             { className: 'fps-game-top' },
@@ -308,15 +369,20 @@ export function createFpsView({
           ),
           el(
             'div',
-            {
-              className: 'fps-bar-track',
-              role: 'progressbar',
-              'aria-label': `${game.title} ${game.avgFps} FPS`,
-              'aria-valuemin': '0',
-              'aria-valuemax': String(maxGameFps),
-              'aria-valuenow': String(game.avgFps),
-            },
-            barFill,
+            { className: 'fps-bar-wrap' },
+            el(
+              'div',
+              {
+                className: 'fps-bar-track',
+                role: 'progressbar',
+                'aria-label': `${game.title} ${game.avgFps} FPS`,
+                'aria-valuemin': '0',
+                'aria-valuemax': String(maxGameFps),
+                'aria-valuenow': String(game.avgFps),
+              },
+              barFill,
+            ),
+            hzMarker,
           ),
         );
       }),

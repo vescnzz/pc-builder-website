@@ -103,17 +103,103 @@ export function createPriceCountUpController(getMainMount, prefersReducedMotion)
 }
 
 export function setupButtonClickPopAnimation() {
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.addEventListener('click', (e) => {
-    if (reducedMotionQuery.matches) return;
-    const target =
-      e.target instanceof Element
-        ? e.target.closest('button:not(:disabled), .shop-link-btn, .preset-btn')
-        : null;
-    if (!target) return;
-    target.classList.remove('btn-click-pop');
-    void target.offsetWidth;
-    target.classList.add('btn-click-pop');
-    window.setTimeout(() => target.classList.remove('btn-click-pop'), 230);
+  /* Tactile Neumorphism 2.0 press-inset transition is handled cleanly in CSS controls.css */
+}
+
+const revealedSectionKeys = new Set();
+let activeRevealObserver = null;
+
+/**
+ * Triggers a scoped 340ms theme cross-fade without leaving global transitions active at rest.
+ */
+export function triggerThemeCrossFade() {
+  if (typeof document === 'undefined') return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  const root = document.documentElement;
+  root.classList.add('theme-transitioning');
+  window.setTimeout(() => root.classList.remove('theme-transitioning'), 340);
+}
+
+/**
+ * Aligns a physical gliding pill thumb over the active button inside a recessed trough.
+ */
+export function syncGlidingThumb(container, activeBtn, thumbEl, prevSnapshot = null) {
+  if (!container || !thumbEl) return null;
+  if (!activeBtn || activeBtn.offsetWidth === 0) {
+    thumbEl.classList.remove('is-visible');
+    return null;
+  }
+  const targetX = activeBtn.offsetLeft;
+  const targetW = activeBtn.offsetWidth;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prevSnapshot && !reduced && (prevSnapshot.x !== targetX || prevSnapshot.w !== targetW)) {
+    thumbEl.style.transition = 'none';
+    thumbEl.style.width = `${prevSnapshot.w}px`;
+    thumbEl.style.transform = `translate3d(${prevSnapshot.x}px, 0, 0)`;
+    thumbEl.classList.add('is-visible');
+    void thumbEl.offsetWidth;
+    thumbEl.style.transition = '';
+  }
+
+  thumbEl.style.width = `${targetW}px`;
+  thumbEl.style.transform = `translate3d(${targetX}px, 0, 0)`;
+  thumbEl.classList.add('is-visible');
+  return { x: targetX, w: targetW };
+}
+
+/**
+ * One-time IntersectionObserver fluid reveal for workspace sections (never re-hides on scroll up).
+ */
+export function observeOneTimeReveals(root) {
+  if (!root || typeof window === 'undefined') return;
+  if (activeRevealObserver) {
+    activeRevealObserver.disconnect();
+    activeRevealObserver = null;
+  }
+  const items = Array.from(root.querySelectorAll('[data-reveal-key]'));
+  if (items.length === 0) return;
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || typeof IntersectionObserver !== 'function') {
+    for (const node of items) {
+      revealedSectionKeys.add(node.dataset.revealKey);
+      node.classList.remove('reveal-pending');
+      node.classList.add('reveal-visible');
+    }
+    return;
+  }
+
+  activeRevealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const target = entry.target;
+          revealedSectionKeys.add(target.dataset.revealKey);
+          target.classList.remove('reveal-pending');
+          target.classList.add('reveal-visible');
+          activeRevealObserver.unobserve(target);
+        }
+      }
+    },
+    { threshold: 0.06, rootMargin: '0px 0px -20px 0px' },
+  );
+
+  items.forEach((node, idx) => {
+    const key = node.dataset.revealKey;
+    if (revealedSectionKeys.has(key)) {
+      node.classList.add('reveal-visible');
+      return;
+    }
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      revealedSectionKeys.add(key);
+      node.classList.add('reveal-visible');
+    } else {
+      node.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 45}ms`);
+      node.classList.add('reveal-pending');
+      activeRevealObserver.observe(node);
+    }
   });
 }

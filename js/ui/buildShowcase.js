@@ -303,7 +303,6 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
                   className: `shop-link-btn shop-link-btn--${m.key}`,
                   'aria-label': s.marketCheckAria(m.label, title),
                 },
-                createIcon('store', 15),
                 m.label,
                 createIcon('externalLink', 12),
               ),
