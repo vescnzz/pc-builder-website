@@ -91,6 +91,12 @@ function verifyCatalogAndManifest() {
   if (monDb.schema_version !== 1 || monDb.currency !== "IDR") {
     fail("catalog", "data/monitors.json schema_version/currency invalid");
   }
+  if (typeof coreDb.last_updated !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(coreDb.last_updated)) {
+    fail("catalog", "data/parts-core.json missing valid ISO last_updated (YYYY-MM-DD)");
+  }
+  if (typeof monDb.last_updated !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(monDb.last_updated)) {
+    fail("catalog", "data/monitors.json missing valid ISO last_updated (YYYY-MM-DD)");
+  }
   if (!Array.isArray(coreDb.components) || coreDb.components.length === 0) {
     fail("catalog", "data/parts-core.json components array is empty");
   }
@@ -113,10 +119,17 @@ function verifyCatalogAndManifest() {
   const counts = Object.fromEntries(SETUP_CATEGORIES.map((c) => [c, 0]));
   const validPanels = new Set(["mesh", "glass", "solid"]);
   const validStyles = new Set(["mid-tower", "cube", "mini"]);
+  const validStatuses = new Set(["sample", "verified"]);
+  let verifiedCount = 0;
 
   for (const item of [...coreDb.components, ...monDb.components]) {
     if (typeof item.id !== "string" || !/^[a-z0-9-]+$/.test(item.id)) {
       fail("catalog", `Invalid slug id: ${item.id}`);
+    }
+    if (!validStatuses.has(item.data_status)) {
+      fail("catalog", `Invalid data_status on ${item.id}: ${item.data_status}`);
+    } else if (item.data_status === "verified") {
+      verifiedCount += 1;
     }
     if (seenIds.has(item.id)) {
       fail("catalog", `Duplicate id across catalog files: ${item.id}`);
@@ -182,13 +195,31 @@ function verifyCatalogAndManifest() {
       fail("catalog", `Category ${cat} has ${counts[cat]} items (minimum 20 required)`);
     }
   }
+  if (verifiedCount < 50) {
+    fail("catalog", `Verified items count ${verifiedCount} is below Phase 5 minimum (50)`);
+  }
 
+  let manifestCount = 0;
   if (existsSync(manifestPath)) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     for (const [key, val] of Object.entries(manifest)) {
       if (key.startsWith("_")) continue;
+      manifestCount += 1;
+      if (!seenIds.has(key)) {
+        fail("manifest", `Manifest key does not match any catalog component: ${key}`);
+      }
       if (typeof val !== "string" || !/^assets\/parts\/[a-zA-Z0-9._/-]+\.(webp|png|jpe?g)$/.test(val) || val.includes("..")) {
         fail("manifest", `Unsafe photo manifest path for ${key}: ${val}`);
+        continue;
+      }
+      const absPhoto = join(ROOT, val);
+      if (!existsSync(absPhoto)) {
+        fail("manifest", `Missing photo file on disk for ${key}: ${val}`);
+        continue;
+      }
+      const sizeBytes = statSync(absPhoto).size;
+      if (sizeBytes <= 0 || sizeBytes > 45 * 1024) {
+        fail("manifest", `Photo ${val} size ${sizeBytes} bytes exceeds 45 KB budget`);
       }
     }
   }
@@ -196,7 +227,7 @@ function verifyCatalogAndManifest() {
   const mergedDb = mergeCatalogDatabases(coreDb, monDb);
   pass(
     "catalog",
-    `${coreDb.components.length} core + ${monDb.components.length} monitors = ${mergedDb.components.length} unique items`
+    `${coreDb.components.length} core + ${monDb.components.length} monitors = ${mergedDb.components.length} unique items (${verifiedCount} verified, ${manifestCount} local photos, updated ${mergedDb.last_updated})`
   );
   return mergedDb;
 }

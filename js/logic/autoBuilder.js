@@ -370,11 +370,11 @@ function assembleForBudget({ pcBudgetIdr, purpose, preferCompact }, pools, compo
         : 16;
 
   // 1. Evaluate CPU + Motherboard + RAM triads around target platform budget
-  const platformCap = pcBudgetIdr * (shares.cpu + shares.mb + shares.ram + 0.08);
+  const platformCap = pcBudgetIdr * (shares.cpu + shares.mb + shares.ram + (igpuWorkMode ? 0.08 : 0.02));
   const candidateCpus = cpus.filter((cpu) => {
     if (igpuWorkMode && cpu.specs?.has_igpu !== true) return false;
     if (preferModern && !MODERN_SOCKETS.has(cpu.specs?.socket)) return false;
-    return cpu.price_idr <= pcBudgetIdr * (shares.cpu + 0.14);
+    return cpu.price_idr <= pcBudgetIdr * (shares.cpu + (igpuWorkMode ? 0.14 : 0.05));
   });
   const cpuList =
     candidateCpus.length > 0
@@ -443,7 +443,7 @@ function assembleForBudget({ pcBudgetIdr, purpose, preferCompact }, pools, compo
   };
 
   // 2. Pick Storage
-  const sto = pickStorage(build, storages, components, pcBudgetIdr * (shares.storage + 0.04), purpose);
+  const sto = pickStorage(build, storages, components, pcBudgetIdr * (shares.storage + 0.02), purpose);
   if (!sto) return null;
   build.storage = [sto.id];
 
@@ -452,7 +452,7 @@ function assembleForBudget({ pcBudgetIdr, purpose, preferCompact }, pools, compo
     build,
     cases,
     components,
-    pcBudgetIdr * (shares.case + 0.04),
+    pcBudgetIdr * (shares.case + 0.02),
     preferCompact
   );
   if (!tentativeCase) return null;
@@ -464,7 +464,7 @@ function assembleForBudget({ pcBudgetIdr, purpose, preferCompact }, pools, compo
     bestTriad.cpu,
     coolers,
     components,
-    pcBudgetIdr * (shares.cooler + 0.03)
+    pcBudgetIdr * (shares.cooler + 0.015)
   );
   if (!cooler) return null;
   build.cooler = cooler.id;
@@ -700,9 +700,11 @@ export function generateBudgetBuild(
     purpose = "gaming",
     includeMonitor = false,
     preferCompact = false,
+    lang = "id",
   } = {},
   db
 ) {
+  const safeLang = lang === "en" ? "en" : "id";
   const safePurpose = AUTO_BUILD_PURPOSES.includes(purpose) ? purpose : "gaming";
   const safeBudget =
     typeof budgetIdr === "number" && Number.isFinite(budgetIdr) && budgetIdr > 0
@@ -802,7 +804,7 @@ export function generateBudgetBuild(
   }
 
   const costs = calcBuildCost(selectedBuild, byId);
-  const { issues } = checkCompatibility(selectedBuild, components);
+  const { issues } = checkCompatibility(selectedBuild, components, { lang: safeLang });
   const power = estimatePower(selectedBuild, components);
   const airflow = estimateAirflow(selectedBuild, components);
 

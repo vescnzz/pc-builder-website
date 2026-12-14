@@ -59,7 +59,7 @@ function resolveCategoryComponent(index, id, category) {
  * @param {object} comp
  * @returns {string}
  */
-function formatName(comp) {
+function formatName(comp, lang = "id") {
   const parts = [];
   if (typeof comp?.brand === "string" && comp.brand.trim()) {
     parts.push(comp.brand.trim());
@@ -67,7 +67,7 @@ function formatName(comp) {
   if (typeof comp?.name === "string" && comp.name.trim()) {
     parts.push(comp.name.trim());
   }
-  return parts.length > 0 ? parts.join(" ") : String(comp?.id ?? "Komponen");
+  return parts.length > 0 ? parts.join(" ") : String(comp?.id ?? (lang === "en" ? "Component" : "Komponen"));
 }
 
 /**
@@ -102,6 +102,7 @@ function normalizeBuild(build) {
  *
  * @param {object} build
  * @param {{ components?: Array<object> } | Array<object>} db
+ * @param {{ lang?: "id" | "en" }} [options]
  * @returns {{
  *   issues: Array<{
  *     id: string,
@@ -111,7 +112,9 @@ function normalizeBuild(build) {
  *   }>
  * }}
  */
-export function checkCompatibility(build, db) {
+export function checkCompatibility(build, db, options = {}) {
+  const lang = options?.lang === "en" ? "en" : "id";
+  const isEn = lang === "en";
   const safeBuild = normalizeBuild(build);
   const components = getComponentsList(db);
   const index = buildComponentIndex(components);
@@ -140,7 +143,9 @@ export function checkCompatibility(build, db) {
       id: "cpu-motherboard-socket",
       severity: "error",
       parts: [cpu.id, motherboard.id],
-      message: `Soket prosesor ${formatName(cpu)} ${cpu.specs?.socket} tidak cocok dengan soket motherboard ${formatName(motherboard)} ${motherboard.specs?.socket}. Pilih CPU dan motherboard bersoket sama.`
+      message: isEn
+        ? `CPU ${formatName(cpu, lang)} socket ${cpu.specs?.socket} does not match motherboard ${formatName(motherboard, lang)} socket ${motherboard.specs?.socket}. Choose a CPU and motherboard with the same socket.`
+        : `Soket prosesor ${formatName(cpu, lang)} ${cpu.specs?.socket} tidak cocok dengan soket motherboard ${formatName(motherboard, lang)} ${motherboard.specs?.socket}. Pilih CPU dan motherboard bersoket sama.`
     });
   }
 
@@ -150,7 +155,9 @@ export function checkCompatibility(build, db) {
       id: "ram-motherboard-type",
       severity: "error",
       parts: [ram.id, motherboard.id],
-      message: `Tipe RAM ${formatName(ram)} ${ram.specs?.type} tidak cocok dengan motherboard ${formatName(motherboard)} yang hanya mendukung ${motherboard.specs?.memory_type}.`
+      message: isEn
+        ? `RAM ${formatName(ram, lang)} type ${ram.specs?.type} is incompatible with motherboard ${formatName(motherboard, lang)}, which supports ${motherboard.specs?.memory_type} only.`
+        : `Tipe RAM ${formatName(ram, lang)} ${ram.specs?.type} tidak cocok dengan motherboard ${formatName(motherboard, lang)} yang hanya mendukung ${motherboard.specs?.memory_type}.`
     });
   }
 
@@ -165,7 +172,9 @@ export function checkCompatibility(build, db) {
         id: "ram-motherboard-slots",
         severity: "error",
         parts: [ram.id, motherboard.id],
-        message: `Kit RAM ${formatName(ram)} berisi ${ram.specs.modules} keping, melebihi ${motherboard.specs.memory_slots} slot RAM pada motherboard ${formatName(motherboard)}.`
+        message: isEn
+          ? `RAM kit ${formatName(ram, lang)} has ${ram.specs.modules} modules, exceeding the ${motherboard.specs.memory_slots} memory slots on motherboard ${formatName(motherboard, lang)}.`
+          : `Kit RAM ${formatName(ram, lang)} berisi ${ram.specs.modules} keping, melebihi ${motherboard.specs.memory_slots} slot RAM pada motherboard ${formatName(motherboard, lang)}.`
       });
     }
 
@@ -178,7 +187,9 @@ export function checkCompatibility(build, db) {
         id: "ram-motherboard-capacity",
         severity: "error",
         parts: [ram.id, motherboard.id],
-        message: `Total kapasitas RAM ${formatName(ram)} ${ram.specs.capacity_gb} GB melebihi batas ${motherboard.specs.max_memory_gb} GB pada motherboard ${formatName(motherboard)}.`
+        message: isEn
+          ? `Total RAM capacity ${formatName(ram, lang)} ${ram.specs.capacity_gb} GB exceeds the ${motherboard.specs.max_memory_gb} GB limit on motherboard ${formatName(motherboard, lang)}.`
+          : `Total kapasitas RAM ${formatName(ram, lang)} ${ram.specs.capacity_gb} GB melebihi batas ${motherboard.specs.max_memory_gb} GB pada motherboard ${formatName(motherboard, lang)}.`
       });
     }
   }
@@ -193,7 +204,9 @@ export function checkCompatibility(build, db) {
         id: "motherboard-case-form-factor",
         severity: "error",
         parts: [motherboard.id, caseComp.id],
-        message: `Ukuran motherboard ${formatName(motherboard)} ${motherboard.specs?.form_factor} tidak muat di casing ${formatName(caseComp)} yang mendukung ${supported.join(", ")}.`
+        message: isEn
+          ? `Motherboard ${formatName(motherboard, lang)} form factor ${motherboard.specs?.form_factor} does not fit case ${formatName(caseComp, lang)}, which supports ${supported.join(", ")}.`
+          : `Ukuran motherboard ${formatName(motherboard, lang)} ${motherboard.specs?.form_factor} tidak muat di casing ${formatName(caseComp, lang)} yang mendukung ${supported.join(", ")}.`
       });
     }
   }
@@ -210,7 +223,9 @@ export function checkCompatibility(build, db) {
       id: "gpu-case-length",
       severity: "error",
       parts: [gpu.id, caseComp.id],
-      message: `Panjang kartu grafis ${formatName(gpu)} ${gpu.specs.length_mm} mm melebihi batas ${caseComp.specs.max_gpu_length_mm} mm di casing ${formatName(caseComp)}.`
+      message: isEn
+        ? `Graphics card ${formatName(gpu, lang)} length ${gpu.specs.length_mm} mm exceeds the ${caseComp.specs.max_gpu_length_mm} mm clearance in case ${formatName(caseComp, lang)}.`
+        : `Panjang kartu grafis ${formatName(gpu, lang)} ${gpu.specs.length_mm} mm melebihi batas ${caseComp.specs.max_gpu_length_mm} mm di casing ${formatName(caseComp, lang)}.`
     });
   }
 
@@ -224,7 +239,9 @@ export function checkCompatibility(build, db) {
         id: "cooler-cpu-socket",
         severity: "error",
         parts: [cooler.id, cpu.id],
-        message: `Pendingin CPU ${formatName(cooler)} tidak mendukung soket ${cpu.specs?.socket} milik prosesor ${formatName(cpu)}. Soket didukung: ${supportedSockets.join(", ")}.`
+        message: isEn
+          ? `CPU cooler ${formatName(cooler, lang)} does not support socket ${cpu.specs?.socket} for ${formatName(cpu, lang)}. Supported sockets: ${supportedSockets.join(", ")}.`
+          : `Pendingin CPU ${formatName(cooler, lang)} tidak mendukung soket ${cpu.specs?.socket} milik prosesor ${formatName(cpu, lang)}. Soket didukung: ${supportedSockets.join(", ")}.`
       });
     }
   }
@@ -242,7 +259,9 @@ export function checkCompatibility(build, db) {
       id: "cooler-case-height",
       severity: "error",
       parts: [cooler.id, caseComp.id],
-      message: `Tinggi air cooler ${formatName(cooler)} ${cooler.specs.height_mm} mm melebihi batas ${caseComp.specs.max_cooler_height_mm} mm pada casing ${formatName(caseComp)}.`
+      message: isEn
+        ? `Air cooler ${formatName(cooler, lang)} height ${cooler.specs.height_mm} mm exceeds the ${caseComp.specs.max_cooler_height_mm} mm clearance in case ${formatName(caseComp, lang)}.`
+        : `Tinggi air cooler ${formatName(cooler, lang)} ${cooler.specs.height_mm} mm melebihi batas ${caseComp.specs.max_cooler_height_mm} mm pada casing ${formatName(caseComp, lang)}.`
     });
   }
 
@@ -257,7 +276,9 @@ export function checkCompatibility(build, db) {
         id: "storage-motherboard-m2",
         severity: "error",
         parts: [motherboard.id, ...m2StorageIds],
-        message: `Jumlah penyimpanan M.2 terpilih sebanyak ${m2StorageIds.length} buah melebihi ${motherboard.specs.m2_slots} slot M.2 pada motherboard ${formatName(motherboard)}. Kurangi SSD M.2 atau gunakan penyimpanan SATA.`
+        message: isEn
+          ? `${m2StorageIds.length} M.2 drives selected, exceeding the ${motherboard.specs.m2_slots} M.2 slots on motherboard ${formatName(motherboard, lang)}. Remove an M.2 drive or switch to SATA storage.`
+          : `Jumlah penyimpanan M.2 terpilih sebanyak ${m2StorageIds.length} buah melebihi ${motherboard.specs.m2_slots} slot M.2 pada motherboard ${formatName(motherboard, lang)}. Kurangi SSD M.2 atau gunakan penyimpanan SATA.`
       });
     }
   }
@@ -272,7 +293,7 @@ export function checkCompatibility(build, db) {
         ...(gpu ? [gpu.id] : [])
       ];
 
-      const psuName = formatName(psu);
+      const psuName = formatName(psu, lang);
       const psuWattLabel = new RegExp(`\\b${psu.specs.wattage}\\s*w\\b`, "i").test(psuName)
         ? psuName
         : `${psuName} ${psu.specs.wattage}W`;
@@ -282,14 +303,18 @@ export function checkCompatibility(build, db) {
           id: "psu-wattage-insufficient",
           severity: "error",
           parts: psuParts,
-          message: `Daya PSU ${psuWattLabel} lebih rendah dari estimasi konsumsi daya sistem ${power.estimated_w}W. Pilih PSU minimal ${power.recommended_psu_w}W agar PC berjalan aman.`
+          message: isEn
+            ? `PSU ${psuWattLabel} is below the estimated ${power.estimated_w}W system draw. Pick at least a ${power.recommended_psu_w}W PSU for safe operation.`
+            : `Daya PSU ${psuWattLabel} lebih rendah dari estimasi konsumsi daya sistem ${power.estimated_w}W. Pilih PSU minimal ${power.recommended_psu_w}W agar PC berjalan aman.`
         });
       } else if (psu.specs.wattage < power.recommended_psu_w) {
         issues.push({
           id: "psu-wattage-low-headroom",
           severity: "warning",
           parts: psuParts,
-          message: `Daya PSU ${psuWattLabel} mencukupi daya dasar ${power.estimated_w}W, namun masih di bawah saran ${power.recommended_psu_w}W untuk ruang cadangan aman.`
+          message: isEn
+            ? `PSU ${psuWattLabel} covers the ${power.estimated_w}W base load, but sits below the recommended ${power.recommended_psu_w}W for safe power headroom.`
+            : `Daya PSU ${psuWattLabel} mencukupi daya dasar ${power.estimated_w}W, namun masih di bawah saran ${power.recommended_psu_w}W untuk ruang cadangan aman.`
         });
       }
     }
@@ -301,7 +326,9 @@ export function checkCompatibility(build, db) {
       id: "cpu-no-igpu-no-gpu",
       severity: "warning",
       parts: [cpu.id],
-      message: `Prosesor ${formatName(cpu)} tidak memiliki grafis bawaan dan kartu grafis belum dipilih. Tambahkan GPU agar PC dapat menampilkan gambar ke monitor.`
+      message: isEn
+        ? `CPU ${formatName(cpu, lang)} has no integrated graphics and no graphics card is selected. Add a discrete GPU for display output.`
+        : `Prosesor ${formatName(cpu, lang)} tidak memiliki grafis bawaan dan kartu grafis belum dipilih. Tambahkan GPU agar PC dapat menampilkan gambar ke monitor.`
     });
   }
 
@@ -320,7 +347,9 @@ export function checkCompatibility(build, db) {
         id: "psu-case-form-factor",
         severity: "error",
         parts: [psu.id, caseComp.id],
-        message: `Ukuran PSU ${formatName(psu)} ${psu.specs.form_factor} tidak cocok dengan casing ${formatName(caseComp)} yang mendukung PSU ${supportedPsu.join(", ")}.`
+        message: isEn
+          ? `PSU ${formatName(psu, lang)} form factor ${psu.specs.form_factor} does not fit case ${formatName(caseComp, lang)}, which supports ${supportedPsu.join(", ")} power supplies.`
+          : `Ukuran PSU ${formatName(psu, lang)} ${psu.specs.form_factor} tidak cocok dengan casing ${formatName(caseComp, lang)} yang mendukung PSU ${supportedPsu.join(", ")}.`
       });
     }
   }
@@ -343,15 +372,20 @@ export function checkCompatibility(build, db) {
     );
     if (!supportedRadiators.includes(cooler.specs.radiator_mm)) {
       const sorted = [...supportedRadiators].sort((a, b) => a - b);
-      const supportText =
-        sorted.length > 0
+      const supportText = isEn
+        ? sorted.length > 0
+          ? `which supports ${sorted.join(", ")} mm radiators`
+          : "which does not support 240 mm or larger AIO radiators"
+        : sorted.length > 0
           ? `yang mendukung radiator ${sorted.join(", ")} mm`
           : "yang tidak mendukung radiator AIO 240 mm ke atas";
       issues.push({
         id: "cooler-case-radiator",
         severity: "error",
         parts: [cooler.id, caseComp.id],
-        message: `Radiator AIO ${formatName(cooler)} ${cooler.specs.radiator_mm} mm tidak muat pada casing ${formatName(caseComp)} ${supportText}.`
+        message: isEn
+          ? `AIO radiator ${formatName(cooler, lang)} ${cooler.specs.radiator_mm} mm does not fit case ${formatName(caseComp, lang)}, ${supportText}.`
+          : `Radiator AIO ${formatName(cooler, lang)} ${cooler.specs.radiator_mm} mm tidak muat pada casing ${formatName(caseComp, lang)} ${supportText}.`
       });
     }
   }
@@ -370,7 +404,9 @@ export function checkCompatibility(build, db) {
         id: "cpu-ram-memory-type",
         severity: "error",
         parts: [cpu.id, ram.id],
-        message: `Tipe RAM ${formatName(ram)} ${ram.specs.type} tidak didukung prosesor ${formatName(cpu)} yang mendukung ${cpu.specs.memory_types.join(", ")}.`
+        message: isEn
+          ? `RAM ${formatName(ram, lang)} type ${ram.specs.type} is not supported by CPU ${formatName(cpu, lang)}, which supports ${cpu.specs.memory_types.join(", ")}.`
+          : `Tipe RAM ${formatName(ram, lang)} ${ram.specs.type} tidak didukung prosesor ${formatName(cpu, lang)} yang mendukung ${cpu.specs.memory_types.join(", ")}.`
       });
     }
   }
@@ -393,7 +429,7 @@ export function checkCompatibility(build, db) {
  * @param {string} category
  * @param {object} build
  * @param {{ components?: Array<object> } | Array<object>} db
- * @param {{ replaceIndex?: number }} [options]
+ * @param {{ replaceIndex?: number, lang?: "id" | "en" }} [options]
  * @returns {Array<{
  *   component: object,
  *   compatible: boolean,
@@ -402,6 +438,7 @@ export function checkCompatibility(build, db) {
  * }>}
  */
 export function filterCompatibleOptions(category, build, db, options = {}) {
+  const lang = options?.lang === "en" ? "en" : "id";
   const safeBuild = normalizeBuild(build);
   const components = getComponentsList(db);
   const candidates = components.filter(
@@ -422,7 +459,9 @@ export function filterCompatibleOptions(category, build, db, options = {}) {
           component,
           compatible: false,
           reasons: [
-            `Jumlah penyimpanan sudah mencapai batas maksimal ${MAX_STORAGE_ITEMS} buah. Hapus salah satu penyimpanan terlebih dahulu untuk menambah yang baru.`
+            lang === "en"
+              ? `Storage count has reached the maximum of ${MAX_STORAGE_ITEMS} drives. Remove an existing drive before adding another.`
+              : `Jumlah penyimpanan sudah mencapai batas maksimal ${MAX_STORAGE_ITEMS} buah. Hapus salah satu penyimpanan terlebih dahulu untuk menambah yang baru.`
           ],
           warnings: []
         };
@@ -436,7 +475,7 @@ export function filterCompatibleOptions(category, build, db, options = {}) {
       }
 
       const simulatedBuild = { ...safeBuild, storage: nextStorage };
-      const { issues } = checkCompatibility(simulatedBuild, components);
+      const { issues } = checkCompatibility(simulatedBuild, components, { lang });
       const relatedIssues = issues.filter(
         (issue) => Array.isArray(issue.parts) && issue.parts.includes(component.id)
       );
@@ -461,7 +500,7 @@ export function filterCompatibleOptions(category, build, db, options = {}) {
       [category]: component.id
     };
 
-    const { issues } = checkCompatibility(simulatedBuild, components);
+    const { issues } = checkCompatibility(simulatedBuild, components, { lang });
     const relatedIssues = issues.filter(
       (issue) => Array.isArray(issue.parts) && issue.parts.includes(component.id)
     );

@@ -138,6 +138,7 @@ export function renderCompareView(root, advisorState, callbacks) {
     const report = compareBuilds(optA.build, optB.build, db, {
       resolution: cfg.resolution,
       quality: 'high',
+      lang: prefs.lang,
     });
 
     const notice =

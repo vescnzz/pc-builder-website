@@ -2406,3 +2406,44 @@ describe("js/logic/value.js - Performance-per-Rupiah scoring & Best Value flags"
     assert.ok(singleInfo && singleInfo.perfScore === getCpuScore(r5600));
   });
 });
+
+describe("checkCompatibility() & filterCompatibleOptions() - dukungan pesan dwibahasa ID/EN (v4.3)", () => {
+  it("mengembalikan pesan Bahasa Inggris yang jelas saat lang='en' tanpa mengubah default Bahasa Indonesia", () => {
+    const badBuild = {
+      ...createEmptyBuild(),
+      cpu: "cpu-am5-hot",
+      motherboard: "mb-am4-atx-ddr4",
+      ram: "ram-ddr4-2x8",
+      gpu: "gpu-long",
+      case: "case-matx-compact",
+      psu: "psu-450",
+    };
+
+    const resId = checkCompatibility(badBuild, FIXTURE_DB);
+    const resEn = checkCompatibility(badBuild, FIXTURE_DB, { lang: "en" });
+
+    assert.equal(resEn.issues.length, resId.issues.length);
+    assert.ok(resEn.issues.length >= 4);
+
+    const socketEn = resEn.issues.find((i) => i.id === "cpu-motherboard-socket");
+    assert.ok(socketEn && /does not match motherboard/i.test(socketEn.message));
+
+    const psuEn = resEn.issues.find((i) => i.id === "psu-wattage-insufficient");
+    assert.ok(psuEn && /below the estimated/i.test(psuEn.message));
+
+    const storageFull = {
+      ...createEmptyBuild(),
+      storage: ["sto-sata-1", "sto-sata-1", "sto-sata-1"],
+    };
+    const stoOptsEn = filterCompatibleOptions("storage", storageFull, FIXTURE_DB, { lang: "en" });
+    assert.equal(stoOptsEn[0].compatible, false);
+    assert.ok(/maximum of 3 drives/i.test(stoOptsEn[0].reasons[0]));
+
+    const sfxEn = checkCompatibility(
+      { ...createEmptyBuild(), psu: "psu-msi-mag-a750gl-pcie5", case: "case-fractal-design-terra" },
+      CATALOG_DB,
+      { lang: "en" }
+    );
+    assert.ok(sfxEn.issues.some((i) => i.id === "psu-case-form-factor" && /does not fit case/i.test(i.message)));
+  });
+});

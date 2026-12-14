@@ -78,6 +78,7 @@ export function createSummaryPanel({
   power,
   savedCount,
   prefs,
+  lastUpdated = null,
   prevPsuLoadPct = null,
   reducedMotion = false,
   onOpenSaveModal,
@@ -288,7 +289,7 @@ export function createSummaryPanel({
                   'aria-haspopup': 'dialog',
                   onClick: onOpenUpgradeAdvisor,
                 },
-                createIcon('bolt', 14),
+                createIcon('trendingUp', 14),
                 s.advisor.summaryUpgradeBtn,
               )
             : null,
@@ -372,5 +373,8 @@ export function createSummaryPanel({
     telemetrySection,
     issuesSection,
     actionsBar,
+    lastUpdated
+      ? el('p', { className: 'summary-catalog-note mono' }, s.summaryCatalogFooter(lastUpdated))
+      : null,
   );
 }

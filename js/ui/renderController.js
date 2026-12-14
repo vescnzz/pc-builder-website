@@ -351,6 +351,7 @@ export function createRenderController({ store, mounts, getActions }) {
         power,
         savedCount: state.savedBuilds.length,
         prefs: state.prefs,
+        lastUpdated: state.db?.last_updated || null,
         prevPsuLoadPct: shouldAnimate ? state.prevPsuLoadPct : null,
         reducedMotion,
         onOpenSaveModal: actions.openSaveModal,

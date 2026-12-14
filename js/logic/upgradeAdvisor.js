@@ -102,9 +102,11 @@ export function recommendUpgrades(
     quality = "high",
     purpose = "gaming",
     maxResults = 3,
+    lang = "id",
   } = {},
   db
 ) {
+  const safeLang = lang === "en" ? "en" : "id";
   const safeBuild = cloneBuild(build);
   const safeRes = FPS_RESOLUTIONS.includes(resolution) ? resolution : "1080p";
   const safeQual = FPS_QUALITIES.includes(quality) ? quality : "high";
@@ -136,7 +138,7 @@ export function recommendUpgrades(
     };
   }
 
-  const baselineCompat = checkCompatibility(safeBuild, components);
+  const baselineCompat = checkCompatibility(safeBuild, components, { lang: safeLang });
   const baselinePower = estimatePower(safeBuild, components);
   const baselineFps = estimateFps(safeBuild, components, {
     resolution: safeRes,
@@ -187,7 +189,7 @@ export function recommendUpgrades(
       let pairedPsu = null;
       let costIdr = gpu.price_idr;
 
-      let nextCompat = checkCompatibility(nextBuild, components);
+      let nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
       let newErrors = computeNewErrors(baselineCompat.issues, nextCompat.issues);
       const hasPsuLowHeadroom = nextCompat.issues.some((i) => i.id === "psu-wattage-low-headroom");
       const onlyPsuIssue =
@@ -200,7 +202,7 @@ export function recommendUpgrades(
           pairedPsu = replacementPsu;
           costIdr = gpu.price_idr + replacementPsu.price_idr;
           nextBuild = { ...nextBuild, psu: replacementPsu.id };
-          nextCompat = checkCompatibility(nextBuild, components);
+          nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
           newErrors = computeNewErrors(baselineCompat.issues, nextCompat.issues);
         } else {
           // Do not recommend a GPU that leaves the current PSU overloaded or under headroom
@@ -283,7 +285,7 @@ export function recommendUpgrades(
       let nextBuild = { ...safeBuild, cpu: cpu.id };
       let pairedPsu = null;
       let costIdr = cpu.price_idr;
-      let nextCompat = checkCompatibility(nextBuild, components);
+      let nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
       let newErrors = computeNewErrors(baselineCompat.issues, nextCompat.issues);
       const hasCpuPsuLow = nextCompat.issues.some((i) => i.id === "psu-wattage-low-headroom");
       const onlyCpuPsuIssue =
@@ -296,7 +298,7 @@ export function recommendUpgrades(
           pairedPsu = replacementPsu;
           costIdr = cpu.price_idr + replacementPsu.price_idr;
           nextBuild = { ...nextBuild, psu: replacementPsu.id };
-          nextCompat = checkCompatibility(nextBuild, components);
+          nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
           newErrors = computeNewErrors(baselineCompat.issues, nextCompat.issues);
         } else {
           continue;
@@ -373,7 +375,7 @@ export function recommendUpgrades(
       });
       if (betterRam) {
         const nextBuild = { ...safeBuild, ram: betterRam.id };
-        const nextCompat = checkCompatibility(nextBuild, components);
+        const nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
         const nextFps = estimateFps(nextBuild, components, {
           resolution: safeRes,
           quality: safeQual,
@@ -421,7 +423,7 @@ export function recommendUpgrades(
     });
     if (nvme) {
       const nextBuild = { ...safeBuild, storage: [...safeBuild.storage, nvme.id] };
-      const nextCompat = checkCompatibility(nextBuild, components);
+      const nextCompat = checkCompatibility(nextBuild, components, { lang: safeLang });
       rawCandidates.push({
         id: `upg-sto-${nvme.id}`,
         dedupeKey: "storage:nvme",

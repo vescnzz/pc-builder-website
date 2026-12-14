@@ -93,6 +93,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
         quality: 'high',
         purpose: cfg.purpose,
         maxResults: 3,
+        lang: prefs.lang,
       },
       db,
     );
@@ -200,7 +201,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
               ? el(
                   'span',
                   { className: 'status-tag status-tag--accent' },
-                  createIcon('bolt', 12),
+                  createIcon('trendingUp', 12),
                   rec.categories.includes('cpu') ? adv.pairedCpuPsuTag : adv.pairedPsuTag,
                 )
               : null,
@@ -260,7 +261,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
               className: rec.rank === 1 ? 'btn btn-primary btn-sm' : 'btn btn-accent-outline btn-sm',
               onClick: () => onApplyUpgrade(rec),
             },
-            createIcon('bolt', 14),
+            createIcon('trendingUp', 14),
             adv.applyUpgradeBtn,
           ),
         ),
@@ -415,7 +416,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
       el(
         'div',
         { className: 'overlay-tab-title-wrap' },
-        createIcon('bolt', 20),
+        createIcon('trendingUp', 20),
         el(
           'div',
           { className: 'overlay-tab-title-copy' },

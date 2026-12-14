@@ -4,7 +4,7 @@
 
 ## File Naming Convention
 
-Place local raster images in this folder using the exact component `id` from `data/components.json`:
+Place local raster images in this folder using the exact component `id` from `data/parts-core.json` or `data/monitors.json`:
 
 ```text
 assets/parts/<component.id>.webp
@@ -36,9 +36,9 @@ Register dropped-in photos as a JSON object mapping `<component.id>` to its rela
 }
 ```
 
-Alternatively, a component record in `data/components.json` may specify `"image": "assets/parts/<component.id>.webp"`. When both are present, a valid `component.image` path takes precedence over `manifest.json`.
+Alternatively, a component record in `data/parts-core.json` or `data/monitors.json` may specify `"image": "assets/parts/<component.id>.webp"`. When both are present, a valid `component.image` path takes precedence over `manifest.json`.
 
-Leave `assets/parts/manifest.json` as `{}` when no local photos are installed.
+As of `v4.3`, 15 flagship 3:2 studio `.webp` photos (`480x320`, `5.9-12.9 KB` each, `135.9 KB` total) are pre-installed and registered in `assets/parts/manifest.json`, verified automatically by `scripts/verify-repo.mjs` for zero 404s and strict `<= 45 KB` file budgets.
 
 ## Offline and Path Safety Rules
 

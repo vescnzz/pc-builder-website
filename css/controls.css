@@ -307,12 +307,14 @@ button:not(:disabled):active,
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .brand-title-line {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   gap: var(--space-2);
 }
 

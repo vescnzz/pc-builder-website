@@ -106,8 +106,9 @@ export function compareBuilds(buildA, buildB, db, options = {}) {
   const powerA = estimatePower(a, components);
   const powerB = estimatePower(b, components);
 
-  const compatA = checkCompatibility(a, components);
-  const compatB = checkCompatibility(b, components);
+  const lang = options?.lang === "en" ? "en" : "id";
+  const compatA = checkCompatibility(a, components, { lang });
+  const compatB = checkCompatibility(b, components, { lang });
 
   const airflowA = estimateAirflow(a, components);
   const airflowB = estimateAirflow(b, components);

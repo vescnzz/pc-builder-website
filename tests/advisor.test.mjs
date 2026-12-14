@@ -56,6 +56,18 @@ describe("js/logic/autoBuilder.js - Budget-First Auto-Builder", () => {
     assert.equal(editRig.withinBudget, true);
     assert.equal(editRig.issues.filter((i) => i.severity === "error").length, 0);
 
+    // 12M Editing rig must pick a modern DX12 Ultimate GPU instead of a 2016 legacy fallback
+    const edit12 = generateBudgetBuild({ budgetIdr: 12_000_000, purpose: "editing", lang: "en" }, FULL_DB);
+    assert.equal(edit12.ok, true);
+    assert.equal(edit12.withinBudget, true);
+    assert.equal(edit12.issues.filter((i) => i.severity === "error" || i.id === "psu-wattage-low-headroom").length, 0);
+    const edit12Gpu = BY_ID.get(edit12.build.gpu);
+    assert.ok(edit12Gpu, "12M editing rig should include a discrete GPU");
+    assert.ok(
+      !/gtx\s*10\d{2}|rx\s*5[789]0/i.test(`${edit12Gpu.specs?.chipset || ""} ${edit12Gpu.name}`),
+      `12M editing rig should pick a modern GPU, got ${edit12Gpu.id}`
+    );
+
     const compactRig = generateBudgetBuild(
       { budgetIdr: 18_000_000, purpose: "gaming", preferCompact: true },
       FULL_DB

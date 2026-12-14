@@ -136,7 +136,7 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
   const viewBuild = selectedEntry ? selectedEntry.build : activeBuild;
   const viewName = selectedEntry ? selectedEntry.name : s.showcaseActiveBuild;
 
-  const compatRaw = checkCompatibility(viewBuild, db);
+  const compatRaw = checkCompatibility(viewBuild, db, { lang: prefs.lang });
   const allIssues = Array.isArray(compatRaw?.issues) ? compatRaw.issues : [];
   const visibleIssues = prefs.showIgpuWarning
     ? allIssues
@@ -213,7 +213,7 @@ export function renderBuildShowcase(root, showcaseState, callbacks) {
               className: 'btn btn-accent-outline btn-sm',
               onClick: () => onOpenUpgradeAdvisor(viewBuild),
             },
-            createIcon('bolt', 14),
+            createIcon('trendingUp', 14),
             s.advisor.showcaseUpgradeBtn,
           )
         : null,

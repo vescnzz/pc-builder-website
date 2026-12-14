@@ -202,7 +202,7 @@ function createBuildHero({
               'aria-haspopup': 'dialog',
               onClick: onOpenAutoBuilder,
             },
-            createIcon('wand', 14),
+            createIcon('sliders', 14),
             s.advisor.heroAutoBuildBtn,
           ),
         )

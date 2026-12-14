@@ -407,12 +407,20 @@ export function createMonitorView({
     ),
   );
 
+  const verifiedMonCount = allMonitors.filter((m) => m.data_status === 'verified').length;
   const toolbarSection = el(
     'section',
     { className: 'panel monitor-toolbar', 'aria-label': ms.filterAria },
     filterChipsBar,
     searchControls,
     countLabelEl,
+    db?.last_updated && verifiedMonCount > 0
+      ? el(
+          'p',
+          { className: 'catalog-freshness-note mono' },
+          s.catalogUpdatedNote(db.last_updated, verifiedMonCount),
+        )
+      : null,
   );
 
   function renderMonitorCards() {
@@ -494,6 +502,14 @@ export function createMonitorView({
                   comp.specs?.panel_type || 'IPS',
                 ),
                 el('span', { className: 'monitor-purpose-pill' }, purposeLabel),
+                comp.data_status === 'verified'
+                  ? el(
+                      'span',
+                      { className: 'verified-badge', title: s.badgeVerifiedTitle },
+                      createIcon('checkPlain', 11),
+                      s.badgeVerified,
+                    )
+                  : null,
               ),
               el(
                 'div',

@@ -56,9 +56,22 @@ export function mergeCatalogDatabases(coreDb, monitorDb = null) {
     merged.push(item);
   }
 
+  const coreUpdated = typeof base.last_updated === 'string' ? base.last_updated : null;
+  const monUpdated =
+    monitorDb && typeof monitorDb === 'object' && typeof monitorDb.last_updated === 'string'
+      ? monitorDb.last_updated
+      : null;
+  const lastUpdated =
+    coreUpdated && monUpdated
+      ? coreUpdated >= monUpdated
+        ? coreUpdated
+        : monUpdated
+      : coreUpdated || monUpdated;
+
   return {
     schema_version: typeof base.schema_version === 'number' ? base.schema_version : 1,
     currency: typeof base.currency === 'string' ? base.currency : 'IDR',
+    ...(lastUpdated ? { last_updated: lastUpdated } : {}),
     ...(typeof base.generated_at === 'string' ? { generated_at: base.generated_at } : {}),
     ...(typeof base.note === 'string' ? { note: base.note } : {}),
     components: merged,

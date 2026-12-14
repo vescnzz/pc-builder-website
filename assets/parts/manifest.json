@@ -1,1 +1,17 @@
-{}
+{
+  "case-cooler-master-nr200p": "assets/parts/case-cooler-master-nr200p.webp",
+  "case-fractal-design-north": "assets/parts/case-fractal-design-north.webp",
+  "case-fractal-design-terra": "assets/parts/case-fractal-design-terra.webp",
+  "case-lian-li-lancool-216": "assets/parts/case-lian-li-lancool-216.webp",
+  "case-nzxt-h5-flow": "assets/parts/case-nzxt-h5-flow.webp",
+  "gpu-asrock-rx-6600-challenger-d": "assets/parts/gpu-asrock-rx-6600-challenger-d.webp",
+  "gpu-asus-prime-rtx-5080-16gb": "assets/parts/gpu-asus-prime-rtx-5080-16gb.webp",
+  "gpu-asus-tuf-rtx-4080-super-16gb": "assets/parts/gpu-asus-tuf-rtx-4080-super-16gb.webp",
+  "gpu-asus-tuf-rtx-5090-32gb": "assets/parts/gpu-asus-tuf-rtx-5090-32gb.webp",
+  "gpu-gigabyte-rtx-4070-super-windforce-oc": "assets/parts/gpu-gigabyte-rtx-4070-super-windforce-oc.webp",
+  "gpu-msi-rtx-4060-ventus-2x-black": "assets/parts/gpu-msi-rtx-4060-ventus-2x-black.webp",
+  "gpu-sapphire-nitro-plus-rx-7800-xt": "assets/parts/gpu-sapphire-nitro-plus-rx-7800-xt.webp",
+  "mon-asus-rog-swift-pg32ucdm-32-4k-oled-240": "assets/parts/mon-asus-rog-swift-pg32ucdm-32-4k-oled-240.webp",
+  "mon-msi-mag-274qrf-qd-e2-27-qhd-180": "assets/parts/mon-msi-mag-274qrf-qd-e2-27-qhd-180.webp",
+  "mon-xiaomi-g24i-24-fhd-180": "assets/parts/mon-xiaomi-g24i-24-fhd-180.webp"
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v4.2</title>
+  <title>Pengujian Modul - aPart City v4.3</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v4.2</h1>
+    <h1>Suite Pengujian Browser - aPart City v4.3</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -501,10 +501,12 @@
         const db = mergeCatalogDatabases(coreDb, monDb);
         assert.equal(db.schema_version, 1);
         assert.equal(db.currency, "IDR");
+        assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(db.last_updated || ""), `last_updated harus ISO YYYY-MM-DD: ${db.last_updated}`);
         assert.ok(Array.isArray(db.components) && db.components.length === 341, `Jumlah komponen diharapkan 341: ${db.components?.length}`);
 
         const seenIds = new Set();
         const counts = Object.fromEntries(SETUP_CATEGORIES.map((c) => [c, 0]));
+        let verifiedCount = 0;
         for (const item of db.components) {
           assert.ok(/^[a-z0-9-]+$/.test(item.id), `Format id ${item.id}`);
           assert.ok(!seenIds.has(item.id), `Duplikat id ${item.id}`);
@@ -513,10 +515,15 @@
           counts[item.category]++;
           assert.equal(item.buy_url, null, `buy_url harus null untuk ${item.id}`);
           assert.equal(item.image, null, `image harus null untuk ${item.id}`);
-          assert.equal(item.data_status, "sample", `data_status harus sample untuk ${item.id}`);
+          assert.ok(
+            item.data_status === "sample" || item.data_status === "verified",
+            `data_status harus sample atau verified untuk ${item.id}: ${item.data_status}`
+          );
+          if (item.data_status === "verified") verifiedCount++;
           assert.ok(item.price_idr === null || (typeof item.price_idr === "number" && item.price_idr >= 0), `price_idr ${item.id}`);
           assert.ok(item.specs && typeof item.specs === "object", `specs ${item.id}`);
         }
+        assert.ok(verifiedCount >= 50, `Minimal 50 item terverifikasi, didapat ${verifiedCount}`);
         for (const cat of SETUP_CATEGORIES) {
           assert.ok(counts[cat] >= 20, `Jumlah kategori ${cat} = ${counts[cat]} minimal 20 komponen`);
         }
@@ -1496,19 +1503,31 @@
         assert.ok(t1000.averageFps < a2000.averageFps && a2000.averageFps < ada4000.averageFps && ada4000.averageFps < ada4500.averageFps);
       });
 
-      test("Kalibrasi harga marketplace Indonesia v3.3 akurat untuk SSD/RAM/CPU/GPU dan tetap menjaga harga Case/Cooler/PSU tidak berubah", async () => {
+      test("Kalibrasi harga ritel Indonesia v4.3 terverifikasi untuk preset & flagship SSD/RAM/CPU/GPU/PSU/Case/Cooler", async () => {
         const db = await fetchMergedCatalog();
         const byId = buildComponentsIndex(db.components);
 
-        assert.ok(byId.get("sto-kingston-nv3-1tb").price_idr >= 2800000, "SSD NV3 1TB sesuai marketplace 2025-2026");
-        assert.ok(byId.get("sto-samsung-990-pro-1tb").price_idr >= 4300000, "Samsung 990 Pro 1TB sesuai Official Store");
-        assert.ok(byId.get("ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000").price_idr >= 20000000, "DDR5 64GB sesuai marketplace");
-        assert.ok(byId.get("gpu-asus-prime-rtx-5080-16gb").price_idr >= 40000000, "RTX 5080 sesuai marketplace");
-
-        // Case, Cooler, PSU wajib tidak berubah
-        assert.equal(byId.get("psu-msi-mag-a550bn").price_idr, 750000);
-        assert.equal(byId.get("case-nzxt-h5-flow").price_idr, 1350000);
-        assert.equal(byId.get("cool-deepcool-ak400").price_idr, 420000);
+        assert.equal(byId.get("sto-samsung-990-pro-1tb").data_status, "verified");
+        assert.ok(
+          byId.get("sto-samsung-990-pro-1tb").price_idr >= 1800000 &&
+            byId.get("sto-samsung-990-pro-1tb").price_idr <= 2800000,
+          "Samsung 990 Pro 1TB sesuai kisaran ritel 2026"
+        );
+        assert.equal(byId.get("ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000").data_status, "verified");
+        assert.ok(
+          byId.get("ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000").price_idr >= 3500000 &&
+            byId.get("ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000").price_idr <= 6500000,
+          "DDR5 64GB sesuai kisaran ritel 2026"
+        );
+        assert.equal(byId.get("gpu-asus-prime-rtx-5080-16gb").data_status, "verified");
+        assert.ok(
+          byId.get("gpu-asus-prime-rtx-5080-16gb").price_idr >= 20000000 &&
+            byId.get("gpu-asus-prime-rtx-5080-16gb").price_idr <= 28000000,
+          "RTX 5080 sesuai kisaran ritel 2026"
+        );
+        assert.equal(byId.get("psu-msi-mag-a550bn").data_status, "verified");
+        assert.equal(byId.get("case-nzxt-h5-flow").data_status, "verified");
+        assert.equal(byId.get("cool-deepcool-ak400").data_status, "verified");
       });
 
       test("Round-trip Monitor di buildCodec (#build=...;mon:...), storage, hasUnsavedBuildChanges, dan resolveRecommendedMonitorProfile", async () => {
@@ -1578,7 +1597,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v4.2");
+          assert.equal(s.versionTag, "v4.3");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);
@@ -1786,7 +1805,7 @@
       });
     });
 
-    suite("12. v4.1-v4.2 Smart PC Advisor (Auto-Builder, Upgrade Advisor & Build Compare)", () => {
+    suite("12. v4.1-v4.3 Smart PC Advisor, Bilingual Compat & Verified Flagship Catalog", () => {
       test("generateBudgetBuild menyusun rakitan kompatibel sesuai budget (gaming, work iGPU, compact SFF, monitor, & bawah minimum)", async () => {
         const db = await fetchMergedCatalog();
         const gaming18 = generateBudgetBuild({ budgetIdr: 18_000_000, purpose: "gaming", includeMonitor: true }, db);
@@ -1837,6 +1856,36 @@
         assert.equal(diff.fps.games.length, 16);
         assert.equal(diff.slots.length, 9);
         assert.ok(diff.summary.changedSlotCount >= 6);
+      });
+
+      test("v4.3: kompatibilitas dwibahasa EN, Editing 12M GPU modern, dan manifest 15 foto .webp lokal tanpa 404", async () => {
+        const db = await fetchMergedCatalog();
+        const enCompat = checkCompatibility(
+          { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-7600", motherboard: "mb-msi-b550m-pro-vdh" },
+          db,
+          { lang: "en" }
+        );
+        assert.ok(enCompat.issues.some((i) => i.id === "cpu-motherboard-socket" && /does not match motherboard/i.test(i.message)));
+
+        const edit12 = generateBudgetBuild({ budgetIdr: 12_000_000, purpose: "editing", lang: "en" }, db);
+        assert.equal(edit12.ok, true);
+        assert.equal(edit12.withinBudget, true);
+        assert.equal(edit12.issues.filter((i) => i.severity === "error" || i.id === "psu-wattage-low-headroom").length, 0);
+        const editGpu = db.components.find((c) => c.id === edit12.build.gpu);
+        assert.ok(editGpu && !/gtx\s*10\d{2}|rx\s*5[789]0/i.test(`${editGpu.specs?.chipset || ""} ${editGpu.name}`), `Editing 12M got ${editGpu?.id}`);
+
+        const manResp = await fetch("../assets/parts/manifest.json", { cache: "no-cache" });
+        assert.equal(manResp.ok, true);
+        const manifest = await manResp.json();
+        const entries = Object.entries(manifest).filter(([k]) => !k.startsWith("_"));
+        assert.ok(entries.length >= 15, `Expected >= 15 flagship photos, got ${entries.length}`);
+        for (const [id, relPath] of entries) {
+          assert.ok(db.components.some((c) => c.id === id), `Manifest id ${id} missing from catalog`);
+          const photoResp = await fetch(`../${relPath}`);
+          assert.equal(photoResp.ok, true, `Photo 404 for ${relPath}`);
+          const blob = await photoResp.blob();
+          assert.ok(blob.size > 0 && blob.size <= 45 * 1024, `${relPath} size ${blob.size} out of bounds`);
+        }
       });
     });
 

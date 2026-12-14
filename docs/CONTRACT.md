@@ -1,6 +1,6 @@
-# Kontrak Antarmuka - aPart City (v4.2)
+# Kontrak Antarmuka - aPart City (v4.3)
 
-Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v4.2**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
+Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart City v4.3**. Semua worker wajib mengikuti kontrak ini. Perubahan kontrak hanya boleh dilakukan lewat Koordinator.
 
 ---
 
@@ -9,7 +9,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 | Pemilik | File | Aturan Khusus |
 |---|---|---|
 | **Koordinator** | `README.md`, `package.json`, `.github/workflows/*.yml`, `scripts/verify-repo.mjs`, `scripts/stamp-cache-bust.mjs`, `docs/CONTRACT.md`, `docs/DATA_GUIDE.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `index.html`, `tests/test.html`, `tests/onboarding.test.mjs` | Menjaga kontrak, spesifikasi desain v3.0-v3.5, CI/CD quality gates, roadmap, dokumentasi, dan integrasi lintas modul. |
-| **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand), mudah diedit manual, semua item katalog berstatus `data_status: "sample"`, manifest foto lokal aman (hanya path relatif `assets/parts/`). |
+| **@data** | `data/parts-core.json`, `data/monitors.json`, `js/data/catalogLoader.js`, `assets/parts/manifest.json`, `assets/parts/*.webp`, `assets/parts/README.md` | JSON valid terpisah (319 PC core + 22 monitor on-demand) dengan `last_updated` ISO (`YYYY-MM-DD`), 85 item `data_status: "verified"` terhadap kisaran ritel Indonesia 2026 & sisanya `"sample"`, serta 15 foto studio `.webp` lokal (`<= 45 KB`) terdaftar aman di `assets/parts/manifest.json`. |
 | **@logic** | `js/logic/constants.js`, `js/logic/compatibility.js`, `js/logic/power.js`, `js/logic/fps.js`, `js/logic/airflow.js`, `js/logic/value.js`, `js/logic/autoBuilder.js`, `js/logic/upgradeAdvisor.js`, `js/logic/compare.js`, `tests/logic.test.mjs`, `tests/advisor.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Harus bisa berjalan di Node (`node --test`). |
 | **@share** | `js/share/buildCodec.js`, `js/share/storage.js`, `tests/share.test.mjs` | **Fungsi murni tanpa akses DOM/window/document.** Semua akses `localStorage` dibungkus `try/catch`. |
 | **@ui** | `css/base.css`, `css/theme.css`, `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, `css/monitors.css`, `js/main.js`, `js/state/*.js` (`store.js`, `router.js`, `actions.js`), `js/ui/*.js` (termasuk `renderController.js`, `lazyLoader.js`, `effects.js`, `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`, lazy `import()` untuk modul sekunder. |
@@ -65,7 +65,7 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 | `price_idr` | `number \| null` | Bilangan bulat Rupiah (`>= 0`) yang dihitung berdasarkan rata-rata harga Official Store / Box Resmi marketplace online Indonesia, atau `null` bila belum tersedia. Selalu disertai tautan cek harga langsung ke marketplace Indonesia (Tokopedia, Shopee, Blibli) tanpa scraping/API eksternal. |
 | `buy_url` | `null` | Wajib `null` di v1 (disiapkan untuk string URL afiliasi di v2). |
 | `image` | `null` | Wajib `null` di v1 (disiapkan untuk path gambar lokal di v2). |
-| `data_status` | `"sample"` | Wajib `"sample"` untuk semua item di v1. |
+| `data_status` | `"sample" \| "verified"` | `"verified"` untuk komponen yang harga ritel Indonesia & spesifikasinya telah diverifikasi (minimal 50 item pada `v4.3`), atau `"sample"` untuk item estimasi lainnya. |
 | `specs` | `object` | Objek spesifikasi sesuai kategori di bawah. |
 
 ### 2.3 Field `specs` per Kategori

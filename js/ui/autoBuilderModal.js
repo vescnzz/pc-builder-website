@@ -82,7 +82,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
 
   const renderPreview = (nextCfg) => {
     clearEl(previewMount);
-    const result = generateBudgetBuild(nextCfg, db);
+    const result = generateBudgetBuild({ ...nextCfg, lang: prefs.lang }, db);
     latestResult = result;
 
     if (!result.ok) {
@@ -229,7 +229,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
             }
           },
         },
-        createIcon('wand', 15),
+        createIcon('sliders', 15),
         adv.useBuildBtn,
       ),
     );
@@ -388,7 +388,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
       el(
         'div',
         { className: 'overlay-tab-title-wrap' },
-        createIcon('wand', 20),
+        createIcon('sliders', 20),
         el(
           'div',
           { className: 'overlay-tab-title-copy' },

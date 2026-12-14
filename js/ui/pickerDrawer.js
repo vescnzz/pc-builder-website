@@ -302,6 +302,17 @@ function renderCatalogRows(listMount, countEl, props) {
                 { className: 'catalog-row-head' },
                 el('span', { className: 'catalog-brand' }, component.brand),
                 el('h3', { className: 'catalog-name' }, component.name),
+                component.data_status === 'verified'
+                  ? el(
+                      'span',
+                      {
+                        className: 'verified-badge',
+                        title: s.badgeVerifiedTitle,
+                      },
+                      createIcon('checkPlain', 11),
+                      s.badgeVerified,
+                    )
+                  : null,
                 valueInfo?.isBestValue
                   ? el(
                       'span',
@@ -397,8 +408,8 @@ export function renderPickerDrawer(root, drawerState, props) {
 
   const filterOpts =
     category === 'storage' && storageReplaceIndex !== null
-      ? { replaceIndex: storageReplaceIndex }
-      : undefined;
+      ? { replaceIndex: storageReplaceIndex, lang: prefs.lang }
+      : { lang: prefs.lang };
   const evaluatedOptions = filterCompatibleOptions(category, build, db, filterOpts);
   const supportsValue = prefs.priceMode !== 'off' && VALUE_CATEGORIES.includes(category);
   const valueMap = supportsValue ? evaluateCategoryValue(category, db) : null;
@@ -659,6 +670,16 @@ export function renderPickerDrawer(root, drawerState, props) {
         { className: 'drawer-subtitle' },
         prefs.compatLock === 'strict' ? s.drawerStrictHint : s.drawerFreeHint,
       ),
+      db?.last_updated
+        ? el(
+            'p',
+            { className: 'catalog-freshness-note mono' },
+            s.catalogUpdatedNote(
+              db.last_updated,
+              evaluatedOptions.filter((o) => o.component.data_status === 'verified').length,
+            ),
+          )
+        : null,
     ),
     el('div', { className: 'drawer-body' }, replaceBanner, listMount),
   );

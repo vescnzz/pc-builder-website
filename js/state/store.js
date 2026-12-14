@@ -165,7 +165,7 @@ export function createAppStore({
    * Applies UI-only showIgpuWarning visibility filter over pure checkCompatibility() output.
    */
   function getVisibleCompatibilityIssues(build = state.build) {
-    const compatResult = checkCompatibility(build, state.db);
+    const compatResult = checkCompatibility(build, state.db, { lang: state.prefs.lang });
     const issues = Array.isArray(compatResult?.issues) ? compatResult.issues : [];
     if (state.prefs.showIgpuWarning) return issues;
     return issues.filter((issue) => issue.id !== 'cpu-no-igpu-no-gpu');

@@ -1380,7 +1380,7 @@ export function renderOnboardingPopup(
                 className: 'btn btn-accent-outline',
                 onClick: onOpenAutoBuilder,
               },
-              createIcon('wand', 15),
+              createIcon('sliders', 15),
               s.advisor.step3AutoBuildBtn,
             )
           : null,
