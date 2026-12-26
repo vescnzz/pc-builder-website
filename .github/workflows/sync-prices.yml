@@ -1,0 +1,48 @@
+name: Sync Live Prices Overlay
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC (09:00 WIB)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync data/prices-live.json from Google Sheet or FX feed
+        env:
+          PRICE_SHEET_CSV_URL: ${{ secrets.PRICE_SHEET_CSV_URL }}
+        run: |
+          if [ -n "$PRICE_SHEET_CSV_URL" ]; then
+            node scripts/sync-prices-sheet.mjs --merge
+          else
+            echo "PRICE_SHEET_CSV_URL secret not configured; refreshing USD/IDR FX rate only."
+            node scripts/sync-prices-sheet.mjs --fx-only
+          fi
+
+      - name: Verify repository quality gates
+        run: node scripts/verify-repo.mjs
+
+      - name: Commit updated prices-live.json if changed
+        run: |
+          if git diff --quiet data/prices-live.json; then
+            echo "No price changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices-live.json
+          git commit -m "chore(prices): sync data/prices-live.json"
+          git push

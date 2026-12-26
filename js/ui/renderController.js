@@ -285,10 +285,15 @@ export function createRenderController({ store, mounts, getActions }) {
       const { totalItems } = countBuildSelection(state.build);
       const welcomeEl = createWelcomeView({
         prefs: state.prefs,
+        db: state.db,
+        componentsById: state.componentsById,
         pickedCount: totalItems,
         onStartOnboarding: () => actions.openOnboardingPopup(1, 'btn-welcome-start'),
         onGoBuilder: () => actions.enterBuilderWithSimpleTransition({ markCompleted: true }),
         onKeepCurrentBuild: actions.handleKeepCurrentBuild,
+        onSwitchWindow: actions.switchWindow,
+        onApplyFeaturedPreset: actions.handlePickOnboardingPreset,
+        onOpenAutoBuilder: () => actions.openAutoBuilder('btn-welcome-showcase-autobuilder'),
       });
       if (enterClass && welcomeEl instanceof HTMLElement) {
         welcomeEl.classList.add(enterClass);
@@ -612,6 +617,8 @@ export function createRenderController({ store, mounts, getActions }) {
       build: state.build,
       savedBuilds: state.savedBuilds,
       onClose: actions.closeModal,
+      onSetCustomPrice: actions.handleSetCustomPrice,
+      onResetCustomPrice: actions.handleResetCustomPrice,
       onReplaceFromInspect: (category) => {
         actions.closeModal();
         actions.openDrawer(category, null, `slot-trigger-${category}`);

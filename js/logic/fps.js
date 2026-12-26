@@ -95,6 +95,18 @@ const GPU_SCORES = {
   "rtx 5060 ti 8gb": 146,
   "rtx 5060 ti 16gb": 152,
 
+  // NVIDIA GeForce GTX 700 / 900 (Legacy / Used)
+  "gtx 750 ti": 14,
+  "gtx 760": 18,
+  "gtx 770": 22,
+  "gtx 780": 27,
+  "gtx 780 ti": 31,
+  "gtx 950": 18,
+  "gtx 960": 23,
+  "gtx 970": 34,
+  "gtx 980": 40,
+  "gtx 980 ti": 50,
+
   // NVIDIA GeForce GTX / RTX
   "gtx 1050 ti": 26,
   "gtx 1650": 34,
@@ -130,6 +142,11 @@ const GPU_SCORES = {
   "rtx 5080": 260,
   "rtx 4090": 295,
   "rtx 5090": 365,
+
+  // AMD Radeon RX 400 (Legacy / Used)
+  "rx 460": 17,
+  "rx 470": 28,
+  "rx 480": 34,
 
   // AMD Radeon RX
   "rx 570": 30,

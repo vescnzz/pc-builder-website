@@ -150,6 +150,32 @@ export function syncGlidingThumb(container, activeBtn, thumbEl, prevSnapshot = n
 }
 
 /**
+ * Attaches a gliding raised pill thumb to any .segmented-control button group.
+ */
+export function attachSegmentedThumb(groupEl, buttons) {
+  if (!groupEl || !Array.isArray(buttons) || buttons.length === 0) return () => {};
+  const thumb = document.createElement('span');
+  thumb.className = 'trough-thumb';
+  thumb.setAttribute('aria-hidden', 'true');
+  groupEl.classList.add('segmented-control--has-thumb');
+  groupEl.insertBefore(thumb, groupEl.firstChild);
+
+  let snap = null;
+  const update = (animate = true) => {
+    const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (active && groupEl.isConnected) {
+      snap = syncGlidingThumb(groupEl, active, thumb, animate ? snap : null);
+    }
+  };
+
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => update(false)));
+  }
+
+  return () => update(true);
+}
+
+/**
  * One-time IntersectionObserver fluid reveal for workspace sections (never re-hides on scroll up).
  */
 export function observeOneTimeReveals(root) {

@@ -125,7 +125,7 @@ export function evaluateCategoryValue(category, db) {
       perfScore,
       priceIdr: comp.price_idr,
       rawValue,
-      eligibleForBadge: !(category === "gpu" && comp.specs?.workstation === true),
+      eligibleForBadge: !(category === "gpu" && (comp.specs?.workstation === true || comp.market_tier === "legacy")),
     });
   }
 

@@ -151,6 +151,9 @@ function verifyCatalogAndManifest() {
     if (item.price_idr !== null && (typeof item.price_idr !== "number" || item.price_idr < 0)) {
       fail("catalog", `Invalid price_idr on ${item.id}`);
     }
+    if (item.market_tier !== undefined && item.market_tier !== "legacy") {
+      fail("catalog", `Invalid market_tier on ${item.id}: ${item.market_tier}`);
+    }
     if (!item.specs || typeof item.specs !== "object") {
       fail("catalog", `Missing specs object on ${item.id}`);
     }
@@ -224,10 +227,40 @@ function verifyCatalogAndManifest() {
     }
   }
 
+  let livePriceCount = 0;
+  const livePricesPath = join(ROOT, "data/prices-live.json");
+  if (existsSync(livePricesPath)) {
+    const liveData = JSON.parse(readFileSync(livePricesPath, "utf8"));
+    if (liveData.schema_version !== 1 || liveData.currency !== "IDR") {
+      fail("prices-live", "data/prices-live.json schema_version/currency invalid");
+    }
+    if (typeof liveData.updated_at !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(liveData.updated_at)) {
+      fail("prices-live", "data/prices-live.json missing valid ISO updated_at");
+    }
+    if (typeof liveData.usd_idr_rate !== "number" || liveData.usd_idr_rate < 10000 || liveData.usd_idr_rate > 30000) {
+      fail("prices-live", `data/prices-live.json invalid usd_idr_rate: ${liveData.usd_idr_rate}`);
+    }
+    const validTrends = new Set(["up", "down", "stable"]);
+    for (const [id, entry] of Object.entries(liveData.prices || {})) {
+      livePriceCount += 1;
+      if (!seenIds.has(id)) {
+        fail("prices-live", `Unknown component id in data/prices-live.json: ${id}`);
+      }
+      if (!entry || typeof entry.price_idr !== "number" || !Number.isInteger(entry.price_idr) || entry.price_idr < 10000) {
+        fail("prices-live", `Invalid price_idr for ${id} in data/prices-live.json`);
+      }
+      if (entry.trend !== undefined && !validTrends.has(entry.trend)) {
+        fail("prices-live", `Invalid trend for ${id} in data/prices-live.json: ${entry.trend}`);
+      }
+    }
+  } else {
+    fail("prices-live", "Missing data/prices-live.json");
+  }
+
   const mergedDb = mergeCatalogDatabases(coreDb, monDb);
   pass(
     "catalog",
-    `${coreDb.components.length} core + ${monDb.components.length} monitors = ${mergedDb.components.length} unique items (${verifiedCount} verified, ${manifestCount} local photos, updated ${mergedDb.last_updated})`
+    `${coreDb.components.length} core + ${monDb.components.length} monitors = ${mergedDb.components.length} unique items (${verifiedCount} verified, ${manifestCount} local photos, ${livePriceCount} live price overlays, updated ${mergedDb.last_updated})`
   );
   return mergedDb;
 }
@@ -508,6 +541,11 @@ function verifyWcagContrast() {
     "--bg-input",
     "--bg-row-hover",
     "--welcome-card-bg",
+    "--welcome-hero-surface",
+    "--welcome-card-tint-1",
+    "--welcome-card-tint-2",
+    "--welcome-card-tint-3",
+    "--welcome-card-tint-4",
     "--welcome-slide-bg",
     "--welcome-option-bg",
     "--active-bar-bg",
@@ -540,6 +578,12 @@ function verifyWcagContrast() {
     ["--art-screen-ink", "--art-pcb"],
     ["--art-screen-accent", "--art-pcb"],
     ["--art-screen-copper", "--art-pcb"],
+    ["--story-stage-ink", "--story-stage-bg"],
+    ["--story-stage-muted", "--story-stage-bg"],
+    ["--story-stage-ink", "--story-stage-card"],
+    ["--story-stage-muted", "--story-stage-card"],
+    ["--story-emerald", "--story-stage-card"],
+    ["--story-sky", "--story-stage-card"],
   ];
   const alphaPairs = [
     ["--accent-text", "--accent-soft", "--bg-surface"],

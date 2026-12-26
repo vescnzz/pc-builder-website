@@ -9,8 +9,17 @@
  * Pure merge/index helpers work identically in browser and Node tests.
  */
 
+import {
+  applyPriceOverlays,
+  loadCustomPrices,
+  saveCustomPrice,
+  clearCustomPrice,
+  setUsdIdrRate,
+} from './pricingOverlay.js';
+
 export const CORE_PARTS_URL = './data/parts-core.json';
 export const MONITORS_URL = './data/monitors.json';
+export const LIVE_PRICES_URL = './data/prices-live.json';
 
 /**
  * Builds an O(1) lookup Map keyed by component id.
@@ -109,6 +118,29 @@ export async function loadMonitorCatalog(fetchImpl = globalThis.fetch, url = MON
 }
 
 /**
+ * Fetches optional static price overlay (data/prices-live.json). Returns null silently if unavailable.
+ */
+export async function loadLivePriceOverlay(fetchImpl = globalThis.fetch, url = LIVE_PRICES_URL) {
+  if (!url) return null;
+  const fn = typeof fetchImpl === 'function' ? fetchImpl : globalThis.fetch;
+  if (typeof fn !== 'function') return null;
+  try {
+    const response = await fn(url, { cache: 'no-cache' });
+    if (!response || !response.ok) return null;
+    const parsed = await response.json();
+    if (!parsed || typeof parsed !== 'object' || !parsed.prices || typeof parsed.prices !== 'object') {
+      return null;
+    }
+    if (typeof parsed.usd_idr_rate === 'number') {
+      setUsdIdrRate(parsed.usd_idr_rate, 'overlay');
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Convenience loader for full merged catalog (used by integration tests).
  */
 export async function loadFullCatalog(
@@ -131,10 +163,14 @@ export function createCatalogManager({
   fetchImpl = globalThis.fetch,
   coreUrl = CORE_PARTS_URL,
   monitorsUrl = MONITORS_URL,
+  pricesUrl = null,
+  storageOverride,
   stubDb = { schema_version: 1, currency: 'IDR', components: [] },
 } = {}) {
   let coreDb = { schema_version: 1, currency: 'IDR', components: [] };
   let monitorDb = null;
+  let livePriceOverlay = null;
+  let customPrices = loadCustomPrices(storageOverride);
   let mergedDb = coreDb;
   let componentsById = new Map();
   let usingStubData = false;
@@ -144,13 +180,35 @@ export function createCatalogManager({
   let monitorsInFlight = null;
 
   function rebuildMerged() {
-    mergedDb = mergeCatalogDatabases(coreDb, monitorDb);
+    const baseMerged = mergeCatalogDatabases(coreDb, monitorDb);
+    const overlaidComponents = applyPriceOverlays(baseMerged.components, livePriceOverlay, customPrices);
+    const overlayDate =
+      livePriceOverlay && typeof livePriceOverlay.updated_at === 'string'
+        ? livePriceOverlay.updated_at
+        : null;
+    const lastUpdated =
+      overlayDate && baseMerged.last_updated
+        ? overlayDate >= baseMerged.last_updated
+          ? overlayDate
+          : baseMerged.last_updated
+        : overlayDate || baseMerged.last_updated;
+
+    mergedDb = {
+      ...baseMerged,
+      ...(lastUpdated ? { last_updated: lastUpdated } : {}),
+      components: overlaidComponents,
+    };
     componentsById = buildComponentsIndex(mergedDb.components);
   }
 
   async function initCore() {
     try {
-      coreDb = await loadCoreCatalog(fetchImpl, coreUrl);
+      const [loadedCore, loadedPrices] = await Promise.all([
+        loadCoreCatalog(fetchImpl, coreUrl),
+        pricesUrl ? loadLivePriceOverlay(fetchImpl, pricesUrl) : Promise.resolve(null),
+      ]);
+      coreDb = loadedCore;
+      livePriceOverlay = loadedPrices;
       usingStubData = false;
       loadError = null;
     } catch (err) {
@@ -161,6 +219,7 @@ export function createCatalogManager({
         monitorsLoaded = true;
       }
     }
+    customPrices = loadCustomPrices(storageOverride);
     rebuildMerged();
     return {
       db: mergedDb,
@@ -169,6 +228,18 @@ export function createCatalogManager({
       loadError,
       monitorsLoaded,
     };
+  }
+
+  function setCustomPrice(componentId, priceIdr) {
+    customPrices = saveCustomPrice(componentId, priceIdr, storageOverride);
+    rebuildMerged();
+    return { db: mergedDb, componentsById, customPrices };
+  }
+
+  function resetCustomPrice(componentId) {
+    customPrices = clearCustomPrice(componentId, storageOverride);
+    rebuildMerged();
+    return { db: mergedDb, componentsById, customPrices };
   }
 
   async function ensureMonitorsLoaded() {
@@ -218,6 +289,8 @@ export function createCatalogManager({
   return {
     initCore,
     ensureMonitorsLoaded,
+    setCustomPrice,
+    resetCustomPrice,
     getDb: () => mergedDb,
     getComponentsById: () => componentsById,
     isUsingStubData: () => usingStubData,

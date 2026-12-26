@@ -168,7 +168,7 @@ export function renderHeader(
           {
             id: 'btn-header-go-builder',
             type: 'button',
-            className: 'btn btn-header-action btn-sm',
+            className: 'btn btn-header-action btn-header-go-builder btn-sm',
             onClick: () => onSwitchWindow('builder'),
           },
           createIcon('wrench', 15),

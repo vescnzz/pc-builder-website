@@ -423,6 +423,28 @@ export function renderOgCardSvg(summary, meta = {}) {
   ].join("");
 }
 
+function normalizeSafeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+function serializeSafeJsonForScriptTag(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 /**
  * Injects dynamic OpenGraph / Twitter meta tags, Cloudflare edge routing markers,
  * and a safe JSON hydration script into index.html for `/b/:id` responses.
@@ -462,13 +484,14 @@ export function injectEdgeHeadAndPayload(
   if (summary && summary.valid) {
     const safeTitle = escapeHtmlAttr(summary.ogTitle);
     const safeDesc = escapeHtmlAttr(summary.ogDescription);
-    const safeUrl = escapeHtmlAttr(canonicalUrl);
-    const safeImg = escapeHtmlAttr(ogImageUrl);
+    const safeUrl = escapeHtmlAttr(normalizeSafeHttpUrl(canonicalUrl));
+    const safeImg = escapeHtmlAttr(normalizeSafeHttpUrl(ogImageUrl));
 
-    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+    // Use callback replacers so `$&`, `$'`, or `$$` inside user build names are never expanded
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${safeTitle}</title>`);
     html = html.replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="description" content="${safeDesc}">`
+      () => `<meta name="description" content="${safeDesc}">`
     );
 
     if (safeUrl) headAdditions.push(`  <link rel="canonical" href="${safeUrl}">`);
@@ -488,11 +511,11 @@ export function injectEdgeHeadAndPayload(
     headAdditions.push(`  <meta name="twitter:description" content="${safeDesc}">`);
     if (safeImg) headAdditions.push(`  <meta name="twitter:image" content="${safeImg}">`);
 
-    const payloadJson = JSON.stringify({
+    const payloadJson = serializeSafeJsonForScriptTag({
       id: shortId || null,
       encoded: summary.encoded,
       name: summary.customName || null,
-    }).replace(/</g, "\\u003c");
+    });
 
     headAdditions.push(
       `  <script id="apart-shared-build" type="application/json">${payloadJson}</script>`
@@ -501,5 +524,7 @@ export function injectEdgeHeadAndPayload(
 
   if (headAdditions.length === 0) return html;
   const block = `${headAdditions.join("\n")}\n</head>`;
-  return html.includes("</head>") ? html.replace("</head>", block) : `${html}\n${headAdditions.join("\n")}`;
+  return html.includes("</head>")
+    ? html.replace("</head>", () => block)
+    : `${html}\n${headAdditions.join("\n")}`;
 }

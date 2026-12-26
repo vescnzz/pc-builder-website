@@ -304,6 +304,12 @@ function renderCatalogRows(listMount, countEl, props) {
                 { className: 'catalog-row-head' },
                 el('span', { className: 'catalog-brand' }, component.brand),
                 el('h3', { className: 'catalog-name' }, component.name),
+                component.market_tier === 'legacy'
+                  ? el('span', { className: 'status-tag mono' }, s.badgeLegacy)
+                  : null,
+                component.price_is_custom
+                  ? el('span', { className: 'status-tag status-tag--accent' }, s.badgeCustomPrice)
+                  : null,
                 component.data_status === 'verified'
                   ? el(
                       'span',
@@ -497,7 +503,9 @@ export function renderPickerDrawer(root, drawerState, props) {
             btn.setAttribute('aria-pressed', String(btn.dataset.chipKey === chip.key));
           }
           refreshListOnly(next);
-          e.currentTarget.focus();
+          if (e.detail > 0 && e.currentTarget instanceof HTMLElement) {
+            e.currentTarget.blur();
+          }
         },
       },
       chip.label,

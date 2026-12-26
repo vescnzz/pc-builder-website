@@ -12,6 +12,7 @@ import {
   injectEdgeHeadAndPayload,
 } from "../../js/share/edgePreview.js";
 import { loadEdgeCatalog, loadEdgeIndexHtml } from "../_lib/catalog.js";
+import { HTML_SECURITY_HEADERS } from "../_lib/securityHeaders.js";
 
 export async function onRequestGet(context) {
   const { request, env, params } = context;
@@ -22,7 +23,14 @@ export async function onRequestGet(context) {
   try {
     indexHtml = await loadEdgeIndexHtml(request, env);
   } catch {
-    return new Response("aPart City shell unavailable", { status: 500 });
+    return new Response("aPart City shell unavailable", {
+      status: 500,
+      headers: {
+        ...HTML_SECURITY_HEADERS,
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   if (!isValidShortId(rawId) || !env?.APART_BUILDS || typeof env.APART_BUILDS.get !== "function") {
@@ -34,13 +42,27 @@ export async function onRequestGet(context) {
     return new Response(fallbackHtml, {
       status: isValidShortId(rawId) ? 200 : 404,
       headers: {
+        ...HTML_SECURITY_HEADERS,
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
       },
     });
   }
 
-  const record = await env.APART_BUILDS.get(`build:${rawId}`, "json");
+  let record = null;
+  try {
+    record = await env.APART_BUILDS.get(`build:${rawId}`, "json");
+  } catch {
+    return new Response("Shared build storage unavailable", {
+      status: 503,
+      headers: {
+        ...HTML_SECURITY_HEADERS,
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   if (!record || typeof record.encoded !== "string") {
     const notFoundHtml = injectEdgeHeadAndPayload(indexHtml, {
       summary: null,
@@ -50,6 +72,7 @@ export async function onRequestGet(context) {
     return new Response(notFoundHtml, {
       status: 404,
       headers: {
+        ...HTML_SECURITY_HEADERS,
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
       },
@@ -60,7 +83,14 @@ export async function onRequestGet(context) {
   try {
     db = await loadEdgeCatalog(request, env);
   } catch {
-    return new Response("Catalog unavailable", { status: 500 });
+    return new Response("Catalog unavailable", {
+      status: 500,
+      headers: {
+        ...HTML_SECURITY_HEADERS,
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   const summary = computeSharedBuildSummary(record.encoded, db, {
@@ -82,6 +112,7 @@ export async function onRequestGet(context) {
   return new Response(hydratedHtml, {
     status: 200,
     headers: {
+      ...HTML_SECURITY_HEADERS,
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=300, s-maxage=3600",
     },

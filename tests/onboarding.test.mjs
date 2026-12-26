@@ -129,7 +129,7 @@ describe("js/ui/onboarding.js - persistence, prefs patch, routing, and Safeguard
 
   it("resolves initial window and detects unsaved build changes including monitors", () => {
     assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: false } }), "welcome");
-    assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: true } }), "builder");
+    assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: true } }), "welcome");
     assert.equal(
       resolveInitialWindow({
         hash: "#build=cpu:cpu-amd-ryzen-5-5600",
@@ -162,7 +162,7 @@ describe("js/ui/onboarding.js - persistence, prefs patch, routing, and Safeguard
 });
 
 describe("js/data/catalogLoader.js - split JSON payloads & deduplicated lazy monitor fetch", () => {
-  it("loads core catalog on startup (319) and lazily loads monitors (22) once with deduplication", async () => {
+  it("loads core catalog on startup (332) and lazily loads monitors (22) once with deduplication", async () => {
     const requestedUrls = [];
     const mockFetch = async (url) => {
       requestedUrls.push(url);
@@ -178,7 +178,7 @@ describe("js/data/catalogLoader.js - split JSON payloads & deduplicated lazy mon
     const manager = createCatalogManager({ fetchImpl: mockFetch });
     const initRes = await manager.initCore();
     assert.equal(initRes.usingStubData, false);
-    assert.equal(initRes.db.components.length, 319);
+    assert.equal(initRes.db.components.length, 332);
     assert.equal(manager.hasMonitorsLoaded(), false);
     assert.deepEqual(requestedUrls, ["./data/parts-core.json"]);
 
@@ -189,8 +189,8 @@ describe("js/data/catalogLoader.js - split JSON payloads & deduplicated lazy mon
     assert.equal(m1.ok, true);
     assert.equal(m2.ok, true);
     assert.equal(manager.hasMonitorsLoaded(), true);
-    assert.equal(manager.getDb().components.length, 341);
-    assert.equal(manager.getComponentsById().size, 341);
+    assert.equal(manager.getDb().components.length, 354);
+    assert.equal(manager.getComponentsById().size, 354);
     assert.deepEqual(requestedUrls, ["./data/parts-core.json", "./data/monitors.json"]);
 
     await manager.ensureMonitorsLoaded();

@@ -8,6 +8,7 @@
 
 import { injectEdgeHeadAndPayload } from "../js/share/edgePreview.js";
 import { loadEdgeIndexHtml } from "./_lib/catalog.js";
+import { HTML_SECURITY_HEADERS } from "./_lib/securityHeaders.js";
 
 const SPA_ROUTES = new Set(["/", "/builder", "/monitors", "/monitor", "/fps", "/compare"]);
 
@@ -32,6 +33,7 @@ export async function onRequestGet(context) {
     return new Response(enhanced, {
       status: 200,
       headers: {
+        ...HTML_SECURITY_HEADERS,
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "public, max-age=0, must-revalidate",
       },

@@ -203,6 +203,9 @@ export function createMonitorView({
             'div',
             { className: 'slot-category-row' },
             el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 12), s.statusSelected),
+            selectedMonitor.price_is_custom
+              ? el('span', { className: 'status-tag status-tag--accent' }, s.badgeCustomPrice)
+              : null,
             isOledPanel(selectedMonitor)
               ? el('span', { className: 'monitor-panel-pill monitor-panel-pill--oled mono' }, selectedMonitor.specs.panel_type)
               : el('span', { className: 'monitor-panel-pill mono' }, selectedMonitor.specs?.panel_type || 'Monitor'),
@@ -237,6 +240,20 @@ export function createMonitorView({
                   createIcon('wrench', 15),
                   ms.completePcBtn,
                 ),
+            typeof onInspectComponent === 'function'
+              ? el(
+                  'button',
+                  {
+                    id: 'btn-monitor-inspect-selected',
+                    type: 'button',
+                    className: 'btn btn-ghost btn-sm',
+                    onClick: () =>
+                      onInspectComponent(selectedMonitor, 'monitor', 'btn-monitor-inspect-selected'),
+                  },
+                  createIcon('eye', 14),
+                  s.inspectDetailBtn,
+                )
+              : null,
             el(
               'button',
               {
@@ -525,6 +542,9 @@ export function createMonitorView({
                   comp.specs?.panel_type || 'IPS',
                 ),
                 el('span', { className: 'monitor-purpose-pill' }, purposeLabel),
+                comp.price_is_custom
+                  ? el('span', { className: 'status-tag status-tag--accent' }, s.badgeCustomPrice)
+                  : null,
                 comp.data_status === 'verified'
                   ? el(
                       'span',
@@ -553,27 +573,44 @@ export function createMonitorView({
                 'div',
                 { className: 'slot-price-action-row' },
                 priceText ? el('span', { className: 'slot-price-strong tabular-nums' }, priceText) : el('span'),
-                isSelected
-                  ? el(
-                      'button',
-                      {
-                        type: 'button',
-                        className: 'btn btn-toggle-active btn-sm',
-                        onClick: onClearMonitor,
-                      },
-                      createIcon('check', 14),
-                      s.statusSelected,
-                    )
-                  : el(
-                      'button',
-                      {
-                        type: 'button',
-                        className: 'btn btn-accent-outline btn-sm',
-                        onClick: () => onSelectMonitor(comp.id),
-                      },
-                      createIcon('plus', 14),
-                      s.drawerPickBtn,
-                    ),
+                el(
+                  'div',
+                  { className: 'slot-card-actions' },
+                  typeof onInspectComponent === 'function'
+                    ? el(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'btn btn-ghost btn-icon btn-sm',
+                          'aria-label': `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+                          title: s.inspectDetailBtn,
+                          onClick: () => onInspectComponent(comp, 'monitor', null),
+                        },
+                        createIcon('eye', 14),
+                      )
+                    : null,
+                  isSelected
+                    ? el(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'btn btn-toggle-active btn-sm',
+                          onClick: onClearMonitor,
+                        },
+                        createIcon('check', 14),
+                        s.statusSelected,
+                      )
+                    : el(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'btn btn-accent-outline btn-sm',
+                          onClick: () => onSelectMonitor(comp.id),
+                        },
+                        createIcon('plus', 14),
+                        s.drawerPickBtn,
+                      ),
+                ),
               ),
               createShopLinksRow(comp, s),
             ),

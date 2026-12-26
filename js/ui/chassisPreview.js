@@ -87,40 +87,47 @@ export function createChassisPreview({
 }) {
   const s = getStrings(lang);
 
-  // Tooltip hover-only (tersembunyi penuh saat tidak hover/fokus)
-  const tooltipName = el('span', { className: 'chassis-tooltip-name' }, '');
-  const tooltipAction = el('span', { className: 'chassis-tooltip-action' }, '');
-  const hoverTooltip = el(
+  const filledCount =
+    ['cpu', 'motherboard', 'ram', 'gpu', 'psu', 'case', 'cooler'].filter((k) => Boolean(build?.[k])).length +
+    (Array.isArray(build?.storage) && build.storage.length > 0 ? 1 : 0);
+  const idleStatusText =
+    filledCount > 0 && typeof s.chassisStatusReady === 'function'
+      ? s.chassisStatusReady(filledCount, 8)
+      : s.chassisStatusIdle;
+
+  // Non-overlapping status bar below the 2D diagram (replaces floating absolute tooltip)
+  const statusName = el('span', { className: 'chassis-status-name' }, idleStatusText);
+  const statusAction = el('span', { className: 'chassis-status-action' }, '');
+  const statusStrip = el(
     'div',
     {
-      id: 'chassis-hover-tooltip',
-      className: 'chassis-hover-tooltip',
+      id: 'chassis-status-strip',
+      className: 'chassis-status-strip',
       'aria-live': 'polite',
-      'aria-hidden': 'true',
     },
-    tooltipName,
-    tooltipAction,
+    statusName,
+    statusAction,
   );
 
-  const showTooltip = (category) => {
+  const showStatus = (category) => {
     const catInfo = s.categories[category] || { short: category };
     const partName = getZoneDisplayName(category, build, componentsById);
-    tooltipName.textContent = partName ? `${catInfo.short}: ${partName}` : `${catInfo.short}: ${s.chassisEmptyZone}`;
-    tooltipAction.textContent = partName ? s.slotReplace : s.drawerPickBtn;
-    hoverTooltip.classList.add('chassis-hover-tooltip--visible');
-    hoverTooltip.setAttribute('aria-hidden', 'false');
+    statusName.textContent = partName ? `${catInfo.short}: ${partName}` : `${catInfo.short}: ${s.chassisEmptyZone}`;
+    statusAction.textContent = partName ? s.slotReplace : s.drawerPickBtn;
+    statusStrip.classList.add('chassis-status-strip--active');
   };
 
-  const hideTooltip = () => {
-    hoverTooltip.classList.remove('chassis-hover-tooltip--visible');
-    hoverTooltip.setAttribute('aria-hidden', 'true');
+  const resetStatus = () => {
+    statusName.textContent = idleStatusText;
+    statusAction.textContent = '';
+    statusStrip.classList.remove('chassis-status-strip--active');
   };
 
-  // Panjang & jumlah kipas GPU dinamis berdasarkan gpu.specs.length_mm
+  // GPU width stays strictly inside Motherboard/Case clearance (116..206px) with zero overlap
   const gpuComp = build.gpu ? componentsById.get(build.gpu) : null;
   const gpuLengthMm = gpuComp && typeof gpuComp.specs?.length_mm === 'number' ? gpuComp.specs.length_mm : 240;
   const clampedMm = Math.min(360, Math.max(170, gpuLengthMm));
-  const gpuWidthPx = Math.round(92 + ((clampedMm - 170) / 190) * 86);
+  const gpuWidthPx = Math.round(116 + ((clampedMm - 170) / 190) * 90);
   const gpuFans = gpuComp ? (gpuLengthMm > 290 ? 3 : gpuLengthMm < 175 ? 1 : 2) : 2;
 
   const psuComp = build.psu ? componentsById.get(build.psu) : null;
@@ -137,14 +144,15 @@ export function createChassisPreview({
   const mbComp = build.motherboard ? componentsById.get(build.motherboard) : null;
   const mbLabel = mbComp && mbComp.specs?.form_factor ? mbComp.specs.form_factor : 'MB';
   const caseComp = build.case ? componentsById.get(build.case) : null;
-  const caseLabel = caseComp ? caseComp.brand.toUpperCase() : 'CASE';
+  const rawCaseBrand = caseComp ? caseComp.brand.toUpperCase() : 'CASE';
+  const caseLabel = rawCaseBrand.length > 13 ? `${rawCaseBrand.slice(0, 12)}.` : rawCaseBrand;
 
   const isCompactNow = () => isCompactViewport();
   const zoneEntries = [];
 
   const svg = svgEl('svg', {
     class: 'chassis-svg',
-    viewBox: '0 0 360 250',
+    viewBox: '0 0 380 272',
     role: isCompactNow() ? 'img' : 'group',
     'aria-label': s.chassisTitle,
   });
@@ -216,77 +224,84 @@ export function createChassisPreview({
         activate();
       }
     });
-    g.addEventListener('mouseenter', () => {
-      if (!isCompactNow()) showTooltip(category);
+    g.addEventListener('mouseenter', (e) => {
+      e.stopPropagation();
+      if (!isCompactNow()) showStatus(category);
     });
-    g.addEventListener('focus', () => {
-      if (!isCompactNow()) showTooltip(category);
+    g.addEventListener('focus', (e) => {
+      e.stopPropagation();
+      if (!isCompactNow()) showStatus(category);
     });
-    g.addEventListener('mouseleave', hideTooltip);
-    g.addEventListener('blur', hideTooltip);
+    g.addEventListener('mouseleave', resetStatus);
+    g.addEventListener('blur', resetStatus);
 
     return g;
   };
 
+  // Outer Case frame + Front Intake column + Dedicated Bottom-Right Brand Badge Bay (148px wide, zero clipping)
   svg.appendChild(
     makeZone(
       'case',
       [
-        svgEl('rect', { class: 'zone-shape', x: 10, y: 10, width: 340, height: 230, rx: 8 }),
-        svgEl('rect', { class: 'zone-shape', x: 312, y: 24, width: 26, height: 158, rx: 3, opacity: '0.55' }),
+        svgEl('rect', { class: 'zone-shape', x: 10, y: 10, width: 360, height: 252, rx: 10 }),
+        svgEl('rect', { class: 'zone-shape', x: 336, y: 24, width: 24, height: 170, rx: 4, opacity: '0.5' }),
+        svgEl('rect', { class: 'zone-shape', x: 212, y: 208, width: 148, height: 42, rx: 5, opacity: '0.55' }),
       ],
-      { x: 325, y: 198, anchor: 'middle' },
+      { x: 286, y: 233, anchor: 'middle' },
       caseLabel,
     ),
   );
 
+  // Top Cooler bay (label cleanly separated from fins/fans)
   const coolerShapes =
     coolerComp && coolerComp.specs?.type !== 'aio'
       ? [
-          svgEl('rect', { class: 'zone-shape', x: 96, y: 19, width: 122, height: 25, rx: 4 }),
-          svgEl('line', { class: 'zone-shape', x1: 112, y1: 23, x2: 112, y2: 40 }),
-          svgEl('line', { class: 'zone-shape', x1: 128, y1: 23, x2: 128, y2: 40 }),
-          svgEl('line', { class: 'zone-shape', x1: 186, y1: 23, x2: 186, y2: 40 }),
-          svgEl('line', { class: 'zone-shape', x1: 202, y1: 23, x2: 202, y2: 40 }),
+          svgEl('rect', { class: 'zone-shape', x: 92, y: 20, width: 126, height: 26, rx: 5 }),
+          svgEl('line', { class: 'zone-shape', x1: 108, y1: 25, x2: 108, y2: 41 }),
+          svgEl('line', { class: 'zone-shape', x1: 122, y1: 25, x2: 122, y2: 41 }),
+          svgEl('line', { class: 'zone-shape', x1: 188, y1: 25, x2: 188, y2: 41 }),
+          svgEl('line', { class: 'zone-shape', x1: 202, y1: 25, x2: 202, y2: 41 }),
         ]
       : [
-          svgEl('rect', { class: 'zone-shape', x: 52, y: 20, width: 210, height: 24, rx: 4 }),
-          svgEl('circle', { class: 'zone-shape', cx: 92, cy: 32, r: 7 }),
-          svgEl('circle', { class: 'zone-shape', cx: 157, cy: 32, r: 7 }),
-          svgEl('circle', { class: 'zone-shape', cx: 222, cy: 32, r: 7 }),
+          svgEl('rect', { class: 'zone-shape', x: 36, y: 20, width: 216, height: 26, rx: 5 }),
+          svgEl('circle', { class: 'zone-shape', cx: 66, cy: 33, r: 7 }),
+          svgEl('circle', { class: 'zone-shape', cx: 222, cy: 33, r: 7 }),
         ];
 
   svg.appendChild(
     makeZone(
       'cooler',
       coolerShapes,
-      { x: 157, y: 35, anchor: 'middle' },
+      { x: coolerComp && coolerComp.specs?.type !== 'aio' ? 155 : 144, y: 36, anchor: 'middle' },
       coolerLabel,
     ),
   );
 
+  // Motherboard tray (spacious 226x142 with label anchored top-left clear of CPU/RAM/GPU)
   svg.appendChild(
     makeZone(
       'motherboard',
-      [svgEl('rect', { class: 'zone-shape', x: 34, y: 52, width: 206, height: 132, rx: 5 })],
-      { x: 42, y: 66, anchor: 'start' },
+      [svgEl('rect', { class: 'zone-shape', x: 26, y: 56, width: 226, height: 142, rx: 6 })],
+      { x: 36, y: 71, anchor: 'start' },
       mbLabel,
     ),
   );
 
+  // CPU Socket (spacious inner box fits LGA1851 / AM5 cleanly)
   svg.appendChild(
     makeZone(
       'cpu',
       [
-        svgEl('rect', { class: 'zone-shape', x: 86, y: 74, width: 52, height: 48, rx: 4 }),
-        svgEl('rect', { class: 'zone-shape', x: 98, y: 86, width: 28, height: 24, rx: 2 }),
+        svgEl('rect', { class: 'zone-shape', x: 70, y: 80, width: 68, height: 48, rx: 5 }),
+        svgEl('rect', { class: 'zone-shape', x: 80, y: 88, width: 48, height: 32, rx: 3 }),
       ],
-      { x: 112, y: 101, anchor: 'middle' },
+      { x: 104, y: 107, anchor: 'middle' },
       cpuLabel,
     ),
   );
 
-  const ramStickXs = [152, 166, 180, 194];
+  // RAM 4-slot bank (clean clearance right of CPU, label centered cleanly above)
+  const ramStickXs = [158, 173, 188, 203];
   const ramActiveIndices =
     ramModules === 4 ? [0, 1, 2, 3] : ramModules === 2 ? [1, 3] : ramModules === 1 ? [1] : [];
   const ramShapes = ramStickXs.map((xPos, idx) =>
@@ -296,9 +311,9 @@ export function createChassisPreview({
           ? 'zone-shape zone-shape--idle'
           : 'zone-shape',
       x: xPos,
-      y: 70,
+      y: 78,
       width: 10,
-      height: 56,
+      height: 52,
       rx: 2,
     }),
   );
@@ -307,22 +322,23 @@ export function createChassisPreview({
     makeZone(
       'ram',
       ramShapes,
-      { x: 178, y: 66, anchor: 'middle' },
+      { x: 185, y: 71, anchor: 'middle' },
       ramLabel,
     ),
   );
 
+  // GPU Shroud (taller 46px: top text row y=155 completely clear of bottom fan circles cy=174!)
   const gpuShapes = [
-    svgEl('rect', { class: 'zone-shape', x: 38, y: 138, width: gpuWidthPx, height: 32, rx: 4 }),
+    svgEl('rect', { class: 'zone-shape', x: 34, y: 142, width: gpuWidthPx, height: 46, rx: 5 }),
   ];
   for (let i = 0; i < gpuFans; i += 1) {
-    const fanCx = Math.round(38 + ((i + 0.5) / gpuFans) * gpuWidthPx);
+    const fanCx = Math.round(34 + ((i + 0.5) / gpuFans) * gpuWidthPx);
     gpuShapes.push(
       svgEl('circle', {
         class: 'zone-shape',
         cx: fanCx,
-        cy: 154,
-        r: gpuFans === 3 ? 7.5 : 9,
+        cy: 174,
+        r: 7.5,
       }),
     );
   }
@@ -331,36 +347,37 @@ export function createChassisPreview({
     makeZone(
       'gpu',
       gpuShapes,
-      { x: 38 + Math.round(gpuWidthPx / 2), y: 157, anchor: 'middle' },
+      { x: 34 + Math.round(gpuWidthPx / 2), y: 156, anchor: 'middle' },
       gpuComp ? `GPU ${gpuLengthMm}mm` : 'GPU',
     ),
   );
 
+  // Storage Bay (completely clear to the right of Motherboard)
   const storageShapes = [
-    svgEl('rect', { class: 'zone-shape', x: 248, y: 78, width: 54, height: 86, rx: 4 }),
+    svgEl('rect', { class: 'zone-shape', x: 264, y: 72, width: 60, height: 126, rx: 5 }),
     svgEl('rect', {
       class: storageCount >= 1 ? 'zone-shape' : 'zone-shape zone-shape--idle',
-      x: 254,
-      y: 85,
-      width: 42,
-      height: 18,
-      rx: 2,
+      x: 271,
+      y: 82,
+      width: 46,
+      height: 26,
+      rx: 3,
     }),
     svgEl('rect', {
       class: storageCount >= 2 ? 'zone-shape' : 'zone-shape zone-shape--idle',
-      x: 254,
-      y: 112,
-      width: 42,
-      height: 18,
-      rx: 2,
+      x: 271,
+      y: 118,
+      width: 46,
+      height: 26,
+      rx: 3,
     }),
     svgEl('rect', {
       class: storageCount >= 3 ? 'zone-shape' : 'zone-shape zone-shape--idle',
-      x: 254,
-      y: 139,
-      width: 42,
-      height: 18,
-      rx: 2,
+      x: 271,
+      y: 154,
+      width: 46,
+      height: 26,
+      rx: 3,
     }),
   ];
 
@@ -368,19 +385,17 @@ export function createChassisPreview({
     makeZone(
       'storage',
       storageShapes,
-      { x: 275, y: 72, anchor: 'middle' },
+      { x: 294, y: 65, anchor: 'middle' },
       storageLabel,
     ),
   );
 
+  // PSU Shroud (bottom-left, clean separation from bottom-right Case badge bay)
   svg.appendChild(
     makeZone(
       'psu',
-      [
-        svgEl('rect', { class: 'zone-shape', x: 24, y: 194, width: 132, height: 36, rx: 4 }),
-        svgEl('rect', { class: 'zone-shape', x: 164, y: 194, width: 138, height: 36, rx: 4, opacity: '0.55' }),
-      ],
-      { x: 90, y: 215, anchor: 'middle' },
+      [svgEl('rect', { class: 'zone-shape', x: 26, y: 208, width: 176, height: 42, rx: 5 })],
+      { x: 114, y: 233, anchor: 'middle' },
       psuLabel,
     ),
   );
@@ -397,7 +412,7 @@ export function createChassisPreview({
     }
     const compact = isCompactViewport();
     svg.setAttribute('role', compact ? 'img' : 'group');
-    if (compact) hideTooltip();
+    if (compact) resetStatus();
     for (const entry of zoneEntries) {
       if (compact) {
         entry.node.removeAttribute('tabindex');
@@ -443,7 +458,8 @@ export function createChassisPreview({
         el('span', { id: 'chassis-preview-title', className: 'chassis-card-title' }, s.chassisTitle),
         open3dBtn,
       ),
-      el('div', { className: 'chassis-svg-wrap chassis-svg-wrap--hero' }, svg, hoverTooltip),
+      el('div', { className: 'chassis-svg-wrap chassis-svg-wrap--hero' }, svg),
+      statusStrip,
     );
   }
 
@@ -456,6 +472,7 @@ export function createChassisPreview({
       el('h2', { id: 'chassis-preview-title', className: 'chassis-card-title' }, s.chassisTitle),
       open3dBtn,
     ),
-    el('div', { className: 'chassis-svg-wrap' }, svg, hoverTooltip),
+    el('div', { className: 'chassis-svg-wrap' }, svg),
+    statusStrip,
   );
 }

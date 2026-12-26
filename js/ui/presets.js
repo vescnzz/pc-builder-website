@@ -95,8 +95,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 5 5600 + RX 6600 8GB | 16GB DDR4',
     },
     highlight: {
-      id: 'Lancar esports & AAA 1080p dengan konsumsi daya efisien.',
-      en: 'Smooth 1080p esports and AAA gaming with low power draw.',
+      id: 'Lancar 1080p dengan daya hemat.',
+      en: 'Smooth 1080p gaming, low power.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-5-5600',
@@ -119,8 +119,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 5 7600 + RTX 4070 Super | 32GB DDR5',
     },
     highlight: {
-      id: 'Titik manis QHD 144Hz di platform AM5 modern.',
-      en: 'Sweet-spot 144Hz QHD rig on a modern AM5 platform.',
+      id: 'Pas untuk 1440p 144Hz di AM5.',
+      en: '1440p 144Hz sweet spot on AM5.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-5-7600',
@@ -143,8 +143,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 7 9800X3D + RTX 5080 16GB | 32GB DDR5',
     },
     highlight: {
-      id: 'Performa puncak 4K Ultra & FPS kompetitif tertinggi.',
-      en: 'Top-tier 4K Ultra visuals and high-refresh competitive FPS.',
+      id: '4K Ultra dan FPS kompetitif maksimal.',
+      en: '4K Ultra and max competitive FPS.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-7-9800x3d',
@@ -169,8 +169,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Core i5-13400F + RTX 3060 12GB | 32GB DDR4',
     },
     highlight: {
-      id: 'VRAM 12GB & RAM 32GB lega untuk timeline 1080p/4K ringan.',
-      en: '12GB VRAM and 32GB RAM ready for 1080p and entry 4K timelines.',
+      id: '12GB VRAM dan 32GB RAM untuk edit awal.',
+      en: '12GB VRAM and 32GB RAM for starter edits.',
     },
     build: {
       cpu: 'cpu-intel-core-i5-13400f',
@@ -193,8 +193,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 9 7900 + RTX 4070 12GB | 32GB + 3TB NVMe',
     },
     highlight: {
-      id: '12-core efisien dengan 2 SSD NVMe terpisah untuk OS & proyek.',
-      en: '12 efficient cores with dual NVMe drives for OS and active projects.',
+      id: '12-core dengan 2 NVMe untuk OS & proyek.',
+      en: '12 cores with dual NVMe for OS & projects.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-9-7900',
@@ -217,8 +217,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Core i7-14700K + RTX 4000 Ada 20GB | 64GB + 3TB NVMe',
     },
     highlight: {
-      id: '20-core, RAM 64GB, dan GPU workstation 20GB ECC untuk 3D & color grading berat.',
-      en: '20 cores, 64GB RAM, and 20GB ECC workstation GPU for heavy 3D and color work.',
+      id: '20-core, 64GB RAM, GPU workstation 20GB.',
+      en: '20 cores, 64GB RAM, 20GB workstation GPU.',
     },
     build: {
       cpu: 'cpu-intel-core-i7-14700k',
@@ -243,8 +243,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 5 5600G iGPU | 16GB DDR4 + 1TB NVMe',
     },
     highlight: {
-      id: 'Grafis bawaan hemat listrik, senyap, dan responsif untuk kerja harian.',
-      en: 'Built-in graphics keep power low and quiet for fast daily office work.',
+      id: 'Senyap, hemat listrik, responsif harian.',
+      en: 'Quiet, low-power, fast daily work.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-5-5600g',
@@ -267,8 +267,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Ryzen 7 7700 iGPU | 32GB DDR5 + 1TB NVMe',
     },
     highlight: {
-      id: '8-core AM5 + RAM 32GB untuk puluhan tab, coding, dan dokumen besar.',
-      en: '8-core AM5 and 32GB RAM for heavy browser tabs, coding, and spreadsheets.',
+      id: '8-core AM5 + 32GB RAM untuk coding & kerja.',
+      en: '8-core AM5 + 32GB RAM for coding & tasks.',
     },
     build: {
       cpu: 'cpu-amd-ryzen-7-7700',
@@ -291,8 +291,8 @@ export const ONBOARDING_PRESETS = [
       en: 'Core Ultra 7 265K + RTX 4060 | 64GB + 2TB NVMe',
     },
     highlight: {
-      id: '20-core + RAM 64GB + GPU multi-monitor untuk data, kompilasi, dan CAD.',
-      en: '20 cores, 64GB RAM, and dedicated GPU for multi-monitor, data, and CAD.',
+      id: '20-core + 64GB RAM untuk data & CAD.',
+      en: '20 cores + 64GB RAM for data & CAD.',
     },
     build: {
       cpu: 'cpu-intel-core-ultra-7-265k',

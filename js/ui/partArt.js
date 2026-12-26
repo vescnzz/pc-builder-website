@@ -2511,26 +2511,5 @@ export function createPartVisual(component, options = {}) {
     container.appendChild(photoMat);
   }
 
-  if (interactive && size === 'xl') {
-    const hint = document.createElement('span');
-    hint.className = 'inspect-hint';
-    hint.setAttribute('aria-hidden', 'true');
-    const eyeSvg = svgEl('svg', {
-      width: 13,
-      height: 13,
-      viewBox: '0 0 24 24',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': 2,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-    });
-    eyeSvg.appendChild(svgEl('path', { d: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z' }));
-    eyeSvg.appendChild(svgEl('circle', { cx: 12, cy: 12, r: 3 }));
-    hint.appendChild(eyeSvg);
-    hint.appendChild(document.createTextNode(options.inspectLabel || 'Detail'));
-    container.appendChild(hint);
-  }
-
   return container;
 }

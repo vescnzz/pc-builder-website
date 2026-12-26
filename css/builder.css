@@ -1021,7 +1021,7 @@ button.part-visual {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 360 / 250;
+  aspect-ratio: 380 / 272;
 }
 
 .chassis-zone { cursor: pointer; }
@@ -1082,42 +1082,37 @@ button.part-visual {
 
 .chassis-zone--active .zone-shape { stroke: var(--accent-focus); stroke-width: 2.4; }
 
-/* Tooltip hover-only (tersembunyi penuh sampai hover/fokus zona SVG) */
-.chassis-hover-tooltip {
-  position: absolute;
-  left: var(--space-2);
-  right: var(--space-2);
-  bottom: var(--space-2);
+/* Dedicated non-overlapping status strip BELOW the 2D PC diagram (replaces floating absolute tooltip) */
+.chassis-status-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.4rem 0.65rem;
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--accent-border);
-  box-shadow: var(--shadow-popover);
+  min-height: 36px;
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--radius-control);
+  background-color: var(--bg-slot-empty);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-inset-sm);
   font-size: var(--text-xs);
+  color: var(--text-secondary);
+  transition: border-color var(--dur-fast) var(--ease-glide), color var(--dur-fast) var(--ease-glide);
+}
+
+.chassis-status-strip--active {
+  border-color: var(--accent-border);
   color: var(--text-primary);
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
-.chassis-hover-tooltip--visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.chassis-tooltip-name {
-  font-weight: 700;
+.chassis-status-name {
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 
-.chassis-tooltip-action {
+.chassis-status-action {
   font-family: var(--font-mono);
   color: var(--accent-text);
   font-weight: 700;

@@ -27,10 +27,8 @@ import {
   formatComponentTitle,
   formatSummarySpecLine,
   formatOptionalPrice,
-  calculateBuildPriceStats,
   getMarketplaceLinks,
 } from './format.js';
-import { countBuildSelection } from './summaryPanel.js';
 
 function getPartIssueSeverity(partId, issues) {
   if (!partId || !Array.isArray(issues)) return null;
@@ -51,22 +49,6 @@ function createSlotStatusTag(severity, lang) {
   }
   if (severity === 'warning') {
     return el('span', { className: 'status-tag status-tag--warning' }, createIcon('warning', 13), s.statusWarning);
-  }
-  return el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 13), s.statusCompatible);
-}
-
-function createHeroStatusTag(totalItems, issues, lang) {
-  const s = getStrings(lang);
-  if (totalItems === 0) {
-    return el('span', { className: 'status-tag' }, createIcon('info', 13), s.statusEmpty);
-  }
-  const errorCount = Array.isArray(issues) ? issues.filter((i) => i.severity === 'error').length : 0;
-  const warningCount = Array.isArray(issues) ? issues.filter((i) => i.severity === 'warning').length : 0;
-  if (errorCount > 0) {
-    return el('span', { className: 'status-tag status-tag--error' }, createIcon('error', 13), `${errorCount} ${s.statusError}`);
-  }
-  if (warningCount > 0) {
-    return el('span', { className: 'status-tag status-tag--warning' }, createIcon('warning', 13), `${warningCount} ${s.statusWarning}`);
   }
   return el('span', { className: 'status-tag status-tag--ok' }, createIcon('check', 13), s.statusCompatible);
 }
@@ -127,6 +109,19 @@ function isCategoryJustAdded(category, lastChangedCategory, filled) {
  * Unified top Hero combining live interactive PC cutaway, focal total price,
  * slot count pill, compatibility tag, and compact starter preset chips.
  */
+function createPartMetaTags(comp, s) {
+  if (!comp) return null;
+  const tags = [];
+  if (comp.market_tier === 'legacy') {
+    tags.push(el('span', { className: 'status-tag mono' }, s.badgeLegacy));
+  }
+  if (comp.price_is_custom) {
+    tags.push(el('span', { className: 'status-tag status-tag--accent' }, s.badgeCustomPrice));
+  }
+  if (tags.length === 0) return null;
+  return el('div', { className: 'build-hero-meta' }, ...tags);
+}
+
 function createBuildHero({
   build,
   componentsById,
@@ -142,8 +137,6 @@ function createBuildHero({
   onOpen3dViewer,
 }) {
   const s = getStrings(prefs.lang);
-  const { filledCategories, totalItems } = countBuildSelection(build);
-  const priceStats = calculateBuildPriceStats(build, componentsById, prefs.priceMode, prefs.lang);
 
   const cutawayStage = createChassisPreview({
     build,
@@ -156,40 +149,6 @@ function createBuildHero({
     onOpenDrawer,
     onOpen3dViewer,
   });
-
-  const priceBlock = priceStats.visible
-    ? el(
-        'div',
-        { className: 'build-hero-price-block' },
-        el('span', { className: 'hero-price-label' }, s.priceTotalLabel),
-        el(
-          'div',
-          { className: 'hero-price-value tabular-nums' },
-          priceStats.hasPrices ? priceStats.formattedTotal : '-',
-        ),
-        priceStats.formattedRange
-          ? el('div', { className: 'hero-price-range' }, priceStats.formattedRange)
-          : el('p', { className: 'hero-empty-cue' }, s.priceEmptyHint),
-      )
-    : el(
-        'div',
-        { className: 'build-hero-price-block' },
-        el('span', { className: 'hero-price-label' }, s.heroTitle),
-        el('div', { className: 'hero-price-value tabular-nums' }, `${filledCategories}/${CATEGORIES.length}`),
-        el('p', { className: 'hero-empty-cue' }, s.summarySubtitle(filledCategories, CATEGORIES.length, totalItems)),
-      );
-
-  const readoutCol = el(
-    'div',
-    { className: 'build-hero-readout build-hero-readout--mobile-only' },
-    el(
-      'div',
-      { className: 'build-hero-meta' },
-      el('span', { className: 'hero-slots-pill mono' }, s.heroSlotsPill(filledCategories, CATEGORIES.length)),
-      createHeroStatusTag(totalItems, issues, prefs.lang),
-    ),
-    priceBlock,
-  );
 
   const autoBuilderBtn =
     typeof onOpenAutoBuilder === 'function'
@@ -267,7 +226,7 @@ function createBuildHero({
       dataset: { revealKey: 'builder-hero' },
     },
     el('h2', { id: 'hero-title', className: 'sr-only' }, s.heroTitle),
-    el('div', { className: 'build-hero-stage build-hero-stage--with-readout' }, cutawayStage, readoutCol),
+    el('div', { className: 'build-hero-stage' }, cutawayStage),
     presetsBar,
   );
 }
@@ -380,6 +339,7 @@ function createCoreEngineSlot({
         { className: 'slot-filled-info' },
         el('span', { className: 'slot-part-brand' }, comp.brand),
         el('h3', { className: 'core-part-title' }, comp.name),
+        createPartMetaTags(comp, s),
       ),
       createEduDescriptionBox(catInfo, prefs.showComponentDescriptions),
       el(
@@ -582,12 +542,27 @@ function createPlatformRackSlot({
                       el('span', { className: 'slot-part-title' }, title),
                       priceText ? el('span', { className: 'slot-price-line' }, priceText) : null,
                     ),
+                    comp ? createPartMetaTags(comp, s) : null,
                     specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
                   ),
                 ),
                 el(
                   'div',
                   { className: 'slot-card-actions' },
+                  comp && typeof onInspectComponent === 'function'
+                    ? el(
+                        'button',
+                        {
+                          id: `slot-inspect-storage-${stoIdx}`,
+                          type: 'button',
+                          className: 'btn btn-ghost btn-sm',
+                          'aria-label': `${s.inspectDetailBtn} ${title}`,
+                          onClick: () => onInspectComponent(comp, 'storage', `slot-inspect-storage-${stoIdx}`),
+                        },
+                        createIcon('eye', 14),
+                        s.inspectDetailBtn,
+                      )
+                    : null,
                   el(
                     'button',
                     {
@@ -710,6 +685,7 @@ function createPlatformRackSlot({
             { className: 'slot-filled-info' },
             el('span', { className: 'slot-part-brand' }, comp.brand),
             el('h3', { className: 'slot-part-title' }, comp.name),
+            createPartMetaTags(comp, s),
             specLine ? el('div', { className: 'slot-spec-line' }, specLine) : null,
             priceText ? el('div', { className: 'slot-price-line' }, priceText) : null,
           ),
@@ -717,6 +693,20 @@ function createPlatformRackSlot({
         el(
           'div',
           { className: 'slot-card-actions' },
+          typeof onInspectComponent === 'function'
+            ? el(
+                'button',
+                {
+                  id: `slot-inspect-${category}`,
+                  type: 'button',
+                  className: 'btn btn-ghost btn-sm',
+                  'aria-label': `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+                  onClick: () => onInspectComponent(comp, category, `slot-inspect-${category}`),
+                },
+                createIcon('eye', 14),
+                s.inspectDetailBtn,
+              )
+            : null,
           el(
             'button',
             {
@@ -843,6 +833,7 @@ function createFoundationSlot({
           { className: 'slot-filled-info' },
           el('span', { className: 'slot-part-brand' }, comp.brand),
           el('h3', { className: 'slot-part-title' }, comp.name),
+          createPartMetaTags(comp, s),
         ),
       ),
       metricText ? el('div', { className: 'foundation-metric-chip' }, metricText) : null,
@@ -1035,6 +1026,7 @@ function createCaseFinalTier({
             { className: 'slot-filled-info' },
             el('span', { className: 'slot-part-brand' }, comp.brand),
             el('h3', { className: 'tier-case-title' }, comp.name),
+            createPartMetaTags(comp, s),
             chips.length > 0
               ? el(
                   'div',
@@ -1048,6 +1040,20 @@ function createCaseFinalTier({
         el(
           'div',
           { className: 'slot-card-actions' },
+          typeof onInspectComponent === 'function'
+            ? el(
+                'button',
+                {
+                  id: 'slot-inspect-case',
+                  type: 'button',
+                  className: 'btn btn-ghost btn-sm',
+                  'aria-label': `${s.inspectDetailBtn} ${formatComponentTitle(comp)}`,
+                  onClick: () => onInspectComponent(comp, 'case', 'slot-inspect-case'),
+                },
+                createIcon('eye', 14),
+                s.inspectDetailBtn,
+              )
+            : null,
           el(
             'button',
             {

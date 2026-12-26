@@ -207,6 +207,11 @@ html.theme-transitioning .monitor-card,
 html.theme-transitioning .fps-masthead,
 html.theme-transitioning .fps-game-row,
 html.theme-transitioning .welcome-stage-card,
+html.theme-transitioning .welcome-flow-hub,
+html.theme-transitioning .welcome-flow-input-pill,
+html.theme-transitioning .welcome-flow-output-btn,
+html.theme-transitioning .welcome-carousel-card,
+html.theme-transitioning .welcome-featured-card,
 html.theme-transitioning .btn,
 html.theme-transitioning .shop-link-btn,
 html.theme-transitioning .window-nav,
@@ -349,11 +354,11 @@ html.theme-transitioning .overlay-tab-sheet {
   z-index: var(--z-modal);
 }
 
-/* Bottom-center toast placement so desktop toasts NEVER overlap sticky Summary Panel actions (audit-001 #7) */
+/* Top-center toast placement so desktop toasts NEVER overlap sticky Summary Panel or modal footer actions */
 .toast-root {
   position: fixed;
   left: 50%;
-  bottom: var(--space-4);
+  top: var(--space-4);
   transform: translateX(-50%);
   z-index: var(--z-toast);
   display: flex;

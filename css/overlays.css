@@ -662,6 +662,36 @@
   line-height: 1.5;
 }
 
+.inspect-custom-price-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-slot-empty);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.inspect-custom-price-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.inspect-custom-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inspect-custom-price-row .input-control {
+  flex: 1 1 170px;
+}
+
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-subtle); }
 .modal-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; margin: 0; color: var(--text-primary); }
 .modal-body { padding: var(--space-5); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); }

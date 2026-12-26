@@ -4,6 +4,72 @@
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+const UNSAFE_CSS_VALUE_RE = /(?:url\s*\(|expression\s*\(|@import|javascript:|vbscript:)/i;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|webp|gif);base64,/i;
+
+/**
+ * Validates URL attribute values as defense-in-depth against javascript:/vbscript:/data:text/html.
+ * @param {unknown} rawUrl
+ * @param {{ allowDataImage?: boolean, allowBlob?: boolean }} [options]
+ * @returns {boolean}
+ */
+export function isSafeUrl(rawUrl, { allowDataImage = false, allowBlob = false } = {}) {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+
+  const compact = trimmed.replace(/[\u0000-\u0020\u007F]+/g, '');
+  if (!compact) return false;
+  if (compact.startsWith('//')) return false;
+
+  const schemeMatch = compact.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (!schemeMatch) {
+    return true;
+  }
+
+  const scheme = schemeMatch[1].toLowerCase();
+  if (scheme === 'https' || scheme === 'http' || scheme === 'mailto') {
+    return true;
+  }
+  if (scheme === 'blob' && allowBlob) {
+    return true;
+  }
+  if (scheme === 'data' && allowDataImage && SAFE_DATA_IMAGE_RE.test(compact)) {
+    return true;
+  }
+  return false;
+}
+
+function applySafeStyles(node, styleInput) {
+  if (!node || !node.style) return;
+
+  if (typeof styleInput === 'string') {
+    const declarations = styleInput.split(';');
+    for (const decl of declarations) {
+      const sep = decl.indexOf(':');
+      if (sep <= 0) continue;
+      const prop = decl.slice(0, sep).trim();
+      const val = decl.slice(sep + 1).trim();
+      if (!prop || !val || UNSAFE_CSS_VALUE_RE.test(val)) continue;
+      if (/^(?:--[a-z0-9_-]+|[a-z][a-z0-9-]*)$/i.test(prop)) {
+        node.style.setProperty(prop, val);
+      }
+    }
+    return;
+  }
+
+  if (styleInput && typeof styleInput === 'object') {
+    for (const [prop, rawVal] of Object.entries(styleInput)) {
+      if (rawVal === undefined || rawVal === null) continue;
+      const val = String(rawVal).trim();
+      if (!val || UNSAFE_CSS_VALUE_RE.test(val)) continue;
+      if (/^(?:--[a-z0-9_-]+|[a-z][a-z0-9-]*)$/i.test(prop)) {
+        node.style.setProperty(prop, val);
+      }
+    }
+  }
+}
 
 /**
  * Membuat elemen DOM dengan atribut dan anak-anaknya secara aman.
@@ -19,6 +85,8 @@ export function el(tag, attrs = {}, ...children) {
     for (const [key, value] of Object.entries(attrs)) {
       if (value === undefined || value === null || value === false) continue;
 
+      const lowerKey = key.toLowerCase();
+
       if (key === 'className') {
         node.className = String(value);
       } else if (key === 'dataset' && typeof value === 'object') {
@@ -27,8 +95,20 @@ export function el(tag, attrs = {}, ...children) {
             node.dataset[dataKey] = String(dataVal);
           }
         }
-      } else if (key.startsWith('on') && typeof value === 'function') {
-        node.addEventListener(key.slice(2).toLowerCase(), value);
+      } else if (lowerKey === 'style') {
+        // Apply styles through CSSOM so strict `style-src 'self'` CSP stays intact
+        applySafeStyles(node, value);
+      } else if (lowerKey.startsWith('on')) {
+        if (typeof value === 'function') {
+          node.addEventListener(lowerKey.slice(2), value);
+        }
+      } else if (lowerKey === 'srcdoc') {
+        continue;
+      } else if (URL_ATTRS.has(lowerKey)) {
+        const strVal = String(value);
+        if (isSafeUrl(strVal, { allowDataImage: lowerKey === 'src', allowBlob: lowerKey === 'href' })) {
+          node.setAttribute(key, strVal);
+        }
       } else if (
         key === 'checked' ||
         key === 'disabled' ||

@@ -15,7 +15,13 @@ import {
   parseShortBuildIdFromPathname,
   fetchSharedBuildById,
 } from './share/edgeClient.js';
-import { createCatalogManager, CORE_PARTS_URL, MONITORS_URL } from './data/catalogLoader.js';
+import {
+  createCatalogManager,
+  CORE_PARTS_URL,
+  MONITORS_URL,
+  LIVE_PRICES_URL,
+} from './data/catalogLoader.js';
+import { refreshLiveUsdIdrRate } from './data/pricingOverlay.js';
 import { createAppStore } from './state/store.js';
 import {
   createRouter,
@@ -53,6 +59,7 @@ const initialOnboarding = loadOnboardingState();
 const catalogManager = createCatalogManager({
   coreUrl: CORE_PARTS_URL,
   monitorsUrl: MONITORS_URL,
+  pricesUrl: LIVE_PRICES_URL,
   stubDb: STUB_DB,
 });
 
@@ -135,6 +142,17 @@ async function init() {
 
   router.bindHashChangeListener();
   render.all();
+
+  refreshLiveUsdIdrRate({
+    onUpdate: () => {
+      if (state.prefs.priceMode === 'usd') {
+        render.workspace();
+        render.modal();
+        render.drawer();
+        render.showcase();
+      }
+    },
+  });
 
   if (
     typeof window !== 'undefined' &&

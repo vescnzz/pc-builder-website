@@ -175,6 +175,7 @@ export function recommendUpgrades(
 
     for (const gpu of gpus) {
       if (curGpu && gpu.id === curGpu.id) continue;
+      if (gpu.market_tier === "legacy") continue;
       if (safePurpose === "gaming" && gpu.specs?.workstation === true) continue;
 
       const candGpuScore = getGpuScore(gpu);

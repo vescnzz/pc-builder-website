@@ -240,6 +240,12 @@
   box-shadow: var(--neu-inset-sm);
 }
 
+@media (max-width: 539px) {
+  .btn-header-go-builder {
+    display: none;
+  }
+}
+
 .btn-settings {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -929,11 +935,11 @@
 }
 
 
-/* ---------- Animated Bottom-Center Toast with Countdown Progress Line (audit-001 #7) ---------- */
+/* ---------- Animated Top-Center Toast with Countdown Progress Line ---------- */
 @keyframes toastBubbleIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, -16px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -948,7 +954,7 @@
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.97);
+    transform: translate3d(0, -12px, 0) scale(0.97);
   }
 }
 

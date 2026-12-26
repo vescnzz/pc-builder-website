@@ -14,6 +14,7 @@ import {
 import { el, clearEl, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
 import { formatComponentTitle, formatOptionalPrice, formatCompactIdr } from './format.js';
+import { attachSegmentedThumb } from './effects.js';
 
 let activeKeydownHandler = null;
 let lastTriggerId = null;
@@ -296,6 +297,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
     ),
   );
 
+  let syncPurposeThumb = () => {};
   const purposeButtons = AUTO_BUILD_PURPOSES.map((pKey) => {
     const label = s.onboarding?.purposes?.[pKey]?.title || pKey;
     return el(
@@ -311,12 +313,19 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
           for (const btn of purposeButtons) {
             btn.setAttribute('aria-pressed', String(btn.id === `autobuilder-purpose-${pKey}`));
           }
+          syncPurposeThumb();
           renderPreview(curCfg);
         },
       },
       label,
     );
   });
+  const purposeGroup = el(
+    'div',
+    { className: 'segmented-control', role: 'group', 'aria-label': adv.purposeLabel },
+    ...purposeButtons,
+  );
+  syncPurposeThumb = attachSegmentedThumb(purposeGroup, purposeButtons);
 
   const monitorCheckbox = el('input', {
     id: 'autobuilder-include-monitor',
@@ -372,7 +381,7 @@ export function renderAutoBuilderModal(root, advisorState, callbacks) {
       'div',
       { className: 'advisor-row' },
       el('span', { className: 'field-label' }, adv.purposeLabel),
-      el('div', { className: 'segmented-control', role: 'group', 'aria-label': adv.purposeLabel }, ...purposeButtons),
+      purposeGroup,
     ),
     el(
       'div',

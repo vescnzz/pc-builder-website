@@ -12,6 +12,7 @@ import { ONBOARDING_PRESETS } from './presets.js';
 import { el, clearEl, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
 import { formatComponentTitle, formatOptionalPrice, formatCompactIdr } from './format.js';
+import { attachSegmentedThumb } from './effects.js';
 
 let activeKeydownHandler = null;
 let lastTriggerId = null;
@@ -402,6 +403,7 @@ export function renderCompareView(root, advisorState, callbacks) {
     ),
   );
 
+  let syncResThumb = () => {};
   const resButtons = FPS_RESOLUTIONS.map((resKey) =>
     el(
       'button',
@@ -416,12 +418,19 @@ export function renderCompareView(root, advisorState, callbacks) {
           for (const btn of resButtons) {
             btn.setAttribute('aria-pressed', String(btn.id === `compare-res-${resKey}`));
           }
+          syncResThumb();
           renderDiff(curCfg);
         },
       },
       resKey.toUpperCase(),
     ),
   );
+  const resGroup = el(
+    'div',
+    { className: 'segmented-control', role: 'group', 'aria-label': adv.resolutionLabel },
+    ...resButtons,
+  );
+  syncResThumb = attachSegmentedThumb(resGroup, resButtons);
 
   const changedOnlyCheckbox = el('input', {
     id: 'compare-changed-only',
@@ -468,7 +477,7 @@ export function renderCompareView(root, advisorState, callbacks) {
     el(
       'div',
       { className: 'advisor-toggle-row' },
-      el('div', { className: 'segmented-control', role: 'group', 'aria-label': adv.resolutionLabel }, ...resButtons),
+      resGroup,
       el('label', { className: 'checkbox-row', for: 'compare-changed-only' }, changedOnlyCheckbox, adv.changedOnlyToggle),
     ),
   );

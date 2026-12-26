@@ -4,8 +4,8 @@
  */
 
 import { getStrings } from './i18n.js';
+import { getLiveUsdIdrRate } from '../data/pricingOverlay.js';
 
-const USD_RATE_APPROX = 16000;
 const MARKET_RANGE_SPREAD = 0.06;
 
 const DATE_FORMATTERS = {
@@ -77,7 +77,7 @@ export function formatOptionalPrice(priceIdr, priceMode, lang = 'id') {
     return s.priceUnavailable;
   }
   if (priceMode === 'usd') {
-    return USD_FORMATTER.format(Math.round(priceIdr / USD_RATE_APPROX));
+    return USD_FORMATTER.format(Math.round(priceIdr / getLiveUsdIdrRate()));
   }
   return IDR_FORMATTER.format(priceIdr);
 }
@@ -146,8 +146,9 @@ export function calculateBuildPriceStats(build, componentsById, priceMode, lang 
 
   let formattedRange;
   if (priceMode === 'usd') {
-    const lowUsd = USD_FORMATTER.format(Math.round(lowIdr / USD_RATE_APPROX));
-    const highUsd = USD_FORMATTER.format(Math.round(highIdr / USD_RATE_APPROX));
+    const fx = getLiveUsdIdrRate();
+    const lowUsd = USD_FORMATTER.format(Math.round(lowIdr / fx));
+    const highUsd = USD_FORMATTER.format(Math.round(highIdr / fx));
     formattedRange = `${s.priceRangePrefix} ${lowUsd} - ${highUsd}`;
   } else {
     formattedRange = `${s.priceRangePrefix} ${formatCompactIdr(lowIdr, lang)} - ${formatCompactIdr(highIdr, lang)}`;

@@ -718,7 +718,7 @@ export function generateBudgetBuild(
     cpus: getPricedByCategory(components, "cpu"),
     mbs: getPricedByCategory(components, "motherboard"),
     rams: getPricedByCategory(components, "ram"),
-    gpus: getPricedByCategory(components, "gpu"),
+    gpus: getPricedByCategory(components, "gpu").filter((g) => g.market_tier !== "legacy"),
     storages: getPricedByCategory(components, "storage"),
     psus: getPricedByCategory(components, "psu"),
     cases: getPricedByCategory(components, "case"),

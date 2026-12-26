@@ -112,18 +112,14 @@ export function getExperiencePrefsPatch(experience) {
 }
 
 /**
- * Menentukan tampilan awal saat aplikasi dibuka (Q9):
+ * Menentukan tampilan awal saat aplikasi dibuka (v5.2):
  * - Tautan berbagi #build=... selalu langsung membuka 'builder'
- * - Pengunjung kembali (onboarding.completed === true) langsung membuka 'builder'
- * - Pengunjung pertama kali membuka halaman sambutan 'welcome'
+ * - Membuka halaman utama '/' selalu menampilkan halaman sambutan 'welcome'
  * @param {{ hash?: string, onboarding?: { completed?: boolean } | null }} [params]
  * @returns {'welcome' | 'builder'}
  */
-export function resolveInitialWindow({ hash = '', onboarding = null } = {}) {
+export function resolveInitialWindow({ hash = '' } = {}) {
   if (extractBuildFromHash(hash || '')) {
-    return 'builder';
-  }
-  if (onboarding && onboarding.completed === true) {
     return 'builder';
   }
   return 'welcome';

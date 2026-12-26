@@ -883,8 +883,13 @@ function buildInternalHardware(profile, parts) {
         ? 'mATX'
         : 'ATX';
   const psuWattText = psu && psu.specs?.wattage ? `${psu.specs.wattage}W` : '-';
+  const shortEff = psu?.specs?.efficiency
+    ? String(psu.specs.efficiency).replace(/^80\+\s*/i, '').trim()
+    : '';
   const psuFullText = psu && psu.specs?.wattage
-    ? `${psu.specs.wattage}W ${psu.specs.efficiency || ''}`.trim()
+    ? w < 224 || !shortEff
+      ? `${psu.specs.wattage}W`
+      : `${psu.specs.wattage}W ${shortEff}`
     : '-';
 
   // Helper membuat GPU horizontal / sandwich / vertikal
@@ -1331,9 +1336,9 @@ function buildInternalHardware(profile, parts) {
   applyBoxStyle(mbNode, { left: mbLeft, top: mbTop, width: mbW, height: mbH, z: Math.round(-d * 0.36) });
   nodes.push(mbNode);
 
-  const coolerSize = clamp(Math.round(mbW * 0.36), 34, 52);
-  const cLeft = mbLeft + Math.round(mbW * 0.20);
-  const cTop = mbTop + Math.round(Math.min(24, mbH * 0.18));
+  const coolerSize = clamp(Math.round(mbW * 0.34), 32, 48);
+  const cLeft = mbLeft + Math.round(mbW * 0.22);
+  const cTop = mbTop + Math.max(22, Math.round(mbH * 0.22));
   if (isAio) {
     const pumpSize = clamp(coolerSize - 10, 30, 38);
     const pump = el('div', { className: 'pc3d-part pc3d-aio-pump' }, 'PUMP');
@@ -1373,12 +1378,12 @@ function buildInternalHardware(profile, parts) {
   }
 
   if (gpu) {
-    const gpuH = clamp(Math.round(h * 0.125), 26, 32);
+    const gpuH = clamp(Math.round(h * 0.12), 25, 30);
     const minGpuTop = cTop + coolerSize + 8;
-    const targetGpuTop = mbTop + Math.round(mbH * 0.62);
-    const gpuTop = clamp(Math.max(minGpuTop, targetGpuTop), mbTop + 48, chamberBottom - gpuH - 6);
-    const maxGpuW = w - 28;
-    const minGpuW = Math.min(96, Math.round(maxGpuW * 0.54));
+    const targetGpuTop = mbTop + Math.round(mbH * 0.64);
+    const gpuTop = clamp(Math.max(minGpuTop, targetGpuTop), mbTop + 52, chamberBottom - gpuH - 6);
+    const maxGpuW = storageIds.length > 0 ? Math.max(96, w - 58) : w - 28;
+    const minGpuW = Math.min(92, Math.round(maxGpuW * 0.56));
     const gpuW = Math.round(minGpuW + gpuRatio * (maxGpuW - minGpuW));
     nodes.push(makeGpuNode({ left: 14, top: gpuTop, width: gpuW, height: gpuH, z: Math.round(-d * 0.08) }, 'horizontal'));
   }

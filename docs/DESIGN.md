@@ -793,3 +793,75 @@ Owner-approved design refresh (replacing flat resting cards with Tactile Hardwar
 - **Non-Overlapping Toasts (`audit-001 #7`):** Anchored `#toast-root` bottom-center (`left: 50%; transform: translateX(-50%)`) with slide-up/slide-down animation and subtle progress drain bar so desktop toasts never obscure sticky Summary Panel controls.
 - **3-Step Quick Questions Reset & Session Hygiene:** Opening the 3-step onboarding pop-up (`#onboarding-root`) at Step 1 resets session card highlights so Step 1 and Step 2 options start cleanly unselected in their original raised form rather than lingering highlighted from previous `localStorage` sessions; `:hover` is scoped to `@media (hover: hover)` and step focus clears cleanly between transitions.
 - **Full Bundled `audit-001` Fixes:** Explicit `:focus-visible` outline on `.chassis-zone` (`#6`), lazy-load error panel with retry button (`#8`), Upgrade Advisor accurate same-core gaming/3D V-Cache rationale (`#5`), calm neutral Advisor/Compare deltas (`#13`), eliminated duplicate Welcome/Header/Hero/Monitor/FPS readouts (`#17`), non-identical Compare Builds default (`#18`), formatted Rupiah helper under custom budget inputs (`#19`), Monitor Hero alignment (`#21`), `v5.1` version strings (`#22`), Part Quick-Inspect pop-up (`#modal-root`), and `?v=5.1` cache-busting in `index.html`.
+
+---
+
+## 13. v5.2 Addendum: Welcome Storyboard Animation, Legacy 13-GPU Pack, Static Price Overlay & Clean-Room PC Previews
+
+### 13.1 Welcome-First Entry & 4-Scene Colorful Storyboard Reel (`js/ui/onboarding.js`, `js/ui/welcomeView.js`, `css/welcome.css`)
+- **Always Land on Welcome at `/`:** `resolveInitialWindow()` always opens `'welcome'` when visiting `/` with no `#build=...` share payload (even after `onboarding.completed === true`). Shared links (`#build=...`, `/b/:id`) and explicit workspace deep-links (`/builder`, `/monitors`, `/fps`) continue routing directly into their target workspace.
+- **Editorial Headline & Immediate Playback:** Replaced generic `"Build a PC you want"` with ID `"Dari Sketsa ke Frame Rate Nyata."` / EN `"From Blueprint to Real Frame Rates."` and removed the `1.4s` `"Make it yourself"` splash delay so the showcase animates immediately on entry.
+- **4-Scene Continuous Storyboard Reel (~19.2s loop, hardware-authentic `--story-*` palette tokens in `css/theme.css`):**
+  1. **Scene 1 (`01 Rakit 3D`):** Isometric 3D PC enclosure built part-by-part (Motherboard -> CPU + RAM -> GPU -> PSU -> Glass + Airflow).
+  2. **Scene 2 (`02 Cek Cocok`):** Animated slide-box compatibility checks (`AM5`, `DDR5-6000`, `GPU <= 360mm`, `PSU 750W`) and full-fill validation meter.
+  3. **Scene 3 (`03 Hitung FPS`):** Live rAF rolling FPS numbers and bars across games against a `180Hz` display reference line.
+  4. **Scene 4 (`04 Harga Toko`):** Live rAF rolling Indonesian Rupiah price tally paired with Tokopedia, Shopee, and Blibli pills.
+  - Supports clickable chapter pills with live progress fill, pause-on-hover/focus, and static legible fallback under `@media (prefers-reduced-motion: reduce)`.
+
+### 13.2 Clean-Room 2D & 3D PC Previews + Global Overlap Elimination (`js/ui/chassisPreview.js`, `js/ui/pcModel3d.js`, `js/ui/buildSheet.js`, `js/ui/partArt.js`)
+- **2D PC Preview (`viewBox="0 0 380 272"`):** Removed the overlapping floating `#chassis-hover-tooltip` inside the SVG canvas and replaced it with a dedicated `.chassis-status-strip` cleanly beneath the SVG. Repositioned GPU label above fan circles, separated Motherboard/CPU/RAM/Storage/PSU/Case badge bay coordinates with zero collision, and stopped nested zone hover flicker (`e.stopPropagation()`).
+- **3D Case Preview (`js/ui/pcModel3d.js`, `css/pc3d.css`):** Shortened PSU text with ellipsis clipping protection, pushed cooler offset clear of the Motherboard top badge, and capped GPU width clear of the front-right storage bay.
+- **Global Chrome Cleanup:** Removed floating `.inspect-hint` pill over `xl` product photos (`partArt.js`), removed duplicate `< 1080px` `.build-hero-readout--mobile-only` (`buildSheet.js`, keeping `.mobile-summary-bar`), blurred drawer filter chips on pointer click (`pickerDrawer.js`), and added gliding `.trough-thumb` indicators on overlay segmented controls (`autoBuilderModal.js`, `upgradeAdvisorView.js`, `compareView.js`).
+
+### 13.3 Legacy 13-GPU Pack (`GTX 700`, `GTX 900`, `RX 400`)
+- Appended 13 classic GPUs to `data/parts-core.json` (`319 -> 332` core parts, `354` total with 22 monitors) tagged with `market_tier: "legacy"`, complete benchmark scores in `js/logic/fps.js`, and calm `"Legacy · Bekas"` / `"Legacy · Used"` badges.
+- Legacy GPUs work seamlessly in Builder, FPS Calculator, Upgrade Advisor (as current GPU), and Compare Builds, while being automatically excluded from Auto-Builder new-rig recommendations (`autoBuilder.js`), Upgrade Advisor upgrade targets (`upgradeAdvisor.js`), and Best Value badges (`value.js`).
+
+### 13.4 Zero-Backend Static Price Overlay, Live FX & Custom Store Price Override (`data/prices-live.json`, `js/data/pricingOverlay.js`, `scripts/sync-prices-sheet.mjs`)
+- Added `data/prices-live.json` (`usd_idr_rate: 18380`, recalibrated late-2026 volatile RAM, SSD, and RTX 50 / RX 9070 prices) overlaid non-destructively in `catalogLoader.js`.
+- Added 24h-cached browser USD/IDR FX refresh (`open.er-api.com`, silent offline fallback) used by `js/ui/format.js`.
+- Added **"Harga Toko Kamu" / "Your Store Price"** input + Reset button inside the Part Quick-Inspect Pop-Up (`js/ui/modals.js`, persisted in `localStorage` `pcbuilder_id_custom_prices_v1`) with `"Harga Kustom"` / `"Custom Price"` tags across all slots and monitors.
+- Added zero-dependency Google Sheet CSV sync (`scripts/sync-prices-sheet.mjs`), daily GitHub Actions workflow (`.github/workflows/sync-prices.yml`), and `docs/PRICING_SYNC.md`.
+- Bumped all `index.html` asset query strings and `versionTag` strings to `v5.2`.
+
+---
+
+## 14. v5.3 Addendum: 2-Beat Welcome Choreography, Unified Living 3D Animation & Sitewide Low-Copy Diet
+
+### 14.1 Two-Beat Welcome Opening & Universal Main Title (`js/ui/welcomeView.js`, `css/welcome.css`, `js/ui/i18n.js`)
+- **Universal Non-Gaming-Only Headline:** Replaced `"Dari Sketsa ke Frame Rate Nyata."` with ID `"Dari Satu Ide Jadi PC Utuh."` / EN `"One Idea. One Complete Machine."` and a crisp 4-word line (`"Main, edit, kode, kerja."` / `"Play, create, code, work."`), removing the passive eyebrow label above `<h1>`.
+- **Beat 1 (Initial 5 Seconds, Static & Calm):** Opens strictly on the bold universal headline, 4-word tagline, and primary CTAs directly on the open borderless page canvas (Google Material Design 3 / Zero-Chrome Open Canvas aesthetic: zero outer card box, zero loading line, zero watch preview button). Zero animation plays during Beat 1; scrolling (`wheel`) advances immediately.
+- **Beat 2 (Title Fades Away -> Borderless Unified Animation + Synced Creative Words):** After 5 seconds, the main title fades smoothly upward while preserving the single `<h1>` in the accessibility tree (`R-39`), revealing one large continuous Living 3D PC + Floating Morphing Content directly on the open page canvas (zero outer wrapper box, zero dark frame wall, zero chapter boxes, zero pause or title buttons), paired with large kinetic creative phrases above and primary CTAs floating cleanly beneath.
+
+### 14.2 Single Continuous Living 3D PC & Morphing Studio Panel (Zero AI-Slop)
+- Replaced the 4-card slideshow with **one continuous 16-second loop** keeping a single large 3D isometric PC (`220px x 194px`) alive across all 4 phases (zero decorative `"LIVE"` dots, zero decorative `3px` colored left stripes):
+  1. **Phase 0 (`Rakit 3D`):** Giant 3D PC centered full-stage while Motherboard (`B650 AM5`), CPU (`RYZEN`), dual `DDR5` sticks, triple-fan `RTX 5070`, `PSU 750W GOLD`, tempered glass, and airflow streams assemble part-by-part (`"Pasang part demi part."` / `"Snap every part in place."`).
+  2. **Phase 1 (`Cocok`):** The assembled 3D PC glides smoothly left as a single Studio Panel expands beside it showing 4 clean compatibility verification tiles and emerald checkmarks (`"Semua soket pasti cocok."` / `"Every socket locks in."`).
+  3. **Phase 2 (`Performa`):** The Studio Panel morphs smoothly into multi-purpose workloads covering gaming (`Valorant`, `Cyberpunk 2077`), `Render Video 4K`, and `Coding & Multitask` (`"Siap main, render, dan kerja."` / `"Built to play, render, and work."`).
+  4. **Phase 3 (`Harga`):** The Studio Panel morphs into a live rolling Indonesian Rupiah total (`Rp 29.900.000`) with tinted `Tokopedia`, `Shopee`, and `Blibli` store pills (`"Harga toko terhitung seketika."` / `"Store totals, calculated live."`), looping cleanly with full Pause (`R-39`) and `prefers-reduced-motion` static fallback.
+
+### 14.3 Sitewide Low-Copy Diet (~55% Shorter Descriptions)
+- Tightened descriptions across Welcome, 3-Step Onboarding cards, Preset highlights, Monitor hints, 3D camera hints, Settings toggles, Modals, Advisor overlays, and opt-in beginner component guides in `js/ui/i18n.js` and `js/ui/presets.js` to concise 4-8 word single-line copy with full ID/EN parity and bumped all `index.html` asset references to `?v=5.3`.
+
+---
+
+## 15. v6.0 Addendum: Notebook Editorial 4-Band Homepage, Editorial Trio Fonts & Photorealistic 3D Studio Assets
+
+### 15.1 Design Read & User-Approved Creative Direction (`R-37`, `R-23`)
+- **Design Read:** Editorial hardware configurator homepage for PC builders, gamers, creators, and professionals, inspired by the calm, sculptural clarity of `https://notebook.google/` layered over aPart City's Graphite Dark & Cool Porcelain Light system (`ENERGY 2 / RHYTHM 3 / MOTION 2`).
+- **Editorial Trio Typography (`index.html`, `css/theme.css`):**
+  - `Plus Jakarta Sans` (400-800) for modern geometric editorial UI and display headings.
+  - `Instrument Serif` (italic 400) for calm editorial contrast accents on the hero headline and section titles (`.welcome-serif-accent`).
+  - `JetBrains Mono` (500-700) strictly for wattages, specs, FPS numerals, and live Rupiah prices (`R-06`).
+  - Loaded via Google Fonts (`display=swap` + preconnect, allowed in `_headers` and `functions/_lib/securityHeaders.js` CSP) with graceful local system fallbacks offline.
+- **6 Cohesive Photorealistic 3D Hardware Studio Renders (`assets/welcome/*.jpg`, 262 KB total):**
+  - `hero-pc-rig.jpg` (`960x720`, `fetchpriority="high"`), `part-cpu.jpg`, `part-gpu.jpg`, `part-motherboard.jpg`, `part-ram-ssd.jpg`, `part-monitor.jpg` (`640x640`, `loading="lazy"` below the fold, explicit `width`/`height` for zero CLS `R-40`).
+
+### 15.2 Full 4-Band Editorial Homepage Flow (`js/ui/welcomeView.js`, `css/welcome.css`)
+1. **Band 1 (Rounded Atmospheric Editorial Hero):** Rounded `34px` studio hero canvas (`--welcome-hero-surface`) with whisper-soft top pastel aura tokens (`--welcome-hero-aura-1..3`). Opens with 5-second static Beat 1 title hold (`Plus Jakarta Sans` + `Instrument Serif` italic accent), then transitions smoothly into Beat 2 Photorealistic 3D Assembly (`hero-pc-rig.jpg` + 4 orbiting 3D hardware studio renders) and morphing telemetry panels.
+2. **Band 2 (Curved Hardware Flow Diagram):** 3-column serene visual diagram linking 4 photorealistic part pills -> inline SVG cubic Bezier arcs -> central `aPart City` medallion -> 3 clickable destination cards (`13-Rule Fit Check`, `16-Game FPS Sync`, `Monitor & Store Links`).
+3. **Band 3 (Interactive Feature Showcase Carousel):** Rounded ambient showcase card (`--welcome-card-tint-1..4`) flanked by 48px circular previous/next arrow buttons (with `ArrowLeft`/`ArrowRight` keyboard support) and expanding pill pagination dots highlighting Compatibility, Monitor & FPS, 3D Case & Airflow, and Indonesian Retail Pricing / Auto-Builder.
+4. **Band 4 (4 Featured 1-Click Curated Starter Builds):** 2x2 asymmetric 12-column editorial grid (`7+5` / `5+7` desktop, 1-column mobile `375px`) displaying 4 real verified builds from `ONBOARDING_PRESETS` with live catalog-calculated IDR/USD totals, real wattages, photorealistic 3D visuals, and working 1-click load buttons with Safeguard 1 overwrite protection (zero fake testimonials `R-18`, zero invented numbers `R-17`).
+
+### 15.3 Security Hardening Shipped Alongside `v6.0`
+- Strict Cloudflare Pages `_headers` and `functions/_lib/securityHeaders.js` (`script-src 'self'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `sandbox` CSP on `/api/og/:id`), externalized `js/antiFouc.js`, callback replacers in `edgePreview.js`, streaming 4 KB body limit + Same-Origin CSRF guard + KV read-before-write deduplication in `functions/api/share.js`, CSSOM style/URL validation in `js/ui/dom.js`, and input/prototype caps across `buildCodec.js`, `storage.js`, `actions.js`, `modals.js`, `pricingOverlay.js`, and `scripts/sync-prices-sheet.mjs`.

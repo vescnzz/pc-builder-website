@@ -179,6 +179,10 @@ export function renderModal(root, modalState, callbacks) {
         onChange: (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
+          if (typeof file.size === 'number' && file.size > 262144) {
+            callbacks.onImportBuildsJson('');
+            return;
+          }
           const reader = new FileReader();
           reader.onload = () => {
             if (typeof reader.result === 'string') {
@@ -543,6 +547,75 @@ export function renderModal(root, modalState, callbacks) {
       );
     });
 
+    const customPricePreview = el(
+      'span',
+      { id: 'inspect-custom-price-preview', className: 'advisor-budget-preview', 'aria-live': 'polite' },
+      formatOptionalPrice(comp.price_idr, 'idr', prefs.lang) || '',
+    );
+
+    const customPriceInput = el('input', {
+      id: 'inspect-custom-price-input',
+      type: 'number',
+      className: 'input-control',
+      min: '1000',
+      max: '500000000',
+      step: '50000',
+      value: typeof comp.price_idr === 'number' ? String(comp.price_idr) : '',
+      placeholder: s.customPricePlaceholder,
+      'aria-label': s.customPriceLabel,
+      onInput: (e) => {
+        const val = Number(e.target.value);
+        customPricePreview.textContent =
+          Number.isFinite(val) && val >= 1000
+            ? formatOptionalPrice(Math.round(val), 'idr', prefs.lang) || ''
+            : '';
+      },
+    });
+
+    const customPriceForm =
+      typeof callbacks.onSetCustomPrice === 'function'
+        ? el(
+            'form',
+            {
+              className: 'inspect-custom-price-box',
+              novalidate: true,
+              onSubmit: (e) => {
+                e.preventDefault();
+                callbacks.onSetCustomPrice(comp.id, customPriceInput.value);
+              },
+            },
+            el(
+              'div',
+              { className: 'inspect-custom-price-head' },
+              el('label', { className: 'field-label', for: 'inspect-custom-price-input' }, s.customPriceLabel),
+              customPricePreview,
+            ),
+            el(
+              'div',
+              { className: 'inspect-custom-price-row' },
+              customPriceInput,
+              el(
+                'button',
+                { id: 'btn-inspect-save-price', type: 'submit', className: 'btn btn-accent-outline btn-sm' },
+                s.customPriceSaveBtn,
+              ),
+              comp.price_is_custom && typeof callbacks.onResetCustomPrice === 'function'
+                ? el(
+                    'button',
+                    {
+                      id: 'btn-inspect-reset-price',
+                      type: 'button',
+                      className: 'btn btn-ghost btn-sm',
+                      onClick: () => callbacks.onResetCustomPrice(comp.id),
+                    },
+                    s.customPriceResetBtn,
+                  )
+                : null,
+            ),
+            el('p', { className: 'metric-sub' }, s.customPriceHint),
+          )
+        : null;
+
     bodyContent = [
       createPartVisual(comp, { size: 'xl', category, eager: true }),
       el(
@@ -552,6 +625,12 @@ export function renderModal(root, modalState, callbacks) {
           'div',
           { className: 'build-hero-meta' },
           el('span', { className: 'hero-slots-pill mono' }, catInfo.short || category.toUpperCase()),
+          comp.market_tier === 'legacy'
+            ? el('span', { className: 'status-tag mono' }, s.badgeLegacy)
+            : null,
+          comp.price_is_custom
+            ? el('span', { className: 'status-tag status-tag--accent' }, s.badgeCustomPrice)
+            : null,
           comp.data_status === 'verified'
             ? el('span', { className: 'verified-badge', title: s.badgeVerifiedTitle }, createIcon('checkPlain', 11), s.badgeVerified)
             : null,
@@ -559,6 +638,7 @@ export function renderModal(root, modalState, callbacks) {
         priceText ? el('span', { className: 'slot-price-strong' }, priceText) : null,
       ),
       specCells.length > 0 ? el('div', { className: 'inspect-spec-grid' }, ...specCells) : null,
+      customPriceForm,
       el('p', { className: 'inspect-compat-note' }, catInfo.desc || s.inspectCompatOk),
       marketLinks.length > 0
         ? el(

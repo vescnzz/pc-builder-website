@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "currency": "IDR",
+  "updated_at": "2026-12-20",
+  "usd_idr_rate": 18380,
+  "source": "Indonesian Retail & Global FX Overlay",
+  "sheet_columns": ["id", "price_idr", "trend", "note"],
+  "prices": {
+    "ram-kingston-fury-beast-16gb-ddr4-3200": { "price_idr": 1890000, "trend": "up" },
+    "ram-teamgroup-t-create-classic-16gb-2x8-ddr4-3200": { "price_idr": 1790000, "trend": "up" },
+    "ram-gskill-ripjaws-v-32gb-2x16-ddr4-3200": { "price_idr": 3650000, "trend": "up" },
+    "ram-kingston-fury-beast-32gb-ddr5-5600": { "price_idr": 7250000, "trend": "up" },
+    "ram-gskill-flare-x5-32gb-ddr5-6000": { "price_idr": 7950000, "trend": "up" },
+    "ram-teamgroup-t-force-delta-32gb-2x16-ddr5-6000": { "price_idr": 8350000, "trend": "up" },
+    "ram-adata-xpg-lancer-blade-32gb-2x16-ddr5-6000": { "price_idr": 7850000, "trend": "up" },
+    "ram-gskill-trident-z5-neo-64gb-2x32-ddr5-6000": { "price_idr": 15900000, "trend": "up" },
+    "ram-crucial-pro-64gb-2x32-ddr5-5600": { "price_idr": 14400000, "trend": "up" },
+
+    "sto-wd-sn580-1tb": { "price_idr": 2450000, "trend": "up" },
+    "sto-lexar-nm620-1tb": { "price_idr": 1890000, "trend": "up" },
+    "sto-wd-black-sn770-1tb": { "price_idr": 2950000, "trend": "up" },
+    "sto-samsung-990-pro-1tb": { "price_idr": 4150000, "trend": "up" },
+    "sto-crucial-p3-plus-2tb": { "price_idr": 3850000, "trend": "up" },
+    "sto-lexar-nm790-2tb": { "price_idr": 5450000, "trend": "up" },
+    "sto-wd-black-sn850x-2tb": { "price_idr": 6350000, "trend": "up" },
+    "sto-kingston-nv2-500gb": { "price_idr": 1350000, "trend": "stable" },
+    "sto-teamgroup-mp33-512gb": { "price_idr": 1290000, "trend": "stable" },
+
+    "gpu-msi-rtx-4060-ventus-2x-black": { "price_idr": 5690000, "trend": "stable" },
+    "gpu-palit-rtx-4060-stormx-8gb": { "price_idr": 5450000, "trend": "stable" },
+    "gpu-msi-rtx-5060-ventus-2x-8gb": { "price_idr": 8850000, "trend": "up" },
+    "gpu-asus-dual-rtx-5060-ti-16gb": { "price_idr": 12450000, "trend": "up" },
+    "gpu-msi-rtx-5070-ventus-2x-12gb": { "price_idr": 16500000, "trend": "up" },
+    "gpu-gigabyte-rtx-5070-ti-windforce-oc-16gb": { "price_idr": 21900000, "trend": "up" },
+    "gpu-asus-prime-rtx-5080-16gb": { "price_idr": 26900000, "trend": "up" },
+    "gpu-asus-tuf-rtx-5090-32gb": { "price_idr": 58900000, "trend": "up" },
+    "gpu-sapphire-pulse-rx-9070-16gb": { "price_idr": 15950000, "trend": "up" },
+    "gpu-asrock-steel-legend-rx-9070-xt-16gb": { "price_idr": 19650000, "trend": "up" }
+  }
+}

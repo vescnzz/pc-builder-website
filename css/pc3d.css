@@ -817,7 +817,14 @@
   background-color: var(--pc3d-psu-body);
   border: 1.5px solid var(--border-strong);
   justify-content: space-between;
-  padding: 0 10px;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.pc3d-psu span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pc3d-psu--active { border-color: var(--accent); }

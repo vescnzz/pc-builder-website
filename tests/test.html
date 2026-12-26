@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengujian Modul - aPart City v5.1</title>
+  <title>Pengujian Modul - aPart City v6.0</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <h1>Suite Pengujian Browser - aPart City v5.1</h1>
+    <h1>Suite Pengujian Browser - aPart City v6.0</h1>
     <p style="color: var(--muted);">Cadangan pengujian otomatis di browser. Jalankan halaman ini lewat static server lokal.</p>
     <div id="summary" class="summary" role="status">Menjalankan pengujian...</div>
     <div id="results"></div>
@@ -195,11 +195,25 @@
       createCatalogManager
     } from "../js/data/catalogLoader.js";
     import {
+      applyPriceOverlays,
+      saveCustomPrice,
+      clearCustomPrice,
+      loadCustomPrices,
+      setUsdIdrRate,
+      getLiveUsdIdrRate
+    } from "../js/data/pricingOverlay.js";
+    import {
       WINDOW_PATHS,
       parseWindowFromPathname,
       resolveWindowFromLocation,
       hashMentionsMonitor
     } from "../js/state/router.js";
+    import { el, isSafeUrl } from "../js/ui/dom.js";
+    import { createWelcomeView, destroyWelcomeView } from "../js/ui/welcomeView.js";
+    import { onRequestPost as sharePost, onRequestGet as shareGet } from "../functions/api/share.js";
+    import { onRequestGet as shortBuildGet } from "../functions/b/[id].js";
+    import { onRequestGet as ogCardGet } from "../functions/api/og/[id].js";
+    import { onRequestGet as spaPassthroughGet } from "../functions/[[path]].js";
     import {
       loadUiModule,
       isModuleLoaded,
@@ -493,7 +507,7 @@
     });
 
     suite("4. Validasi Integrasi data/parts-core.json & data/monitors.json", () => {
-      test("data/parts-core.json (319) + data/monitors.json (22) valid, schema lengkap, id unik, bebas em dash, dan 9 kategori setup >= 20 item", async () => {
+      test("data/parts-core.json (332) + data/monitors.json (22) valid, schema lengkap, id unik, bebas em dash, dan 9 kategori setup >= 20 item", async () => {
         const [coreResp, monResp] = await Promise.all([
           fetch("../data/parts-core.json"),
           fetch("../data/monitors.json")
@@ -507,14 +521,14 @@
 
         const coreDb = JSON.parse(coreRaw);
         const monDb = JSON.parse(monRaw);
-        assert.equal(coreDb.components.length, 319, `Jumlah core PC parts diharapkan 319: ${coreDb.components?.length}`);
+        assert.equal(coreDb.components.length, 332, `Jumlah core PC parts diharapkan 332: ${coreDb.components?.length}`);
         assert.equal(monDb.components.length, 22, `Jumlah monitor diharapkan 22: ${monDb.components?.length}`);
 
         const db = mergeCatalogDatabases(coreDb, monDb);
         assert.equal(db.schema_version, 1);
         assert.equal(db.currency, "IDR");
         assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(db.last_updated || ""), `last_updated harus ISO YYYY-MM-DD: ${db.last_updated}`);
-        assert.ok(Array.isArray(db.components) && db.components.length === 341, `Jumlah komponen diharapkan 341: ${db.components?.length}`);
+        assert.ok(Array.isArray(db.components) && db.components.length === 354, `Jumlah komponen diharapkan 354: ${db.components?.length}`);
 
         const seenIds = new Set();
         const counts = Object.fromEntries(SETUP_CATEGORIES.map((c) => [c, 0]));
@@ -1080,7 +1094,7 @@
 
       test("Seluruh 26 casing di katalog memiliki dimensi, front_panel, fan_slots, style valid dan skor airflow deterministik", async () => {
         const db = await fetchMergedCatalog();
-        assert.equal(db.components.length, 341);
+        assert.equal(db.components.length, 354);
 
         const cases = db.components.filter((item) => item.category === "case");
         assert.equal(cases.length, 26);
@@ -1308,7 +1322,7 @@
         assert.deepEqual(getExperiencePrefsPatch("unknown"), {});
 
         assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: false } }), "welcome");
-        assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: true } }), "builder");
+        assert.equal(resolveInitialWindow({ hash: "", onboarding: { completed: true } }), "welcome");
         assert.equal(
           resolveInitialWindow({ hash: "#build=cpu:cpu-amd-ryzen-5-5600", onboarding: { completed: false } }),
           "builder"
@@ -1453,7 +1467,10 @@
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
           assert.ok(s.welcome && Array.isArray(s.welcome.slides) && s.welcome.slides.length === 4);
-          assert.equal(s.welcome.introNote, "Make it yourself");
+          assert.ok(typeof s.welcome.introNote === "string" && s.welcome.introNote.length > 0);
+          assert.ok(typeof s.welcome.watchPreviewBtn === "string" && s.welcome.watchPreviewBtn.length > 0);
+          assert.ok(typeof s.welcome.pauseBtn === "string" && s.welcome.resumeBtn.length > 0);
+          assert.ok(typeof s.welcome.replayTitleBtn === "string" && s.welcome.replayTitleBtn.length > 0);
           assert.ok(typeof s.welcome.headlinePrefix === "string" && s.welcome.headlineAccent.length > 0);
           assert.ok(typeof s.welcome.startCta === "string" && s.welcome.startCta.length > 0);
           assert.ok(typeof s.welcome.keepBuildCta === "function" && s.welcome.keepBuildCta(3).includes("3"));
@@ -1609,7 +1626,7 @@
 
         for (const lang of ["id", "en"]) {
           const s = getStrings(lang);
-          assert.equal(s.versionTag, "v5.1");
+          assert.equal(s.versionTag, "v5.3");
           assert.equal(s.navMonitor, "Monitor");
           assert.ok(s.monitorView && s.monitorView.chips.oled === "OLED");
           const allValues = collectStrings(s);
@@ -1622,7 +1639,7 @@
     });
 
     suite("10. v3.4 Modular Architecture, Split Catalog Loader, Router & Lazy Views", () => {
-      test("createCatalogManager memuat parts-core.json saja saat boot (319 item) lalu lazy-load monitors.json sekali saat diminta (341 item)", async () => {
+      test("createCatalogManager memuat parts-core.json saja saat boot (332 item) lalu lazy-load monitors.json sekali saat diminta (354 item)", async () => {
         const fetchedUrls = [];
         const trackedFetch = (url, opts) => {
           fetchedUrls.push(url);
@@ -1636,7 +1653,7 @@
 
         const coreInit = await manager.initCore();
         assert.equal(coreInit.usingStubData, false);
-        assert.equal(coreInit.db.components.length, 319);
+        assert.equal(coreInit.db.components.length, 332);
         assert.equal(manager.hasMonitorsLoaded(), false);
         assert.equal(fetchedUrls.length, 1);
 
@@ -1648,8 +1665,8 @@
         assert.equal(m1.ok, true);
         assert.equal(m2.ok, true);
         assert.equal(manager.hasMonitorsLoaded(), true);
-        assert.equal(manager.getDb().components.length, 341);
-        assert.equal(manager.getComponentsById().size, 341);
+        assert.equal(manager.getDb().components.length, 354);
+        assert.equal(manager.getComponentsById().size, 354);
         assert.equal(fetchedUrls.length, 2, `Harus hanya 2 fetch (core + monitors), got: ${fetchedUrls.join(", ")}`);
 
         // Pemanggilan ulang tidak melakukan fetch tambahan
@@ -1935,6 +1952,408 @@
           fetchImpl: async () => { throw new Error("Offline"); }
         });
         assert.equal(fallbackRes.ok, false);
+      });
+    });
+
+    suite("12. v5.2 Legacy GPU Pack (GTX 700/900, RX 400) & Live Price Overlay", () => {
+      test("13 GPU legacy tersedia dengan market_tier legacy, skor FPS valid, dan dikecualikan dari Auto-Builder, Upgrade target & Best Value", async () => {
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
+        const legacyGpus = db.components.filter((c) => c.category === "gpu" && c.market_tier === "legacy");
+        assert.equal(legacyGpus.length, 13, `Harus ada 13 GPU legacy, didapat ${legacyGpus.length}`);
+
+        for (const gpu of legacyGpus) {
+          assert.ok(getGpuScore(gpu) > 0, `Skor FPS hilang untuk ${gpu.id}`);
+          const fps = estimateFps(
+            { ...createEmptyBuild(), cpu: "cpu-amd-ryzen-5-5600", gpu: gpu.id, ram: "ram-kingston-fury-beast-16gb-ddr4-3200" },
+            db,
+            { resolution: "1080p", quality: "medium" }
+          );
+          assert.ok(
+            fps.ready && fps.averageFps > 0 && Array.isArray(fps.games) && fps.games.length === 16,
+            `Estimasi FPS gagal untuk ${gpu.id}`
+          );
+        }
+
+        const valueMap = evaluateCategoryValue("gpu", db.components);
+        for (const gpu of legacyGpus) {
+          const info = valueMap.get(gpu.id);
+          assert.equal(Boolean(info && info.isBestValue), false, `GPU legacy ${gpu.id} tidak boleh mendapat badge Best Value`);
+        }
+
+        const budgetRig = generateBudgetBuild({ budgetIdr: 12_000_000, purpose: "gaming" }, db);
+        assert.equal(budgetRig.ok, true);
+        const pickedGpu = budgetRig.build.gpu ? byId.get(budgetRig.build.gpu) : null;
+        assert.ok(!pickedGpu || pickedGpu.market_tier !== "legacy", "Auto-Builder tidak boleh memilih GPU legacy untuk rakitan baru");
+
+        const upgradeReport = recommendUpgrades(
+          {
+            ...createEmptyBuild(),
+            cpu: "cpu-amd-ryzen-5-5600",
+            motherboard: "mb-msi-b550m-pro-vdh-wifi",
+            ram: "ram-kingston-fury-beast-16gb-ddr4-3200",
+            gpu: "gpu-asus-gtx-750-ti-oc-2gb",
+            storage: ["sto-wd-sn580-1tb"],
+            psu: "psu-corsair-cx650-650w-bronze",
+            case: "case-montech-air-100-argb",
+            cooler: "cool-deepcool-ak400"
+          },
+          db,
+          { budgetIdr: 6_000_000, purpose: "gaming" }
+        );
+        for (const rec of upgradeReport.recommendations || []) {
+          const cand = rec.recommendedPartId ? byId.get(rec.recommendedPartId) : null;
+          assert.ok(!cand || cand.market_tier !== "legacy", `Upgrade target tidak boleh GPU legacy: ${rec.recommendedPartId}`);
+        }
+      });
+
+      test("data/prices-live.json valid, overlay non-destruktif, dan custom store price tersimpan serta bisa di-reset", async () => {
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
+        const resp = await fetch("../data/prices-live.json");
+        assert.equal(resp.ok, true, "Gagal memuat ../data/prices-live.json");
+        const raw = await resp.text();
+        assert.equal(raw.includes("\u2014"), false, "prices-live.json tidak boleh mengandung em dash");
+        const liveData = JSON.parse(raw);
+
+        assert.equal(liveData.schema_version, 1);
+        assert.equal(liveData.currency, "IDR");
+        assert.ok(liveData.usd_idr_rate >= 10000 && liveData.usd_idr_rate <= 30000);
+        const entries = Object.entries(liveData.prices || {});
+        assert.ok(entries.length >= 20, `Minimal 20 harga overlay diharapkan, didapat ${entries.length}`);
+        for (const [id, item] of entries) {
+          assert.ok(byId.has(id), `ID tidak dikenal di prices-live.json: ${id}`);
+          assert.ok(Number.isInteger(item.price_idr) && item.price_idr >= 10000, `Harga invalid untuk ${id}`);
+        }
+
+        const mockStore = (() => {
+          const map = new Map();
+          return {
+            getItem: (k) => (map.has(k) ? map.get(k) : null),
+            setItem: (k, v) => map.set(k, String(v)),
+            removeItem: (k) => map.delete(k)
+          };
+        })();
+
+        const sampleId = "sto-wd-sn580-1tb";
+        const baseComp = byId.get(sampleId);
+        const livePrice = liveData.prices[sampleId].price_idr;
+
+        const withLive = applyPriceOverlays([baseComp], liveData, {});
+        assert.equal(withLive[0].price_idr, livePrice);
+        assert.equal(withLive[0].catalog_price_idr, livePrice);
+        assert.equal(withLive[0].price_is_custom, false);
+
+        saveCustomPrice(sampleId, 2_123_000, mockStore);
+        const customMap = loadCustomPrices(mockStore);
+        assert.equal(customMap[sampleId], 2_123_000);
+
+        const withCustom = applyPriceOverlays([baseComp], liveData, customMap);
+        assert.equal(withCustom[0].price_idr, 2_123_000);
+        assert.equal(withCustom[0].catalog_price_idr, livePrice);
+        assert.equal(withCustom[0].price_is_custom, true);
+
+        clearCustomPrice(sampleId, mockStore);
+        assert.equal(Object.keys(loadCustomPrices(mockStore)).length, 0);
+
+        const prevRate = getLiveUsdIdrRate();
+        assert.equal(setUsdIdrRate(18450, "test"), 18450);
+        setUsdIdrRate(prevRate, "overlay");
+
+        const manager = createCatalogManager({
+          fetchImpl: fetch,
+          coreUrl: "../data/parts-core.json",
+          monitorsUrl: "../data/monitors.json",
+          pricesUrl: "../data/prices-live.json",
+          storageOverride: mockStore
+        });
+        await manager.initCore();
+        assert.equal(manager.getComponentsById().get(sampleId).price_idr, livePrice);
+        manager.setCustomPrice(sampleId, 1_999_000);
+        assert.equal(manager.getComponentsById().get(sampleId).price_idr, 1_999_000);
+        assert.equal(manager.getComponentsById().get(sampleId).price_is_custom, true);
+        manager.resetCustomPrice(sampleId);
+        assert.equal(manager.getComponentsById().get(sampleId).price_idr, livePrice);
+        assert.equal(manager.getComponentsById().get(sampleId).price_is_custom, false);
+      });
+    });
+
+    suite("13. Security Hardening & Edge Defense-in-Depth", () => {
+      test("dom.js el() menolak skema URL berbahaya, event string on*, srcdoc, serta menerapkan style via CSSOM", () => {
+        assert.equal(isSafeUrl("https://www.tokopedia.com/search?q=ryzen"), true);
+        assert.equal(isSafeUrl("./assets/parts/cpu.webp"), true);
+        assert.equal(isSafeUrl("#app-main"), true);
+        assert.equal(isSafeUrl("javascript:alert(1)"), false);
+        assert.equal(isSafeUrl("  JaVaScRiPt:alert(1)"), false);
+        assert.equal(isSafeUrl("java\tscript:alert(1)"), false);
+        assert.equal(isSafeUrl("vbscript:msgbox(1)"), false);
+        assert.equal(isSafeUrl("data:text/html,<script>alert(1)</script>"), false);
+        assert.equal(isSafeUrl("//evil.example/payload.js"), false);
+
+        const badLink = el("a", { href: "javascript:alert(1)", onclick: "alert(1)" }, "Klik");
+        assert.equal(badLink.getAttribute("href"), null);
+        assert.equal(badLink.getAttribute("onclick"), null);
+
+        const badFrame = el("iframe", { src: "javascript:alert(1)", srcdoc: "<script>alert(1)</script>" });
+        assert.equal(badFrame.getAttribute("src"), null);
+        assert.equal(badFrame.getAttribute("srcdoc"), null);
+
+        const styled = el("span", { style: "--stagger: 200ms; margin-top: 0.5rem; background: url(javascript:alert(1))" }, "OK");
+        assert.equal(styled.style.getPropertyValue("--stagger").trim(), "200ms");
+        assert.equal(styled.style.marginTop, "0.5rem");
+        assert.equal(styled.style.background, "");
+      });
+
+      test("edgePreview.js kebal terhadap injeksi $&/$' dan escape JSON penuh dalam script hydration", async () => {
+        const db = await fetchMergedCatalog();
+        const preset = ONBOARDING_PRESETS[0].build;
+        const shell = "<!doctype html><html><head><title>aPart City</title><meta name=\"description\" content=\"base\"></head><body>ok</body></html>";
+        const trickyName = "PC $& $' $$ </script><script>alert(1)";
+        const summary = computeSharedBuildSummary(preset, db, { name: trickyName });
+
+        const injected = injectEdgeHeadAndPayload(shell, {
+          summary,
+          canonicalUrl: "https://apartcity.com/b/a1b2c3d4",
+          ogImageUrl: "javascript:alert(1)",
+          shortId: "a1b2c3d4"
+        });
+
+        assert.equal((injected.match(/<title>/gi) || []).length, 1, "Token $& tidak boleh menggandakan tag <title>");
+        assert.equal((injected.match(/<\/head>/gi) || []).length, 1, "Token $' tidak boleh menggandakan </head>");
+        assert.equal(injected.includes("javascript:alert(1)"), false, "URL og:image non-http harus diblokir");
+        assert.equal(injected.includes("</script><script>"), false, "JSON script tag harus ter-escape");
+        assert.ok(injected.includes("PC $&amp; $&#39; $$") || injected.includes("PC $&amp;"), "Nama literal $ tetap aman di meta/title");
+      });
+
+      test("buildCodec, storage, dan pricingOverlay membatasi input besar dan menolak polusi prototype", () => {
+        const hugeHash = "#build=" + "cpu:cpu-amd-ryzen-5-5600;".repeat(400);
+        assert.equal(extractBuildFromHash(hugeHash), "", "Hash > 4096 karakter harus ditolak");
+        const decodedHuge = decodeBuild(hugeHash, FIXTURE_DB);
+        assert.equal(decodedHuge.cpu, null);
+
+        const mockStore = (() => {
+          const map = new Map();
+          return {
+            getItem: (k) => (map.has(k) ? map.get(k) : null),
+            setItem: (k, v) => map.set(k, String(v)),
+            removeItem: (k) => map.delete(k)
+          };
+        })();
+
+        const longRes = saveBuild("A".repeat(120) + "\u0000\u0007", { cpu: "cpu-amd-ryzen-5-5600" }, mockStore);
+        assert.equal(longRes.ok, true);
+        assert.equal(longRes.builds[0].name.length, 64, "Nama build harus dibatasi maks 64 karakter");
+
+        for (let i = 0; i < 60; i += 1) {
+          saveBuild(`Build ${i}`, { cpu: "cpu-amd-ryzen-5-5600" }, mockStore);
+        }
+        assert.equal(loadBuilds(mockStore).length, 50, "Jumlah build tersimpan dibatasi maks 50");
+
+        mockStore.setItem(
+          "pcbuilder_id_custom_prices_v1",
+          '{"__proto__":999999,"constructor":888888,"sto-wd-sn580-1tb":1250000}'
+        );
+        const cleanedPrices = loadCustomPrices(mockStore);
+        assert.equal(cleanedPrices["sto-wd-sn580-1tb"], 1250000);
+        assert.equal(Object.hasOwn(cleanedPrices, "__proto__"), false);
+        assert.equal(Object.hasOwn(cleanedPrices, "constructor"), false);
+      });
+
+      test("Cloudflare Pages Functions menegakkan header keamanan, same-origin CSRF, batas payload streaming, dan dedupe KV", async () => {
+        const db = await fetchMergedCatalog();
+        const preset = ONBOARDING_PRESETS[0].build;
+        const shell = "<!doctype html><html><head><title>aPart City</title><meta name=\"description\" content=\"base\"></head><body>ok</body></html>";
+
+        let putCalls = 0;
+        const kvMap = new Map();
+        const mockKv = {
+          async put(k, v) {
+            putCalls += 1;
+            kvMap.set(k, String(v));
+          },
+          async get(k, type) {
+            if (!kvMap.has(k)) return null;
+            return type === "json" ? JSON.parse(kvMap.get(k)) : kvMap.get(k);
+          }
+        };
+        const env = { APART_BUILDS: mockKv, __TEST_CATALOG_DB__: db, __TEST_INDEX_HTML__: shell };
+
+        const makeMockReq = (url, headersObj, bodyStr) => {
+          const map = new Map(Object.entries(headersObj || {}).map(([k, v]) => [k.toLowerCase(), v]));
+          return {
+            url,
+            headers: { get: (k) => (map.has(k.toLowerCase()) ? map.get(k.toLowerCase()) : null) },
+            body: typeof ReadableStream === "function"
+              ? new ReadableStream({
+                  start(ctrl) {
+                    ctrl.enqueue(new TextEncoder().encode(bodyStr));
+                    ctrl.close();
+                  }
+                })
+              : null,
+            text: async () => bodyStr
+          };
+        };
+
+        // 1. Cross-origin POST ditolak 403
+        const crossOriginResp = await sharePost({
+          request: makeMockReq(
+            "https://apartcity.com/api/share",
+            { "Origin": "https://evil.example", "Content-Type": "application/json" },
+            JSON.stringify({ build: preset })
+          ),
+          env
+        });
+        assert.equal(crossOriginResp.status, 403);
+        assert.equal(crossOriginResp.headers.get("X-Content-Type-Options"), "nosniff");
+
+        // 2. HTML form MIME ditolak 415
+        const formResp = await sharePost({
+          request: makeMockReq(
+            "https://apartcity.com/api/share",
+            { "Content-Type": "application/x-www-form-urlencoded" },
+            "encoded=abc"
+          ),
+          env
+        });
+        assert.equal(formResp.status, 415);
+
+        // 3. Payload > 4096 byte ditolak 413 saat streaming
+        const hugeResp = await sharePost({
+          request: makeMockReq(
+            "https://apartcity.com/api/share",
+            { "Content-Type": "application/json" },
+            JSON.stringify({ encoded: "x".repeat(5000) })
+          ),
+          env
+        });
+        assert.equal(hugeResp.status, 413);
+
+        // 4. Rate limiter binding ditolak 429 saat kuota habis
+        const rateLimitedResp = await sharePost({
+          request: makeMockReq(
+            "https://apartcity.com/api/share",
+            { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+            JSON.stringify({ build: preset })
+          ),
+          env: { ...env, SHARE_RATE_LIMITER: { limit: async () => ({ success: false }) } }
+        });
+        assert.equal(rateLimitedResp.status, 429);
+
+        // 5. Same-origin POST sukses & share kedua yang identik tidak menambah KV write (dedupe)
+        const okReq1 = makeMockReq(
+          "https://apartcity.com/api/share",
+          { "Origin": "https://apartcity.com", "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+          JSON.stringify({ build: preset, name: "Safe Rig" })
+        );
+        const okResp1 = await sharePost({ request: okReq1, env });
+        assert.equal(okResp1.status, 200);
+        const created = await okResp1.json();
+        assert.equal(putCalls, 1);
+
+        const okResp2 = await sharePost({
+          request: makeMockReq(
+            "https://apartcity.com/api/share",
+            { "Origin": "https://apartcity.com", "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+            JSON.stringify({ build: preset, name: "Safe Rig" })
+          ),
+          env
+        });
+        assert.equal(okResp2.status, 200);
+        assert.equal(putCalls, 1, "Build identik harus dedupe tanpa menulis KV ulang");
+
+        // 6. GET /api/og/:id mengirim CSP sandbox + nosniff + CORP cross-origin
+        const ogResp = await ogCardGet({
+          request: new Request(`https://apartcity.com/api/og/${created.id}`),
+          env,
+          params: { id: created.id }
+        });
+        assert.equal(ogResp.status, 200);
+        assert.ok((ogResp.headers.get("Content-Security-Policy") || "").includes("sandbox"));
+        assert.equal(ogResp.headers.get("X-Content-Type-Options"), "nosniff");
+        assert.equal(ogResp.headers.get("Cross-Origin-Resource-Policy"), "cross-origin");
+
+        // 7. GET /b/:id & SPA passthrough mengirim strict script-src 'self' CSP & X-Frame-Options DENY
+        const pageResp = await shortBuildGet({
+          request: new Request(`https://apartcity.com/b/${created.id}`),
+          env,
+          params: { id: created.id }
+        });
+        assert.equal(pageResp.status, 200);
+        assert.ok((pageResp.headers.get("Content-Security-Policy") || "").includes("script-src 'self'"));
+        assert.equal(pageResp.headers.get("X-Frame-Options"), "DENY");
+
+        const spaResp = await spaPassthroughGet({
+          request: new Request("https://apartcity.com/builder"),
+          env,
+          next: async () => new Response("next")
+        });
+        assert.equal(spaResp.status, 200);
+        assert.ok((spaResp.headers.get("Content-Security-Policy") || "").includes("script-src 'self'"));
+        assert.equal(spaResp.headers.get("X-Content-Type-Options"), "nosniff");
+      });
+    });
+
+    suite("14. v6.0 Notebook Editorial Homepage & Photorealistic 3D Assets", () => {
+      test("Seluruh 6 aset 3D studio assets/welcome/*.jpg tersedia dan dapat dimuat", async () => {
+        const expected = [
+          "../assets/welcome/hero-pc-rig.jpg",
+          "../assets/welcome/part-cpu.jpg",
+          "../assets/welcome/part-gpu.jpg",
+          "../assets/welcome/part-motherboard.jpg",
+          "../assets/welcome/part-ram-ssd.jpg",
+          "../assets/welcome/part-monitor.jpg"
+        ];
+        for (const path of expected) {
+          const resp = await fetch(path, { cache: "no-cache" });
+          assert.equal(resp.ok, true, `Gagal memuat aset welcome: ${path}`);
+        }
+      });
+
+      test("createWelcomeView merender 4 band Notebook Editorial, carousel interaktif, dan 4 rakitan 1-klik dengan harga live", async () => {
+        const db = await fetchMergedCatalog();
+        const byId = buildComponentsIndex(db.components);
+        let pickedPresetId = null;
+        let switchedTo = null;
+
+        const welcomeNode = createWelcomeView({
+          prefs: { ...DEFAULT_PREFS, lang: "id" },
+          db,
+          componentsById: byId,
+          pickedCount: 0,
+          onStartOnboarding: () => {},
+          onGoBuilder: () => { switchedTo = "builder"; },
+          onKeepCurrentBuild: () => {},
+          onSwitchWindow: (win) => { switchedTo = win; },
+          onApplyFeaturedPreset: (preset) => { pickedPresetId = preset.id; },
+          onOpenAutoBuilder: () => { switchedTo = "autobuilder"; }
+        });
+
+        assert.ok(welcomeNode.querySelector(".welcome-stage-card"), "Band 1 Rounded Hero harus hadir");
+        assert.ok(welcomeNode.querySelector(".welcome-flow-band"), "Band 2 Flow Diagram harus hadir");
+        assert.ok(welcomeNode.querySelector(".welcome-showcase-band"), "Band 3 Carousel harus hadir");
+        assert.ok(welcomeNode.querySelector(".welcome-featured-band"), "Band 4 Featured Builds harus hadir");
+
+        // Test interactive Band 3 carousel switching
+        const nextBtn = welcomeNode.querySelector("#btn-welcome-carousel-next");
+        const counter = welcomeNode.querySelector(".welcome-carousel-counter");
+        assert.equal(counter.textContent.trim(), "1 / 4");
+        nextBtn.click();
+        assert.equal(counter.textContent.trim(), "2 / 4");
+
+        // Test Band 4 featured 1-click starter builds with live IDR pricing
+        const featuredCards = welcomeNode.querySelectorAll(".welcome-featured-card");
+        assert.equal(featuredCards.length, 4, "Harus ada 4 kartu rakitan unggulan");
+        const firstPrice = featuredCards[0].querySelector(".welcome-featured-price").textContent;
+        assert.ok(firstPrice.includes("Rp"), `Harga live harus terhitung, didapat: ${firstPrice}`);
+        featuredCards[0].querySelector(".welcome-featured-btn").click();
+        assert.equal(pickedPresetId, "gaming-balanced");
+
+        // Test Band 2 clickable monitor flow destination
+        welcomeNode.querySelector("#btn-welcome-flow-monitor").click();
+        assert.equal(switchedTo, "monitor");
+
+        destroyWelcomeView();
       });
     });
 

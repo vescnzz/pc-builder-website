@@ -6216,6 +6216,227 @@
         "height_mm": null,
         "radiator_mm": 360
       }
+    },
+    {
+      "id": "gpu-msi-gtx-750-ti-twin-frozr-2gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 750 Ti Twin Frozr 2GB",
+      "price_idr": 690000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 750 Ti",
+        "vram_gb": 2,
+        "tgp_w": 60,
+        "length_mm": 250
+      }
+    },
+    {
+      "id": "gpu-asus-gtx-760-directcu-ii-2gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "GeForce GTX 760 DirectCU II 2GB",
+      "price_idr": 790000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 760",
+        "vram_gb": 2,
+        "tgp_w": 170,
+        "length_mm": 218
+      }
+    },
+    {
+      "id": "gpu-gigabyte-gtx-770-windforce-3x-2gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce GTX 770 Windforce 3X 2GB",
+      "price_idr": 890000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 770",
+        "vram_gb": 2,
+        "tgp_w": 230,
+        "length_mm": 292
+      }
+    },
+    {
+      "id": "gpu-evga-gtx-780-acx-3gb",
+      "category": "gpu",
+      "brand": "EVGA",
+      "name": "GeForce GTX 780 ACX 3GB",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 780",
+        "vram_gb": 3,
+        "tgp_w": 250,
+        "length_mm": 267
+      }
+    },
+    {
+      "id": "gpu-asus-gtx-780-ti-directcu-ii-3gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "GeForce GTX 780 Ti DirectCU II 3GB",
+      "price_idr": 1390000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 780 Ti",
+        "vram_gb": 3,
+        "tgp_w": 250,
+        "length_mm": 287
+      }
+    },
+    {
+      "id": "gpu-msi-gtx-950-gaming-2gb",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 950 Gaming 2GB",
+      "price_idr": 850000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 950",
+        "vram_gb": 2,
+        "tgp_w": 90,
+        "length_mm": 270
+      }
+    },
+    {
+      "id": "gpu-asus-strix-gtx-960-4gb",
+      "category": "gpu",
+      "brand": "ASUS",
+      "name": "ROG Strix GeForce GTX 960 4GB",
+      "price_idr": 1150000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 960",
+        "vram_gb": 4,
+        "tgp_w": 120,
+        "length_mm": 215
+      }
+    },
+    {
+      "id": "gpu-msi-gtx-970-gaming-4g",
+      "category": "gpu",
+      "brand": "MSI",
+      "name": "GeForce GTX 970 Gaming 4G",
+      "price_idr": 1450000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 970",
+        "vram_gb": 4,
+        "tgp_w": 145,
+        "length_mm": 269
+      }
+    },
+    {
+      "id": "gpu-gigabyte-gtx-980-g1-gaming-4gb",
+      "category": "gpu",
+      "brand": "Gigabyte",
+      "name": "GeForce GTX 980 G1 Gaming 4GB",
+      "price_idr": 1750000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 980",
+        "vram_gb": 4,
+        "tgp_w": 165,
+        "length_mm": 312
+      }
+    },
+    {
+      "id": "gpu-evga-gtx-980-ti-sc-6gb",
+      "category": "gpu",
+      "brand": "EVGA",
+      "name": "GeForce GTX 980 Ti SC+ ACX 6GB",
+      "price_idr": 2350000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "GTX 980 Ti",
+        "vram_gb": 6,
+        "tgp_w": 250,
+        "length_mm": 267
+      }
+    },
+    {
+      "id": "gpu-sapphire-nitro-rx-460-4gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Nitro Radeon RX 460 4GB",
+      "price_idr": 780000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "RX 460",
+        "vram_gb": 4,
+        "tgp_w": 75,
+        "length_mm": 221
+      }
+    },
+    {
+      "id": "gpu-sapphire-nitro-plus-rx-470-4gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Nitro+ Radeon RX 470 4GB",
+      "price_idr": 980000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "RX 470",
+        "vram_gb": 4,
+        "tgp_w": 120,
+        "length_mm": 240
+      }
+    },
+    {
+      "id": "gpu-sapphire-nitro-plus-rx-480-8gb",
+      "category": "gpu",
+      "brand": "Sapphire",
+      "name": "Nitro+ Radeon RX 480 8GB",
+      "price_idr": 1490000,
+      "buy_url": null,
+      "image": null,
+      "data_status": "sample",
+      "market_tier": "legacy",
+      "specs": {
+        "chipset": "RX 480",
+        "vram_gb": 8,
+        "tgp_w": 150,
+        "length_mm": 240
+      }
     }
   ]
 }

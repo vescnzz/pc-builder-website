@@ -15,8 +15,9 @@ Dokumen ini adalah sumber kebenaran tunggal untuk seluruh modul proyek **aPart C
 | **@ui** | `css/base.css`, `css/theme.css`, `css/controls.css`, `css/builder.css`, `css/pc3d.css`, `css/overlays.css`, `css/fps.css`, `css/welcome.css`, `css/monitors.css`, `js/main.js`, `js/state/*.js` (`store.js`, `router.js`, `actions.js`), `js/ui/*.js` (termasuk `renderController.js`, `lazyLoader.js`, `effects.js`, `activeBuildBar.js`, `partArt.js`, `pcModel3d.js`, `model3dOverlay.js`, `fpsView.js`, `monitorView.js`, `onboarding.js`, `welcomeView.js`) | Hanya memanggil fungsi dari `js/logic` & `js/share`. **Dilarang menduplikasi aturan kompatibilitas di UI.** Zero `innerHTML`, zero raw hex di luar `css/theme.css`, lazy `import()` untuk modul sekunder. |
 
 ### Aturan Global (WAJIB)
-- Vanilla HTML5, CSS3, dan JavaScript (ES modules). Tanpa framework, bundler, library eksternal, WebGL, font eksternal, atau CDN.
-- Tanpa backend, tanpa scraping, tanpa request jaringan ke API/situs pihak ketiga.
+- Vanilla HTML5, CSS3, dan JavaScript (ES modules). Tanpa framework, bundler, atau WebGL.
+- Tipografi Editorial Trio `v6.0` (atas arahan pemilik): `Plus Jakarta Sans`, `Instrument Serif`, dan `JetBrains Mono` melalui Google Fonts (`display=swap`, diizinkan eksplisit pada CSP `_headers` dan `functions/_lib/securityHeaders.js`) dengan fallback font sistem lokal bila offline.
+- Aset visual 3D fotorealistis halaman sambutan (`assets/welcome/*.jpg`, 6 render lokal teroptimasi) serta foto part lokal `assets/parts/*.webp` dimuat 100% lokal dengan dimensi eksplisit (`width`/`height`, zero CLS).
 - Bahasa default antarmuka adalah Bahasa Indonesia (`id`) dengan paritas penuh Bahasa Inggris (`en`) di `js/ui/i18n.js`.
 - Tanpa karakter em dash (`U+2014`) dan tanpa emoji dekoratif di kode, teks UI, pengujian, maupun dokumentasi.
 

@@ -1878,15 +1878,17 @@ const AIRFLOW_TEST_DB = {
   components: AIRFLOW_TEST_COMPONENTS
 };
 
-describe("data/parts-core.json + data/monitors.json - spesifikasi fisik, 341 komponen v3.4, monitor, workstation GPU & airflow 26 casing", () => {
-  it("memuat 341 komponen v3.3 (termasuk 22 monitor & 8 GPU workstation) dan melengkapi seluruh 26 casing dengan dimensi, panel, fan_slots, dan style valid", () => {
-    assert.equal(CATALOG_DB.components.length, 341);
+describe("data/parts-core.json + data/monitors.json - spesifikasi fisik, 354 komponen v5.2, monitor, workstation & legacy GPU, airflow 26 casing", () => {
+  it("memuat 354 komponen v5.2 (termasuk 22 monitor, 8 GPU workstation, 13 GPU legacy) dan melengkapi seluruh 26 casing dengan dimensi, panel, fan_slots, dan style valid", () => {
+    assert.equal(CATALOG_DB.components.length, 354);
     assert.deepEqual(PERIPHERAL_CATEGORIES, ["monitor"]);
     assert.equal(SETUP_CATEGORIES.length, 9);
     const monitors = CATALOG_DB.components.filter((c) => c.category === "monitor");
     assert.equal(monitors.length, 22);
     const wsGpus = CATALOG_DB.components.filter((c) => c.category === "gpu" && c.specs?.workstation === true);
     assert.equal(wsGpus.length, 8);
+    const legacyGpus = CATALOG_DB.components.filter((c) => c.category === "gpu" && c.market_tier === "legacy");
+    assert.equal(legacyGpus.length, 13);
     const cases = CATALOG_DB.components.filter((c) => c.category === "case");
     assert.equal(cases.length, 26);
 

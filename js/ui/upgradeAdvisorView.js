@@ -12,6 +12,7 @@ import { QUICK_UPGRADE_BUDGETS_IDR, recommendUpgrades } from '../logic/upgradeAd
 import { el, clearEl, createIcon } from './dom.js';
 import { getStrings } from './i18n.js';
 import { formatComponentTitle, formatOptionalPrice } from './format.js';
+import { attachSegmentedThumb } from './effects.js';
 
 let activeKeydownHandler = null;
 let lastTriggerId = null;
@@ -328,6 +329,7 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
     ),
   );
 
+  let syncResThumb = () => {};
   const resButtons = FPS_RESOLUTIONS.map((resKey) =>
     el(
       'button',
@@ -342,13 +344,21 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
           for (const btn of resButtons) {
             btn.setAttribute('aria-pressed', String(btn.id === `upgrade-res-${resKey}`));
           }
+          syncResThumb();
           renderResults(curCfg);
         },
       },
       resKey.toUpperCase(),
     ),
   );
+  const resGroup = el(
+    'div',
+    { className: 'segmented-control', role: 'group', 'aria-label': adv.resolutionLabel },
+    ...resButtons,
+  );
+  syncResThumb = attachSegmentedThumb(resGroup, resButtons);
 
+  let syncPurposeThumb = () => {};
   const purposeButtons = AUTO_BUILD_PURPOSES.map((pKey) =>
     el(
       'button',
@@ -363,12 +373,19 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
           for (const btn of purposeButtons) {
             btn.setAttribute('aria-pressed', String(btn.id === `upgrade-purpose-${pKey}`));
           }
+          syncPurposeThumb();
           renderResults(curCfg);
         },
       },
       s.onboarding?.purposes?.[pKey]?.title || pKey,
     ),
   );
+  const purposeGroup = el(
+    'div',
+    { className: 'segmented-control', role: 'group', 'aria-label': adv.purposeLabel },
+    ...purposeButtons,
+  );
+  syncPurposeThumb = attachSegmentedThumb(purposeGroup, purposeButtons);
 
   const closeBtn = el(
     'button',
@@ -399,13 +416,13 @@ export function renderUpgradeAdvisorView(root, advisorState, callbacks) {
         'div',
         { className: 'advisor-row' },
         el('span', { className: 'field-label' }, adv.resolutionLabel),
-        el('div', { className: 'segmented-control', role: 'group', 'aria-label': adv.resolutionLabel }, ...resButtons),
+        resGroup,
       ),
       el(
         'div',
         { className: 'advisor-row' },
         el('span', { className: 'field-label' }, adv.purposeLabel),
-        el('div', { className: 'segmented-control', role: 'group', 'aria-label': adv.purposeLabel }, ...purposeButtons),
+        purposeGroup,
       ),
     ),
   );

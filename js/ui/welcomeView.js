@@ -1,10 +1,15 @@
 /**
- * Halaman Sambutan (Welcome Stage + 1.5s "Make it yourself" Intro + Button-Free 4-Slide Loop)
- * & Whoosh + Blurred-Background Pop-Up Tab 3 Langkah Pertanyaan Cepat (#onboarding-root)
- * untuk aPart City v3.2 (docs/DESIGN.md Section 10).
+ * Halaman Sambutan Notebook Editorial + Realistic 3D Studio Showcase (aPart City v6.0)
+ * & Whoosh + Blurred-Background Pop-Up Tab 3 Langkah Pertanyaan Cepat (#onboarding-root).
+ *
+ * 4-Band Editorial Homepage Flow:
+ * 1. Rounded Atmospheric Hero (Beat 1 5s calm title hold -> Beat 2 Photorealistic 3D Assembly & Telemetry)
+ * 2. "How aPart City Works" Curved Hardware Flow Diagram (Your Parts -> Studio Engine -> Clickable Outcomes)
+ * 3. Interactive Feature Showcase Carousel (rounded card, prev/next circular arrows, pill pagination)
+ * 4. 4 Featured 1-Click Curated Starter Builds (2x2 asymmetric grid with live catalog IDR/USD totals)
  *
  * - 100% DOM & SVG native (el() + document.createElementNS), zero innerHTML, zero raw hex.
- * - Terhubung penuh dengan token tema css/theme.css (Dark/Light x 4 aksen).
+ * - Terhubung penuh dengan token tema css/theme.css (Dark Graphite / Cool Porcelain Light x 4 aksen).
  * - Menghormati prefers-reduced-motion: reduce & membersihkan seluruh timer di destroyWelcomeView().
  */
 
@@ -15,32 +20,78 @@ import { calculateBuildPriceStats } from './format.js';
 import { createPartVisual } from './partArt.js';
 import {
   ONBOARDING_PURPOSES,
+  ONBOARDING_PRESETS,
   getOnboardingPresetsByPurpose,
 } from './presets.js';
 import { VALID_EXPERIENCES } from './onboarding.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const INTRO_HOLD_MS = 1500;
-const SLIDE_INTERVAL_MS = 3800;
+const INTRO_HOLD_MS = 5000;
+const INTRO_EXIT_MS = 320;
+const PHASE_DURATIONS_MS = [4400, 3800, 4000, 4200];
+
+const WELCOME_ASSETS = Object.freeze({
+  heroRig: './assets/welcome/hero-pc-rig.jpg',
+  cpu: './assets/welcome/part-cpu.jpg',
+  gpu: './assets/welcome/part-gpu.jpg',
+  motherboard: './assets/welcome/part-motherboard.jpg',
+  ramSsd: './assets/welcome/part-ram-ssd.jpg',
+  monitor: './assets/welcome/part-monitor.jpg',
+});
+
+const FEATURED_PRESET_SPECS = Object.freeze([
+  { id: 'gaming-balanced', asset: WELCOME_ASSETS.heroRig, w: 960, h: 720, tint: 1, span: 'wide' },
+  { id: 'editing-balanced', asset: WELCOME_ASSETS.gpu, w: 640, h: 640, tint: 2, span: 'narrow' },
+  { id: 'work-balanced', asset: WELCOME_ASSETS.cpu, w: 640, h: 640, tint: 3, span: 'narrow' },
+  { id: 'gaming-high', asset: WELCOME_ASSETS.monitor, w: 640, h: 640, tint: 4, span: 'wide' },
+]);
+
+const SHOWCASE_VISUALS = Object.freeze({
+  fit: { src: WELCOME_ASSETS.motherboard, w: 640, h: 640, tint: 1 },
+  fps: { src: WELCOME_ASSETS.monitor, w: 640, h: 640, tint: 2 },
+  model3d: { src: WELCOME_ASSETS.heroRig, w: 960, h: 720, tint: 3 },
+  pricing: { src: WELCOME_ASSETS.ramSsd, w: 640, h: 640, tint: 4 },
+});
 
 let activeIntroTimer = null;
-let activeSlideTimer = null;
+let activeExitTimer = null;
+let activePhaseTimer = null;
+let activeScrollCleanup = null;
+let activeStoryRafs = new Set();
 let activePopupKeydownHandler = null;
 let activePopupTransitionTimer = null;
 let lastPopupTriggerId = null;
 
+function cancelStoryRafs() {
+  for (const id of activeStoryRafs) {
+    if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(id);
+    }
+  }
+  activeStoryRafs.clear();
+}
+
 /**
- * Menghentikan seluruh timer Halaman Sambutan (intro 1.5s & loop 4 slide).
+ * Menghentikan seluruh timer, listener, & frame animasi Halaman Sambutan.
  */
 export function destroyWelcomeView() {
   if (activeIntroTimer !== null) {
     clearTimeout(activeIntroTimer);
     activeIntroTimer = null;
   }
-  if (activeSlideTimer !== null) {
-    clearInterval(activeSlideTimer);
-    activeSlideTimer = null;
+  if (activeExitTimer !== null) {
+    clearTimeout(activeExitTimer);
+    activeExitTimer = null;
   }
+  if (activePhaseTimer !== null) {
+    clearTimeout(activePhaseTimer);
+    activePhaseTimer = null;
+  }
+  if (typeof activeScrollCleanup === 'function') {
+    activeScrollCleanup();
+    activeScrollCleanup = null;
+  }
+  cancelStoryRafs();
 }
 
 /**
@@ -91,480 +142,297 @@ function svgEl(tag, attrs = {}, ...children) {
   return node;
 }
 
-/* ==================== 4 Ilustrasi SVG Slideshow (360 x 164) ==================== */
+/* ==================== Unified Continuous Living 3D PC & Morphing Studio Animation (v5.3) ==================== */
 
-function createSlideIllustration(slideId) {
-  const root = svgEl('svg', {
-    class: `welcome-slide-svg welcome-slide-svg--${slideId}`,
-    viewBox: '0 0 360 164',
-    'aria-hidden': 'true',
-    focusable: 'false',
+function animateCounterValue(node, fromVal, toVal, durationMs, formatter) {
+  if (!node) return;
+  if (isReducedMotionPreferred() || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+    node.textContent = formatter(toVal);
+    return;
+  }
+  const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const step = (now) => {
+    if (!node.isConnected) return;
+    const t = Math.min(1, Math.max(0, ((typeof now === 'number' ? now : Date.now()) - start) / durationMs));
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(fromVal + (toVal - fromVal) * eased);
+    node.textContent = formatter(val);
+    if (t < 1) {
+      const rafId = window.requestAnimationFrame(step);
+      activeStoryRafs.add(rafId);
+    }
+  };
+  const rafId = window.requestAnimationFrame(step);
+  activeStoryRafs.add(rafId);
+}
+
+/**
+ * Builds the photorealistic 3D PC studio rig stage with orbiting real 3D parts
+ * for Phase 0 assembly and crisp continuous centerpiece across Phases 1-3.
+ */
+function createLiving3dRig(lang) {
+  const isEn = lang === 'en';
+  const heroImg = el('img', {
+    src: WELCOME_ASSETS.heroRig,
+    alt: isEn ? 'Photorealistic 3D custom desktop PC rig' : 'Model 3D realistis rakitan PC desktop',
+    width: '960',
+    height: '720',
+    fetchpriority: 'high',
+    decoding: 'async',
+    className: 'cinema-rig-photo',
   });
 
-  // Latar kanvas studio dalam ilustrasi
-  root.appendChild(
-    svgEl('rect', {
-      x: '4',
-      y: '4',
-      width: '352',
-      height: '156',
-      rx: '12',
-      fill: 'var(--art-bg)',
-      stroke: 'var(--art-border)',
-      'stroke-width': '1.5',
-    }),
-  );
+  const orbitSpecs = [
+    {
+      cls: 'cinema-orbit-part--mb',
+      src: WELCOME_ASSETS.motherboard,
+      label: 'ATX / mATX',
+      alt: isEn ? '3D motherboard hardware' : 'Komponen 3D motherboard',
+    },
+    {
+      cls: 'cinema-orbit-part--cpu',
+      src: WELCOME_ASSETS.cpu,
+      label: 'CPU AM5',
+      alt: isEn ? '3D desktop processor' : 'Komponen 3D prosesor CPU',
+    },
+    {
+      cls: 'cinema-orbit-part--gpu',
+      src: WELCOME_ASSETS.gpu,
+      label: 'RTX GPU',
+      alt: isEn ? '3D triple-fan graphics card' : 'Komponen 3D kartu grafis GPU',
+    },
+    {
+      cls: 'cinema-orbit-part--ram',
+      src: WELCOME_ASSETS.ramSsd,
+      label: 'DDR5 + NVMe',
+      alt: isEn ? '3D DDR5 RAM and NVMe SSD' : 'Komponen 3D RAM DDR5 dan NVMe SSD',
+    },
+  ];
 
-  if (slideId === 'assemble') {
-    // Casing & Motherboard dengan part CPU, RAM, GPU yang "snap-in"
-    root.appendChild(
-      svgEl(
-        'g',
-        {},
-        svgEl('rect', {
-          x: '56',
-          y: '18',
-          width: '248',
-          height: '128',
-          rx: '10',
-          fill: 'var(--art-metal-dark)',
-          stroke: 'var(--art-metal-highlight)',
-          'stroke-width': '1.6',
-        }),
-        svgEl('rect', {
-          x: '74',
-          y: '28',
-          width: '156',
-          height: '92',
-          rx: '5',
-          fill: 'var(--art-pcb)',
-          stroke: 'var(--art-pcb-trace)',
-          'stroke-width': '1.2',
-        }),
-        svgEl('path', {
-          d: 'M86 106 H156 L168 94 H216 M184 38 V72 L172 84',
-          fill: 'none',
-          stroke: 'var(--art-copper)',
-          'stroke-width': '1.6',
-          opacity: '0.8',
-        }),
-        // PSU shroud bawah
-        svgEl('rect', {
-          x: '74',
-          y: '124',
-          width: '212',
-          height: '14',
-          rx: '3',
-          fill: 'var(--art-metal)',
-        }),
-        // Kipas depan casing
-        svgEl('circle', {
-          cx: '274',
-          cy: '52',
-          r: '16',
-          fill: 'none',
-          stroke: 'var(--art-metal-highlight)',
-          'stroke-width': '2',
-        }),
-        svgEl('circle', {
-          cx: '274',
-          cy: '92',
-          r: '16',
-          fill: 'none',
-          stroke: 'var(--art-metal-highlight)',
-          'stroke-width': '2',
-        }),
-      ),
-    );
-
-    // CPU snap-in
-    root.appendChild(
-      svgEl(
-        'g',
-        { class: 'wsvg-anim-cpu' },
-        svgEl('rect', {
-          x: '106',
-          y: '40',
-          width: '36',
-          height: '36',
-          rx: '4',
-          fill: 'var(--art-metal)',
-          stroke: 'var(--accent)',
-          'stroke-width': '1.8',
-        }),
-        svgEl('rect', {
-          x: '115',
-          y: '49',
-          width: '18',
-          height: '18',
-          rx: '2',
-          fill: 'var(--art-copper)',
-        }),
-      ),
-    );
-
-    // RAM sticks snap-in
-    root.appendChild(
-      svgEl(
-        'g',
-        { class: 'wsvg-anim-ram' },
-        svgEl('rect', {
-          x: '158',
-          y: '38',
-          width: '7',
-          height: '42',
-          rx: '1.5',
-          fill: 'var(--art-metal-highlight)',
-          stroke: 'var(--accent)',
-          'stroke-width': '1.2',
-        }),
-        svgEl('rect', {
-          x: '170',
-          y: '38',
-          width: '7',
-          height: '42',
-          rx: '1.5',
-          fill: 'var(--art-metal-highlight)',
-          stroke: 'var(--accent)',
-          'stroke-width': '1.2',
-        }),
-      ),
-    );
-
-    // GPU dual-fan snap-in
-    root.appendChild(
-      svgEl(
-        'g',
-        { class: 'wsvg-anim-gpu' },
-        svgEl('rect', {
-          x: '86',
-          y: '86',
-          width: '132',
-          height: '26',
-          rx: '4',
-          fill: 'var(--art-metal)',
-          stroke: 'var(--accent)',
-          'stroke-width': '1.8',
-        }),
-        svgEl('circle', {
-          cx: '122',
-          cy: '99',
-          r: '8.5',
-          fill: 'var(--art-metal-dark)',
-          stroke: 'var(--art-ink)',
-          'stroke-width': '1.2',
-        }),
-        svgEl('circle', {
-          cx: '176',
-          cy: '99',
-          r: '8.5',
-          fill: 'var(--art-metal-dark)',
-          stroke: 'var(--art-ink)',
-          'stroke-width': '1.2',
-        }),
-      ),
-    );
-    return root;
-  }
-
-  if (slideId === 'compat') {
-    // 3 baris pemeriksaan kompatibilitas yang menyala berurutan
-    const rows = [
-      { y: 26, label: 'AM5 CPU + B650 Board', tag: 'SOCKET OK', cls: 'wsvg-check-1' },
-      { y: 66, label: 'DDR5-6000 + 2x16GB', tag: 'RAM OK', cls: 'wsvg-check-2' },
-      { y: 106, label: 'GPU 261mm + PSU 750W', tag: 'FIT & WATT OK', cls: 'wsvg-check-3' },
-    ];
-    for (const row of rows) {
-      root.appendChild(
-        svgEl(
-          'g',
-          { class: row.cls },
-          svgEl('rect', {
-            x: '30',
-            y: row.y,
-            width: '300',
-            height: '32',
-            rx: '7',
-            fill: 'var(--art-pcb)',
-            stroke: 'var(--art-border)',
-            'stroke-width': '1.4',
-          }),
-          svgEl('circle', {
-            cx: '50',
-            cy: row.y + 16,
-            r: '9',
-            fill: 'var(--airflow-great)',
-          }),
-          svgEl('polyline', {
-            points: `${45.5} ${row.y + 16.2} ${48.8} ${row.y + 19.5} ${55} ${row.y + 12.8}`,
-            fill: 'none',
-            stroke: 'var(--bg-page)',
-            'stroke-width': '2.2',
-            'stroke-linecap': 'round',
-            'stroke-linejoin': 'round',
-          }),
-          svgEl(
-            'text',
-            {
-              x: '68',
-              y: row.y + 20,
-              fill: 'var(--art-screen-ink)',
-              'font-family': 'var(--font-mono)',
-              'font-size': '11.5',
-              'font-weight': '700',
-            },
-            row.label,
-          ),
-          svgEl(
-            'text',
-            {
-              x: '316',
-              y: row.y + 20,
-              'text-anchor': 'end',
-              fill: 'var(--art-screen-accent)',
-              'font-family': 'var(--font-mono)',
-              'font-size': '10',
-              'font-weight': '700',
-            },
-            row.tag,
-          ),
-        ),
-      );
-    }
-    return root;
-  }
-
-  if (slideId === 'fps') {
-    // Gauge FPS di kiri + bar 1080p / 1440p / 4K di kanan
-    root.appendChild(
-      svgEl(
-        'g',
-        {},
-        svgEl('path', {
-          d: 'M 42 118 A 56 56 0 0 1 154 118',
-          fill: 'none',
-          stroke: 'var(--art-metal)',
-          'stroke-width': '10',
-          'stroke-linecap': 'round',
-        }),
-        svgEl('path', {
-          d: 'M 42 118 A 56 56 0 0 1 142 84',
-          fill: 'none',
-          stroke: 'var(--accent)',
-          'stroke-width': '10',
-          'stroke-linecap': 'round',
-        }),
-        svgEl(
-          'g',
-          { class: 'wsvg-fps-needle' },
-          svgEl('line', {
-            x1: '98',
-            y1: '118',
-            x2: '136',
-            y2: '82',
-            stroke: 'var(--art-copper)',
-            'stroke-width': '3.5',
-            'stroke-linecap': 'round',
-          }),
-          svgEl('circle', {
-            cx: '98',
-            cy: '118',
-            r: '5.5',
-            fill: 'var(--art-ink)',
-          }),
-        ),
-        svgEl(
-          'text',
-          {
-            x: '98',
-            y: '142',
-            'text-anchor': 'middle',
-            fill: 'var(--art-ink)',
-            'font-family': 'var(--font-mono)',
-            'font-size': '13',
-            'font-weight': '800',
-          },
-          '165+ FPS',
-        ),
-      ),
-    );
-
-    const bars = [
-      { y: 34, label: '1080p', w: 126, cls: 'wsvg-bar-1' },
-      { y: 74, label: '1440p', w: 98, cls: 'wsvg-bar-2' },
-      { y: 114, label: '4K', w: 68, cls: 'wsvg-bar-3' },
-    ];
-    for (const bar of bars) {
-      root.appendChild(
-        svgEl(
-          'g',
-          {},
-          svgEl(
-            'text',
-            {
-              x: '182',
-              y: bar.y + 11,
-              fill: 'var(--art-ink)',
-              'font-family': 'var(--font-mono)',
-              'font-size': '10.5',
-              'font-weight': '700',
-            },
-            bar.label,
-          ),
-          svgEl('rect', {
-            x: '226',
-            y: bar.y,
-            width: '104',
-            height: '14',
-            rx: '7',
-            fill: 'var(--art-metal-dark)',
-          }),
-          svgEl('rect', {
-            class: bar.cls,
-            x: '226',
-            y: bar.y,
-            width: String(Math.min(104, bar.w)),
-            height: '14',
-            rx: '7',
-            fill: 'var(--accent)',
-          }),
-        ),
-      );
-    }
-    return root;
-  }
-
-  // Slide 4: price (Kartu referensi harga IDR & tombol marketplace)
-  root.appendChild(
-    svgEl(
-      'g',
-      {},
-      svgEl('rect', {
-        x: '32',
-        y: '24',
-        width: '296',
-        height: '76',
-        rx: '9',
-        fill: 'var(--art-pcb)',
-        stroke: 'var(--art-border)',
-        'stroke-width': '1.5',
+  const orbitParts = orbitSpecs.map((item) =>
+    el(
+      'figure',
+      { className: `cinema-orbit-part ${item.cls}`, 'aria-hidden': 'true' },
+      el('img', {
+        src: item.src,
+        alt: '',
+        width: '640',
+        height: '640',
+        decoding: 'async',
+        className: 'cinema-orbit-img',
       }),
-      svgEl(
-        'text',
-        {
-          x: '48',
-          y: '46',
-          fill: 'var(--art-screen-copper)',
-          'font-family': 'var(--font-mono)',
-          'font-size': '10.5',
-          'font-weight': '700',
-        },
-        'MARKETPLACE PRICING',
-      ),
-      svgEl(
-        'text',
-        {
-          class: 'wsvg-price-total',
-          x: '48',
-          y: '74',
-          fill: 'var(--art-screen-ink)',
-          'font-family': 'var(--font-display)',
-          'font-size': '22',
-          'font-weight': '800',
-        },
-        'Rp 24.850.000',
-      ),
-      svgEl('rect', {
-        x: '48',
-        y: '84',
-        width: '264',
-        height: '6',
-        rx: '3',
-        fill: 'var(--art-metal-dark)',
-      }),
-      svgEl('rect', {
-        class: 'wsvg-price-meter',
-        x: '48',
-        y: '84',
-        width: '198',
-        height: '6',
-        rx: '3',
-        fill: 'var(--art-screen-copper)',
-      }),
-      // 3 chip marketplace bawah
-      svgEl('rect', {
-        x: '32',
-        y: '114',
-        width: '92',
-        height: '26',
-        rx: '6',
-        fill: 'var(--shop-tokopedia-bg)',
-        stroke: 'var(--shop-tokopedia-border)',
-        'stroke-width': '1.3',
-      }),
-      svgEl(
-        'text',
-        {
-          x: '78',
-          y: '131',
-          'text-anchor': 'middle',
-          fill: 'var(--shop-tokopedia-text)',
-          'font-family': 'var(--font-sans)',
-          'font-size': '11',
-          'font-weight': '700',
-        },
-        'Tokopedia',
-      ),
-      svgEl('rect', {
-        x: '134',
-        y: '114',
-        width: '92',
-        height: '26',
-        rx: '6',
-        fill: 'var(--shop-shopee-bg)',
-        stroke: 'var(--shop-shopee-border)',
-        'stroke-width': '1.3',
-      }),
-      svgEl(
-        'text',
-        {
-          x: '180',
-          y: '131',
-          'text-anchor': 'middle',
-          fill: 'var(--shop-shopee-text)',
-          'font-family': 'var(--font-sans)',
-          'font-size': '11',
-          'font-weight': '700',
-        },
-        'Shopee',
-      ),
-      svgEl('rect', {
-        x: '236',
-        y: '114',
-        width: '92',
-        height: '26',
-        rx: '6',
-        fill: 'var(--shop-blibli-bg)',
-        stroke: 'var(--shop-blibli-border)',
-        'stroke-width': '1.3',
-      }),
-      svgEl(
-        'text',
-        {
-          x: '282',
-          y: '131',
-          'text-anchor': 'middle',
-          fill: 'var(--shop-blibli-text)',
-          'font-family': 'var(--font-sans)',
-          'font-size': '11',
-          'font-weight': '700',
-        },
-        'Blibli',
-      ),
+      el('figcaption', { className: 'cinema-orbit-tag mono' }, item.label),
     ),
   );
 
-  return root;
+  const monitorChip = el(
+    'figure',
+    { className: 'cinema-monitor-badge', 'aria-hidden': 'true' },
+    el('img', {
+      src: WELCOME_ASSETS.monitor,
+      alt: '',
+      width: '640',
+      height: '640',
+      loading: 'lazy',
+      decoding: 'async',
+      className: 'cinema-monitor-badge-img',
+    }),
+    el('figcaption', { className: 'cinema-monitor-badge-tag mono' }, '1440P · 180 HZ'),
+  );
+
+  const rig = el(
+    'div',
+    { className: 'cinema-3d-vitrine' },
+    el('div', { className: 'cinema-vitrine-frame' }, heroImg),
+    ...orbitParts,
+    monitorChip,
+  );
+
+  const partStrip = el(
+    'div',
+    { className: 'cinema-parts-strip' },
+    el('span', { className: 'cinema-part-pill cinema-part-pill--copper', style: '--stagger: 200ms' }, 'CPU AM5'),
+    el('span', { className: 'cinema-part-pill cinema-part-pill--teal', style: '--stagger: 340ms' }, 'DDR5 32GB'),
+    el('span', { className: 'cinema-part-pill cinema-part-pill--cobalt', style: '--stagger: 480ms' }, 'RTX 5070'),
+    el('span', { className: 'cinema-part-pill cinema-part-pill--emerald', style: '--stagger: 620ms' }, '750W PSU'),
+  );
+
+  return { rig, partStrip };
+}
+
+/**
+ * Builds the morphing Studio Panel content for Phases 1 (Fit Check), 2 (All-Purpose Power), and 3 (Live Price).
+ */
+function createStudioPanelContent(phaseIndex, lang) {
+  const isEn = lang === 'en';
+  cancelStoryRafs();
+
+  if (phaseIndex === 1) {
+    const checks = [
+      { label: 'CPU + MB', val: 'AM5 Socket', delay: '60ms' },
+      { label: 'MEMORY', val: 'DDR5-6000 Dual', delay: '180ms' },
+      { label: 'GPU FIT', val: '305 <= 360mm', delay: '300ms' },
+      { label: 'POWER', val: '750W >= 480W', delay: '420ms' },
+    ];
+
+    return el(
+      'div',
+      { className: 'cinema-panel-body cinema-panel-body--compat' },
+      el(
+        'div',
+        { className: 'cinema-panel-head' },
+        el('span', { className: 'cinema-panel-kicker' }, isEn ? '13-RULE CHECK' : 'CEK 13 ATURAN'),
+        el('span', { className: 'cinema-panel-status cinema-panel-status--ok' }, isEn ? '0 CONFLICTS' : '0 KONFLIK'),
+      ),
+      el(
+        'div',
+        { className: 'cinema-compat-grid' },
+        checks.map((c) =>
+          el(
+            'div',
+            { className: 'cinema-compat-tile', style: `--stagger: ${c.delay}` },
+            el(
+              'div',
+              { className: 'cinema-compat-copy' },
+              el('span', { className: 'cinema-compat-label' }, c.label),
+              el('span', { className: 'cinema-compat-val' }, c.val),
+            ),
+            el('span', { className: 'cinema-compat-seal', 'aria-hidden': 'true' }, createIcon('checkPlain', 13)),
+          ),
+        ),
+      ),
+      el(
+        'div',
+        { className: 'cinema-compat-meter', 'aria-hidden': 'true' },
+        el('div', { className: 'cinema-compat-meter-fill' }),
+      ),
+    );
+  }
+
+  if (phaseIndex === 2) {
+    const metrics = [
+      {
+        title: 'Valorant',
+        val: 312,
+        fmt: (v) => `${v} FPS`,
+        width: '96%',
+        tone: 'sky',
+        delay: '60ms',
+        hasHz: true,
+      },
+      {
+        title: 'Cyberpunk 2077',
+        val: 104,
+        fmt: (v) => `${v} FPS`,
+        width: '62%',
+        tone: 'cobalt',
+        delay: '180ms',
+        hasHz: true,
+      },
+      {
+        title: isEn ? '4K Video Render' : 'Render Video 4K',
+        val: 94,
+        fmt: (v) => `${v}%`,
+        width: '94%',
+        tone: 'emerald',
+        delay: '300ms',
+        hasHz: false,
+      },
+      {
+        title: isEn ? 'Multi-Core Work' : 'Coding & Multitask',
+        val: 92,
+        fmt: (v) => `${v}%`,
+        width: '92%',
+        tone: 'copper',
+        delay: '420ms',
+        hasHz: false,
+      },
+    ];
+
+    const rows = metrics.map((m) => {
+      const numEl = el('span', { className: 'cinema-perf-num tabular-nums' }, m.fmt(m.val));
+      animateCounterValue(numEl, 0, m.val, 920, m.fmt);
+      return el(
+        'div',
+        { className: 'cinema-perf-row' },
+        el(
+          'div',
+          { className: 'cinema-perf-head' },
+          el('span', { className: 'cinema-perf-name' }, m.title),
+          numEl,
+        ),
+        el(
+          'div',
+          { className: 'cinema-perf-track', 'aria-hidden': 'true' },
+          el('div', {
+            className: `cinema-perf-fill cinema-perf-fill--${m.tone}`,
+            style: `--target-w: ${m.width}; --stagger: ${m.delay}`,
+          }),
+          m.hasHz ? el('span', { className: 'cinema-perf-hz-line' }) : null,
+        ),
+      );
+    });
+
+    return el(
+      'div',
+      { className: 'cinema-panel-body cinema-panel-body--perf' },
+      el(
+        'div',
+        { className: 'cinema-panel-head' },
+        el('span', { className: 'cinema-panel-kicker' }, isEn ? 'PLAY · CREATE · WORK' : 'GAME · RENDER · KERJA'),
+        el('span', { className: 'cinema-panel-status' }, '1440P · 180 HZ'),
+      ),
+      el('div', { className: 'cinema-perf-list' }, ...rows),
+    );
+  }
+
+  // Phase 3: Live Indonesian Marketplace Tally
+  const chips = [
+    { name: 'RTX 5070', price: 'Rp 16,5 jt', delay: '60ms' },
+    { name: 'Ryzen 5 7600', price: 'Rp 3,1 jt', delay: '160ms' },
+    { name: '32GB DDR5', price: 'Rp 7,9 jt', delay: '260ms' },
+    { name: 'NVMe 1TB', price: 'Rp 2,4 jt', delay: '360ms' },
+  ];
+  const totalEl = el('span', { className: 'cinema-price-total-num' }, 'Rp 29.900.000');
+  animateCounterValue(totalEl, 8500000, 29900000, 980, (v) =>
+    `Rp ${v.toLocaleString('id-ID')}`,
+  );
+
+  return el(
+    'div',
+    { className: 'cinema-panel-body cinema-panel-body--price' },
+    el(
+      'div',
+      { className: 'cinema-panel-head' },
+      el('span', { className: 'cinema-panel-kicker' }, isEn ? 'MARKETPLACE IDR' : 'HARGA MARKETPLACE'),
+      el('span', { className: 'cinema-panel-status' }, 'IDR · USD FX'),
+    ),
+    el(
+      'div',
+      { className: 'cinema-price-chips' },
+      chips.map((ch) =>
+        el(
+          'div',
+          { className: 'cinema-price-chip', style: `--stagger: ${ch.delay}` },
+          el('span', { className: 'cinema-price-chip-name' }, ch.name),
+          el('span', { className: 'cinema-price-chip-val' }, ch.price),
+        ),
+      ),
+    ),
+    el(
+      'div',
+      { className: 'cinema-price-total-card' },
+      el('span', { className: 'cinema-price-total-label' }, isEn ? 'Estimated Total' : 'Total Estimasi'),
+      totalEl,
+    ),
+    el(
+      'div',
+      { className: 'cinema-stores-row' },
+      el('span', { className: 'cinema-store-pill cinema-store-pill--tokopedia', style: '--stagger: 200ms' }, 'Tokopedia'),
+      el('span', { className: 'cinema-store-pill cinema-store-pill--shopee', style: '--stagger: 320ms' }, 'Shopee'),
+      el('span', { className: 'cinema-store-pill cinema-store-pill--blibli', style: '--stagger: 440ms' }, 'Blibli'),
+    ),
+  );
 }
 
 /* ==================== 6 Ilustrasi SVG Kartu Pertanyaan (180 x 96) ==================== */
@@ -835,138 +703,487 @@ function createPurposeSvg(purpose) {
   return root;
 }
 
+/* ==================== Band 2: Curved Hardware Flow Diagram (Notebook Editorial) ==================== */
+
+function createFlowConnectorSvg(side) {
+  const svg = svgEl('svg', {
+    class: `welcome-flow-connector welcome-flow-connector--${side}`,
+    viewBox: '0 0 96 280',
+    preserveAspectRatio: 'none',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+
+  const paths =
+    side === 'left'
+      ? [
+          'M 0 36 C 48 36, 48 140, 96 140',
+          'M 0 105 C 48 105, 48 140, 96 140',
+          'M 0 175 C 48 175, 48 140, 96 140',
+          'M 0 244 C 48 244, 48 140, 96 140',
+        ]
+      : [
+          'M 0 140 C 48 140, 48 54, 96 54',
+          'M 0 140 C 48 140, 48 140, 96 140',
+          'M 0 140 C 48 140, 48 226, 96 226',
+        ];
+
+  for (const d of paths) {
+    svg.appendChild(
+      svgEl('path', {
+        d,
+        fill: 'none',
+        stroke: 'var(--welcome-flow-arc)',
+        'stroke-width': '1.6',
+        'stroke-linecap': 'round',
+      }),
+    );
+  }
+  return svg;
+}
+
+function createFlowBand({
+  w,
+  pickedCount,
+  onStartOnboarding,
+  onGoBuilder,
+  onSwitchWindow,
+}) {
+  const inputVisuals = [
+    WELCOME_ASSETS.cpu,
+    WELCOME_ASSETS.gpu,
+    WELCOME_ASSETS.ramSsd,
+    WELCOME_ASSETS.monitor,
+  ];
+  const inputLabels = Array.isArray(w.flowInputs) ? w.flowInputs : [];
+  const outputSpecs = Array.isArray(w.flowOutputs) ? w.flowOutputs : [];
+
+  const inputsCol = el(
+    'div',
+    { className: 'welcome-flow-col welcome-flow-col--inputs' },
+    el('span', { className: 'welcome-flow-col-label mono' }, w.flowInputsLabel),
+    el(
+      'div',
+      { className: 'welcome-flow-stack' },
+      inputLabels.map((label, idx) =>
+        el(
+          'div',
+          { className: 'welcome-flow-input-pill' },
+          el('img', {
+            src: inputVisuals[idx] || WELCOME_ASSETS.cpu,
+            alt: '',
+            width: '640',
+            height: '640',
+            loading: 'lazy',
+            decoding: 'async',
+            className: 'welcome-flow-thumb',
+          }),
+          el('span', { className: 'welcome-flow-pill-text' }, label),
+        ),
+      ),
+    ),
+  );
+
+  const hubCol = el(
+    'div',
+    { className: 'welcome-flow-hub' },
+    el(
+      'div',
+      { className: 'welcome-flow-hub-frame' },
+      el('img', {
+        src: WELCOME_ASSETS.heroRig,
+        alt: '',
+        width: '960',
+        height: '720',
+        loading: 'lazy',
+        decoding: 'async',
+        className: 'welcome-flow-hub-img',
+      }),
+    ),
+    el('div', { className: 'welcome-flow-hub-title' }, w.flowEngineLabel),
+    el('div', { className: 'welcome-flow-hub-sub mono' }, w.flowEngineSub),
+  );
+
+  const outputsCol = el(
+    'div',
+    { className: 'welcome-flow-col welcome-flow-col--outputs' },
+    el('span', { className: 'welcome-flow-col-label mono' }, w.flowOutputsLabel),
+    el(
+      'div',
+      { className: 'welcome-flow-stack' },
+      outputSpecs.map((item) => {
+        const iconName =
+          item.id === 'fps' ? 'fpsMeter' : item.id === 'monitor' ? 'monitor' : 'check';
+        return el(
+          'button',
+          {
+            id: `btn-welcome-flow-${item.id}`,
+            type: 'button',
+            className: 'welcome-flow-output-btn',
+            onClick: () => {
+              if (item.id === 'monitor' && typeof onSwitchWindow === 'function') {
+                onSwitchWindow('monitor');
+              } else if (item.id === 'fps') {
+                if (pickedCount > 0 && typeof onSwitchWindow === 'function') {
+                  onSwitchWindow('fps');
+                } else {
+                  onStartOnboarding();
+                }
+              } else {
+                onGoBuilder();
+              }
+            },
+          },
+          el('span', { className: 'welcome-flow-output-icon', 'aria-hidden': 'true' }, createIcon(iconName, 17)),
+          el(
+            'span',
+            { className: 'welcome-flow-output-copy' },
+            el('span', { className: 'welcome-flow-output-title' }, item.title),
+            el('span', { className: 'welcome-flow-output-sub' }, item.sub),
+          ),
+          el('span', { className: 'welcome-flow-output-arrow', 'aria-hidden': 'true' }, createIcon('arrowRight', 15)),
+        );
+      }),
+    ),
+  );
+
+  return el(
+    'section',
+    { className: 'welcome-band welcome-flow-band', 'aria-labelledby': 'welcome-flow-heading' },
+    el(
+      'header',
+      { className: 'welcome-band-head' },
+      el(
+        'h2',
+        { id: 'welcome-flow-heading', className: 'welcome-band-title' },
+        w.flowHeadingPrefix,
+        el('em', { className: 'welcome-serif-accent' }, w.flowHeadingAccent),
+      ),
+    ),
+    el(
+      'div',
+      { className: 'welcome-flow-diagram' },
+      inputsCol,
+      createFlowConnectorSvg('left'),
+      hubCol,
+      createFlowConnectorSvg('right'),
+      outputsCol,
+    ),
+  );
+}
+
+/* ==================== Band 3: Interactive Feature Showcase Carousel (Notebook Editorial) ==================== */
+
+function createFeatureCarouselBand({
+  w,
+  onGoBuilder,
+  onSwitchWindow,
+  onOpenAutoBuilder,
+}) {
+  const items = Array.isArray(w.showcaseItems) ? w.showcaseItems : [];
+  if (items.length === 0) return null;
+
+  let activeIdx = 0;
+
+  const cardEl = el('div', {
+    className: 'welcome-carousel-card',
+    dataset: { tint: '1' },
+    'aria-live': 'polite',
+  });
+  const dotsWrap = el('div', { className: 'welcome-carousel-dots', role: 'tablist' });
+  const counterEl = el('span', { className: 'welcome-carousel-counter mono tabular-nums' }, `1 / ${items.length}`);
+
+  function triggerSlideAction(actionKey) {
+    if (actionKey === 'monitor' && typeof onSwitchWindow === 'function') {
+      onSwitchWindow('monitor');
+      return;
+    }
+    if (actionKey === 'autobuilder' && typeof onOpenAutoBuilder === 'function') {
+      onOpenAutoBuilder();
+      return;
+    }
+    onGoBuilder();
+  }
+
+  function renderSlide() {
+    const item = items[activeIdx] || items[0];
+    const visual = SHOWCASE_VISUALS[item.id] || SHOWCASE_VISUALS.fit;
+    cardEl.dataset.tint = String(visual.tint);
+    clearEl(cardEl);
+
+    cardEl.append(
+      el(
+        'div',
+        { className: 'welcome-carousel-media' },
+        el('img', {
+          src: visual.src,
+          alt: item.title,
+          width: String(visual.w),
+          height: String(visual.h),
+          loading: 'lazy',
+          decoding: 'async',
+          className: 'welcome-carousel-img',
+        }),
+      ),
+      el(
+        'div',
+        { className: 'welcome-carousel-copy' },
+        el('span', { className: 'welcome-carousel-tag mono' }, item.tag),
+        el('h3', { className: 'welcome-carousel-title' }, item.title),
+        el('p', { className: 'welcome-carousel-desc' }, item.desc),
+        el(
+          'button',
+          {
+            id: `btn-welcome-carousel-cta-${item.id}`,
+            type: 'button',
+            className: 'btn btn-accent-outline welcome-carousel-cta',
+            onClick: () => triggerSlideAction(item.action),
+          },
+          item.ctaLabel,
+          createIcon('arrowRight', 15),
+        ),
+      ),
+    );
+
+    cardEl.classList.remove('is-swapping');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('is-swapping');
+
+    counterEl.textContent = `${activeIdx + 1} / ${items.length}`;
+
+    clearEl(dotsWrap);
+    items.forEach((sl, idx) => {
+      const isCurrent = idx === activeIdx;
+      dotsWrap.appendChild(
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            className: isCurrent
+              ? 'welcome-carousel-dot welcome-carousel-dot--active'
+              : 'welcome-carousel-dot',
+            'aria-selected': String(isCurrent),
+            'aria-label': w.showcaseDotAria(idx + 1, sl.title),
+            onClick: () => {
+              if (activeIdx !== idx) {
+                activeIdx = idx;
+                renderSlide();
+              }
+            },
+          },
+          el('span', { className: 'welcome-carousel-dot-pill', 'aria-hidden': 'true' }),
+        ),
+      );
+    });
+  }
+
+  function stepSlide(delta) {
+    activeIdx = (activeIdx + delta + items.length) % items.length;
+    renderSlide();
+  }
+
+  const prevBtn = el(
+    'button',
+    {
+      id: 'btn-welcome-carousel-prev',
+      type: 'button',
+      className: 'welcome-carousel-nav-btn welcome-carousel-nav-btn--prev',
+      'aria-label': w.showcasePrevAria,
+      onClick: () => stepSlide(-1),
+    },
+    createIcon('arrowLeft', 18),
+  );
+
+  const nextBtn = el(
+    'button',
+    {
+      id: 'btn-welcome-carousel-next',
+      type: 'button',
+      className: 'welcome-carousel-nav-btn welcome-carousel-nav-btn--next',
+      'aria-label': w.showcaseNextAria,
+      onClick: () => stepSlide(1),
+    },
+    createIcon('arrowRight', 18),
+  );
+
+  const stageWrap = el(
+    'div',
+    {
+      className: 'welcome-carousel-stage',
+      onKeydown: (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepSlide(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepSlide(1);
+        }
+      },
+    },
+    prevBtn,
+    cardEl,
+    nextBtn,
+  );
+
+  renderSlide();
+
+  return el(
+    'section',
+    { className: 'welcome-band welcome-showcase-band', 'aria-labelledby': 'welcome-showcase-heading' },
+    el(
+      'header',
+      { className: 'welcome-band-head' },
+      el(
+        'h2',
+        { id: 'welcome-showcase-heading', className: 'welcome-band-title' },
+        w.showcaseHeadingPrefix,
+        el('em', { className: 'welcome-serif-accent' }, w.showcaseHeadingAccent),
+      ),
+    ),
+    stageWrap,
+    el('div', { className: 'welcome-carousel-footer' }, dotsWrap, counterEl),
+  );
+}
+
+/* ==================== Band 4: 4 Featured 1-Click Starter Builds (2x2 Asymmetric Grid) ==================== */
+
+function createFeaturedBuildsBand({
+  s,
+  w,
+  prefs,
+  db,
+  componentsById,
+  onApplyFeaturedPreset,
+  onGoBuilder,
+}) {
+  const effectivePriceMode = prefs.priceMode === 'off' ? 'idr' : prefs.priceMode;
+  const presetMap = new Map(ONBOARDING_PRESETS.map((p) => [p.id, p]));
+
+  const cards = FEATURED_PRESET_SPECS.map((spec) => {
+    const preset = presetMap.get(spec.id);
+    if (!preset) return null;
+
+    const titleText = preset.title[prefs.lang] || preset.title.id;
+    const descText = preset.desc[prefs.lang] || preset.desc.id;
+    const highlightText = preset.highlight[prefs.lang] || preset.highlight.id;
+    const purposeCopy = s.onboarding?.purposes?.[preset.purpose];
+    const tierLabel = s.onboarding?.tiers?.[preset.tier] || preset.tier;
+    const priceStats =
+      componentsById && componentsById.size > 0
+        ? calculateBuildPriceStats(preset.build, componentsById, effectivePriceMode, prefs.lang)
+        : { hasPrices: false, formattedTotal: null };
+    const power = db ? estimatePower(preset.build, db) : { estimated_w: 0 };
+
+    return el(
+      'article',
+      {
+        className: `welcome-featured-card welcome-featured-card--${spec.span}`,
+        dataset: { tint: String(spec.tint) },
+      },
+      el(
+        'div',
+        { className: 'welcome-featured-media' },
+        el('img', {
+          src: spec.asset,
+          alt: titleText,
+          width: String(spec.w),
+          height: String(spec.h),
+          loading: 'lazy',
+          decoding: 'async',
+          className: 'welcome-featured-img',
+        }),
+      ),
+      el(
+        'div',
+        { className: 'welcome-featured-body' },
+        el(
+          'div',
+          { className: 'welcome-featured-meta' },
+          el(
+            'span',
+            { className: 'welcome-featured-pill' },
+            `${purposeCopy ? purposeCopy.title : preset.purpose} · ${tierLabel}`,
+          ),
+          power.estimated_w > 0
+            ? el('span', { className: 'welcome-featured-watts mono' }, `~${power.estimated_w} W`)
+            : null,
+        ),
+        el('h3', { className: 'welcome-featured-title' }, titleText),
+        el('p', { className: 'welcome-featured-spec mono' }, descText),
+        el('p', { className: 'welcome-featured-highlight' }, highlightText),
+        el(
+          'div',
+          { className: 'welcome-featured-foot' },
+          priceStats.hasPrices
+            ? el('span', { className: 'welcome-featured-price mono tabular-nums' }, priceStats.formattedTotal)
+            : el('span', { className: 'welcome-featured-price mono' }, ''),
+          el(
+            'button',
+            {
+              id: `btn-welcome-featured-${preset.id}`,
+              type: 'button',
+              className: 'btn btn-accent-outline welcome-featured-btn',
+              onClick: () => {
+                if (typeof onApplyFeaturedPreset === 'function') {
+                  onApplyFeaturedPreset(preset);
+                } else {
+                  onGoBuilder();
+                }
+              },
+            },
+            w.featuredLoadBtn,
+            createIcon('arrowRight', 15),
+          ),
+        ),
+      ),
+    );
+  }).filter(Boolean);
+
+  return el(
+    'section',
+    {
+      className: 'welcome-band welcome-featured-band',
+      'aria-labelledby': 'welcome-featured-heading',
+    },
+    el(
+      'header',
+      { className: 'welcome-band-head' },
+      el(
+        'h2',
+        { id: 'welcome-featured-heading', className: 'welcome-band-title' },
+        w.featuredHeadingPrefix,
+        el('em', { className: 'welcome-serif-accent' }, w.featuredHeadingAccent),
+      ),
+      el('p', { className: 'welcome-band-sub' }, w.featuredSub),
+    ),
+    el('div', { className: 'welcome-featured-grid', 'aria-label': w.featuredAria }, ...cards),
+  );
+}
+
 /* ==================== 1. Welcome Stage (activeWindow === 'welcome') ==================== */
 
 export function createWelcomeView({
   prefs,
+  db = null,
+  componentsById = null,
   pickedCount = 0,
   onStartOnboarding,
   onGoBuilder,
   onKeepCurrentBuild,
+  onSwitchWindow,
+  onApplyFeaturedPreset,
+  onOpenAutoBuilder,
 }) {
   destroyWelcomeView();
 
   const s = getStrings(prefs.lang);
   const w = s.welcome;
   const slides = Array.isArray(w.slides) ? w.slides : [];
+  const reducedMotion = isReducedMotionPreferred();
 
-  const showcaseSection = el('section', {
-    className: 'welcome-showcase welcome-rise-4',
-    'aria-label': w.slideshowAria,
-  });
-
-  function mountSlideshowLoop(startIndex) {
-    let currentIndex = startIndex;
-
-    function drawSlide(restoreFocusIdx = null) {
-      const slide = slides[currentIndex] || slides[0];
-      if (!slide) return;
-
-      clearEl(showcaseSection);
-
-      const stage = el(
-        'div',
-        { className: 'welcome-showcase-stage' },
-        el('div', { className: 'welcome-slide-visual' }, createSlideIllustration(slide.id)),
-        el(
-          'div',
-          { className: 'welcome-slide-copy', 'aria-live': 'polite' },
-          el('span', { className: 'welcome-slide-count mono' }, `0${currentIndex + 1} / 0${slides.length}`),
-          el('h2', { className: 'welcome-slide-title' }, slide.title),
-          el('p', { className: 'welcome-slide-caption' }, slide.caption),
-        ),
-      );
-
-      // 4 progress-fill dots only (Prev/Next/Pause removed per R-37 recorded owner override)
-      const dotsBar = el(
-        'div',
-        { className: 'welcome-dots-bar', role: 'group', 'aria-label': w.slideshowAria },
-        slides.map((sl, dIdx) =>
-          el(
-            'button',
-            {
-              id: `welcome-slide-dot-${dIdx}`,
-              type: 'button',
-              className: dIdx === currentIndex ? 'welcome-dot-btn welcome-dot-btn--active' : 'welcome-dot-btn',
-              'aria-label': w.slideDotAria(dIdx + 1, sl.title),
-              'aria-pressed': String(dIdx === currentIndex),
-              onClick: () => {
-                currentIndex = dIdx;
-                drawSlide(dIdx);
-                restartLoop();
-              },
-            },
-            el(
-              'span',
-              { className: 'welcome-dot-track', 'aria-hidden': 'true' },
-              el('span', { className: 'welcome-dot-fill' }),
-            ),
-          ),
-        ),
-      );
-
-      showcaseSection.append(stage, dotsBar);
-
-      if (typeof restoreFocusIdx === 'number') {
-        const dotEl = showcaseSection.querySelector(`#welcome-slide-dot-${restoreFocusIdx}`);
-        if (dotEl && typeof dotEl.focus === 'function') {
-          dotEl.focus({ preventScroll: true });
-        }
-      }
-    }
-
-    function restartLoop() {
-      if (activeSlideTimer !== null) {
-        clearInterval(activeSlideTimer);
-        activeSlideTimer = null;
-      }
-      if (isReducedMotionPreferred() || slides.length <= 1) return;
-      activeSlideTimer = window.setInterval(() => {
-        if (!showcaseSection.isConnected) {
-          destroyWelcomeView();
-          return;
-        }
-        if (document.hidden) return;
-        currentIndex = (currentIndex + 1) % slides.length;
-        drawSlide(null);
-      }, SLIDE_INTERVAL_MS);
-    }
-
-    showcaseSection.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        currentIndex = ((currentIndex - 1) % slides.length + slides.length) % slides.length;
-        drawSlide(currentIndex);
-        restartLoop();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        currentIndex = (currentIndex + 1) % slides.length;
-        drawSlide(currentIndex);
-        restartLoop();
-      }
-    });
-
-    drawSlide(null);
-    restartLoop();
-  }
-
-  if (isReducedMotionPreferred()) {
-    mountSlideshowLoop(0);
-  } else {
-    showcaseSection.appendChild(
-      el(
-        'div',
-        { className: 'welcome-intro-splash' },
-        el('p', { className: 'welcome-intro-note' }, w.introNote),
-        el('span', { className: 'welcome-intro-rule', 'aria-hidden': 'true' }),
-      ),
-    );
-    activeIntroTimer = window.setTimeout(() => {
-      activeIntroTimer = null;
-      if (!showcaseSection.isConnected) return;
-      mountSlideshowLoop(0);
-    }, INTRO_HOLD_MS);
-  }
+  let currentPhase = 0;
+  let inCinema = reducedMotion;
 
   const secondaryBtn =
     pickedCount > 0
@@ -993,7 +1210,7 @@ export function createWelcomeView({
 
   const ctaRow = el(
     'div',
-    { className: 'welcome-cta-row welcome-rise-3' },
+    { className: 'welcome-cta-row' },
     el(
       'button',
       {
@@ -1008,26 +1225,207 @@ export function createWelcomeView({
     secondaryBtn,
   );
 
-  const stageCard = el(
+  // Beat 1: Pure calm atmospheric editorial title (5s hold, mixed Plus Jakarta Sans + Instrument Serif italic)
+  const introBlock = el(
     'div',
-    { className: 'welcome-stage-card' },
+    { className: 'welcome-intro-beat' },
     el(
-      'div',
-      { className: 'welcome-hero-copy' },
-      el('p', { className: 'welcome-lead welcome-rise-1' }, w.lead),
-      el(
-        'h1',
-        { id: 'welcome-heading', className: 'welcome-headline welcome-rise-2' },
-        w.headlinePrefix,
-        el('span', { className: 'welcome-accent-word' }, w.headlineAccent),
-      ),
-      el('p', { className: 'welcome-subtitle welcome-rise-2' }, w.subtitle),
-      ctaRow,
+      'h1',
+      { id: 'welcome-heading', className: 'welcome-headline' },
+      w.headlinePrefix,
+      el('em', { className: 'welcome-serif-accent welcome-accent-word' }, w.headlineAccent),
     ),
-    showcaseSection,
+    w.subtitle ? el('p', { className: 'welcome-subtitle' }, w.subtitle) : null,
   );
 
-  return el('div', { className: 'container welcome-shell' }, stageCard);
+  // Beat 2: Photorealistic 3D Hardware Assembly + Floating Morphing Telemetry Panel
+  const phraseEl = el('h2', { className: 'cinema-phrase' }, slides[0]?.title || '');
+  const captionEl = el('p', { className: 'cinema-caption' }, slides[0]?.caption || '');
+  const headlineBar = el(
+    'div',
+    { className: 'cinema-headline-bar', 'aria-live': 'polite' },
+    phraseEl,
+    captionEl,
+  );
+
+  const { rig: livingRig, partStrip } = createLiving3dRig(prefs.lang);
+  const rigLane = el(
+    'div',
+    { className: 'cinema-rig-lane' },
+    el('div', { className: 'cinema-3d-stage' }, livingRig),
+    partStrip,
+  );
+  const panelLane = el('div', { className: 'cinema-panel-lane' });
+
+  const canvasEl = el(
+    'div',
+    { className: 'cinema-canvas', dataset: { phase: '0' } },
+    rigLane,
+    panelLane,
+  );
+
+  const cinemaStage = el(
+    'section',
+    {
+      className: 'cinema-stage',
+      'aria-label': w.slideshowAria,
+      hidden: !reducedMotion,
+    },
+    headlineBar,
+    canvasEl,
+  );
+
+  const stageCard = el(
+    'section',
+    {
+      className: 'welcome-stage-card',
+      'aria-labelledby': 'welcome-heading',
+      dataset: { stage: reducedMotion ? 'reduced' : 'intro' },
+    },
+    introBlock,
+    cinemaStage,
+    ctaRow,
+  );
+
+  function scheduleNextPhase() {
+    if (activePhaseTimer !== null) {
+      clearTimeout(activePhaseTimer);
+      activePhaseTimer = null;
+    }
+    if (reducedMotion || !inCinema) return;
+    const ms = PHASE_DURATIONS_MS[currentPhase] || 4000;
+    activePhaseTimer = window.setTimeout(() => {
+      activePhaseTimer = null;
+      if (!stageCard.isConnected) {
+        destroyWelcomeView();
+        return;
+      }
+      if (document.hidden || !inCinema) {
+        scheduleNextPhase();
+        return;
+      }
+      setPhase((currentPhase + 1) % slides.length);
+    }, ms);
+  }
+
+  function setPhase(nextIdx) {
+    currentPhase = ((nextIdx % slides.length) + slides.length) % slides.length;
+    const sl = slides[currentPhase] || slides[0];
+    canvasEl.dataset.phase = String(currentPhase);
+
+    phraseEl.textContent = sl ? sl.title : '';
+    captionEl.textContent = sl ? sl.caption : '';
+    headlineBar.classList.remove('is-swapping');
+    void headlineBar.offsetWidth;
+    headlineBar.classList.add('is-swapping');
+
+    if (currentPhase === 0) {
+      livingRig.classList.remove('is-assembling');
+      void livingRig.offsetWidth;
+      livingRig.classList.add('is-assembling');
+      clearEl(panelLane);
+    } else {
+      livingRig.classList.add('is-assembled');
+      clearEl(panelLane);
+      panelLane.appendChild(createStudioPanelContent(currentPhase, prefs.lang));
+    }
+
+    scheduleNextPhase();
+  }
+
+  function cleanupIntroTriggers() {
+    if (activeIntroTimer !== null) {
+      clearTimeout(activeIntroTimer);
+      activeIntroTimer = null;
+    }
+    if (typeof activeScrollCleanup === 'function') {
+      activeScrollCleanup();
+      activeScrollCleanup = null;
+    }
+  }
+
+  function transitionToCinema(immediate = false) {
+    if (inCinema || reducedMotion) return;
+    cleanupIntroTriggers();
+
+    const finishSwap = () => {
+      if (!stageCard.isConnected) return;
+      inCinema = true;
+      stageCard.dataset.stage = 'cinema';
+      cinemaStage.hidden = false;
+      setPhase(0);
+    };
+
+    stageCard.dataset.stage = 'leaving-intro';
+    activeExitTimer = window.setTimeout(() => {
+      activeExitTimer = null;
+      finishSwap();
+    }, immediate ? 220 : INTRO_EXIT_MS);
+  }
+
+  function startIntroHold() {
+    cleanupIntroTriggers();
+    if (reducedMotion) return;
+    inCinema = false;
+    stageCard.dataset.stage = 'intro';
+    cinemaStage.hidden = true;
+    livingRig.classList.remove('is-assembling', 'is-assembled');
+    clearEl(panelLane);
+
+    const onScrollAdvance = () => {
+      transitionToCinema(true);
+    };
+    window.addEventListener('wheel', onScrollAdvance, { passive: true, once: true });
+    activeScrollCleanup = () => {
+      window.removeEventListener('wheel', onScrollAdvance);
+    };
+
+    activeIntroTimer = window.setTimeout(() => {
+      activeIntroTimer = null;
+      transitionToCinema(false);
+    }, INTRO_HOLD_MS);
+  }
+
+  if (reducedMotion) {
+    livingRig.classList.add('is-assembled');
+    setPhase(3);
+  } else {
+    startIntroHold();
+  }
+
+  const flowBand = createFlowBand({
+    w,
+    pickedCount,
+    onStartOnboarding,
+    onGoBuilder,
+    onSwitchWindow,
+  });
+
+  const showcaseBand = createFeatureCarouselBand({
+    w,
+    onGoBuilder,
+    onSwitchWindow,
+    onOpenAutoBuilder,
+  });
+
+  const featuredBand = createFeaturedBuildsBand({
+    s,
+    w,
+    prefs,
+    db,
+    componentsById,
+    onApplyFeaturedPreset,
+    onGoBuilder,
+  });
+
+  return el(
+    'div',
+    { className: 'container welcome-shell' },
+    stageCard,
+    flowBand,
+    showcaseBand,
+    featuredBand,
+  );
 }
 
 /* ==================== 2. Whoosh + Blurred-Background Pop-Up Tab (#onboarding-root) ==================== */

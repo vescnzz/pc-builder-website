@@ -311,5 +311,34 @@ describe("Cloudflare Pages Functions - POST /api/share, GET /b/:id, GET /api/og/
     });
     assert.equal(nextCalled, true);
     assert.equal(await cssResp.text(), "css-passthrough");
+
+    // Security regression checks: headers, cross-origin CSRF guard, streaming payload limit, sandbox SVG CSP
+    assert.ok((pageResp.headers.get("Content-Security-Policy") || "").includes("script-src 'self'"));
+    assert.equal(pageResp.headers.get("X-Frame-Options"), "DENY");
+    assert.ok((ogResp.headers.get("Content-Security-Policy") || "").includes("sandbox"));
+    assert.equal(ogResp.headers.get("Cross-Origin-Resource-Policy"), "cross-origin");
+
+    const crossOriginPost = await sharePost({
+      request: new Request("https://apartcity.com/api/share", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://evil.example",
+        },
+        body: JSON.stringify({ build: preset.build }),
+      }),
+      env,
+    });
+    assert.equal(crossOriginPost.status, 403);
+
+    const oversizedPost = await sharePost({
+      request: new Request("https://apartcity.com/api/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ encoded: "a".repeat(5000) }),
+      }),
+      env,
+    });
+    assert.equal(oversizedPost.status, 413);
   });
 });

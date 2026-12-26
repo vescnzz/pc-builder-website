@@ -1,4 +1,6 @@
 const MAX_STORAGE_ITEMS = 3;
+export const MAX_BUILD_INPUT_LENGTH = 4096;
+const MAX_BUILD_SEGMENTS = 32;
 
 const SINGLE_CATEGORIES = [
   "cpu",
@@ -143,7 +145,7 @@ export function encodeBuild(build) {
  * @returns {string}
  */
 export function extractBuildFromHash(hash) {
-  if (typeof hash !== "string") {
+  if (typeof hash !== "string" || hash.length > MAX_BUILD_INPUT_LENGTH) {
     return "";
   }
 
@@ -199,7 +201,7 @@ export function buildToHash(build) {
 export function decodeBuild(input, db) {
   const result = createEmptyBuild();
 
-  if (typeof input !== "string") {
+  if (typeof input !== "string" || input.length > MAX_BUILD_INPUT_LENGTH) {
     return result;
   }
 
@@ -235,7 +237,7 @@ export function decodeBuild(input, db) {
       ? safeDecodeURIComponent(payload)
       : payload;
 
-  const segments = normalizedPayload.split(";");
+  const segments = normalizedPayload.split(";").slice(0, MAX_BUILD_SEGMENTS);
 
   for (const segment of segments) {
     if (!segment) {

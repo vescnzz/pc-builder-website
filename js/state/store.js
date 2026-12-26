@@ -129,6 +129,24 @@ export function createAppStore({
     return result;
   }
 
+  function setCustomPartPrice(componentId, priceIdr) {
+    if (!catalogManager || typeof catalogManager.setCustomPrice !== 'function') return null;
+    const res = catalogManager.setCustomPrice(componentId, priceIdr);
+    state.db = res.db;
+    state.componentsById = res.componentsById;
+    notify('catalog');
+    return res.componentsById.get(componentId) || null;
+  }
+
+  function resetCustomPartPrice(componentId) {
+    if (!catalogManager || typeof catalogManager.resetCustomPrice !== 'function') return null;
+    const res = catalogManager.resetCustomPrice(componentId);
+    state.db = res.db;
+    state.componentsById = res.componentsById;
+    notify('catalog');
+    return res.componentsById.get(componentId) || null;
+  }
+
   function computeCurrentBuildMetrics(build = state.build) {
     const priceStats = calculateBuildPriceStats(
       build,
@@ -233,6 +251,8 @@ export function createAppStore({
     prefersReducedMotion,
     initCoreCatalog,
     ensureMonitorsLoaded,
+    setCustomPartPrice,
+    resetCustomPartPrice,
     computeCurrentBuildMetrics,
     captureBuildFeedbackSnapshot,
     getVisibleCompatibilityIssues,

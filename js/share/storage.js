@@ -1,6 +1,17 @@
 export const STORAGE_KEY = "pcbuilder_id_saved_builds_v1";
+export const MAX_SAVED_BUILDS = 50;
+export const MAX_SAVED_BUILD_NAME_LEN = 64;
 
 const MAX_STORAGE_ITEMS = 3;
+
+function cleanBuildName(rawName) {
+  if (typeof rawName !== "string") return "";
+  return rawName
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_SAVED_BUILD_NAME_LEN);
+}
 
 const SINGLE_CATEGORIES = [
   "cpu",
@@ -75,7 +86,7 @@ function sanitizeEntry(entry) {
     return null;
   }
 
-  const name = entry.name.trim();
+  const name = cleanBuildName(entry.name);
   if (name.length === 0) {
     return null;
   }
@@ -140,6 +151,9 @@ function readBuildsFromStorage(storage) {
   const seenNames = new Set();
 
   for (const item of parsed) {
+    if (builds.length >= MAX_SAVED_BUILDS) {
+      break;
+    }
     const clean = sanitizeEntry(item);
     if (!clean || seenNames.has(clean.name)) {
       continue;
@@ -193,7 +207,7 @@ export function loadBuilds(storageOverride) {
  * @returns {{ ok: boolean, error: string | null, builds: Array<{ name: string, build: object, updatedAt: string }> }}
  */
 export function saveBuild(name, build, storageOverride) {
-  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanName = cleanBuildName(name);
   if (cleanName.length === 0) {
     return {
       ok: false,
@@ -230,7 +244,7 @@ export function saveBuild(name, build, storageOverride) {
   const nextBuilds = [
     entry,
     ...existingBuilds.filter((item) => item.name !== cleanName),
-  ];
+  ].slice(0, MAX_SAVED_BUILDS);
 
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(nextBuilds));
@@ -257,7 +271,7 @@ export function saveBuild(name, build, storageOverride) {
  * @returns {{ ok: boolean, error: string | null, builds: Array<{ name: string, build: object, updatedAt: string }> }}
  */
 export function deleteBuild(name, storageOverride) {
-  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanName = cleanBuildName(name);
   if (cleanName.length === 0) {
     return {
       ok: false,

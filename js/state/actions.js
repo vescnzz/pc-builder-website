@@ -663,14 +663,48 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
 
   function openInspectModal(component, category, triggerId = null) {
     if (!component) return;
+    const liveComp = state.componentsById.get(component.id) || component;
     state.modal = {
       type: 'inspect',
-      component,
-      category: category || component.category || 'gpu',
+      component: liveComp,
+      category: category || liveComp.category || 'gpu',
       triggerId,
     };
     render.modal();
     render.syncBodyOverlayLock();
+  }
+
+  function handleSetCustomPrice(componentId, rawPrice) {
+    const s = getStrings(state.prefs.lang);
+    const num = Number(rawPrice);
+    if (!Number.isFinite(num) || num < 1000) {
+      showToast(s.customPriceInvalidToast, 'warning', state.prefs.lang);
+      return;
+    }
+    store.captureBuildFeedbackSnapshot(null);
+    const updated = store.setCustomPartPrice(componentId, Math.round(num));
+    if (updated && state.modal && state.modal.type === 'inspect' && state.modal.component?.id === componentId) {
+      state.modal = { ...state.modal, component: updated };
+    }
+    showToast(s.customPriceSavedToast, 'ok', state.prefs.lang);
+    render.workspace();
+    render.drawer();
+    render.showcase();
+    render.modal();
+  }
+
+  function handleResetCustomPrice(componentId) {
+    const s = getStrings(state.prefs.lang);
+    store.captureBuildFeedbackSnapshot(null);
+    const updated = store.resetCustomPartPrice(componentId);
+    if (updated && state.modal && state.modal.type === 'inspect' && state.modal.component?.id === componentId) {
+      state.modal = { ...state.modal, component: updated };
+    }
+    showToast(s.customPriceResetToast, 'info', state.prefs.lang);
+    render.workspace();
+    render.drawer();
+    render.showcase();
+    render.modal();
   }
 
   function openSaveModal(prefillName = null, extra = {}) {
@@ -1010,8 +1044,17 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     render.modal();
   }
 
+  const MAX_IMPORT_JSON_CHARS = 262144; // 256 KB ceiling
+  const MAX_IMPORT_BUILD_ITEMS = 50;
+
   async function handleImportBuildsJson(rawText) {
     const s = getStrings(state.prefs.lang);
+    if (typeof rawText !== 'string' || rawText.length === 0 || rawText.length > MAX_IMPORT_JSON_CHARS) {
+      state.modal = { ...state.modal, importError: s.toastImportError };
+      render.modal();
+      return;
+    }
+
     let parsed;
     try {
       parsed = JSON.parse(rawText);
@@ -1033,14 +1076,16 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
       return;
     }
 
-    if (list.some((item) => Boolean(item?.build?.monitor)) && !state.monitorsLoaded) {
+    const boundedList = list.slice(0, MAX_IMPORT_BUILD_ITEMS);
+
+    if (boundedList.some((item) => Boolean(item?.build?.monitor)) && !state.monitorsLoaded) {
       await store.ensureMonitorsLoaded();
     }
 
     let importedCount = 0;
-    for (const item of list) {
+    for (const item of boundedList) {
       if (!item || typeof item !== 'object' || typeof item.name !== 'string') continue;
-      const cleanName = item.name.trim();
+      const cleanName = item.name.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 64);
       if (!cleanName) continue;
       const safeBuild = store.sanitizeBuildAgainstDb(item.build);
       const res = saveBuild(cleanName, safeBuild);
@@ -1324,6 +1369,8 @@ export function createActions({ store, router, render, mounts, copyTextToClipboa
     handleCopyLink,
     handleCopyShoppingList,
     openInspectModal,
+    handleSetCustomPrice,
+    handleResetCustomPrice,
     openSaveModal,
     openResetModal,
     closeModal,
