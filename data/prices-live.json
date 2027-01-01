@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "currency": "IDR",
-  "updated_at": "2026-12-31",
-  "usd_idr_rate": 18499,
+  "updated_at": "2027-01-01",
+  "usd_idr_rate": 18497,
   "source": "Indonesian Retail & Global FX Overlay",
   "sheet_columns": [
     "id",
